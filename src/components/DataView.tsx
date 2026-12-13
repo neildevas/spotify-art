@@ -1,7 +1,7 @@
-import { useSyncExternalStore } from 'react';
+import { Fragment, useSyncExternalStore, type ReactNode } from 'react';
 import { pickImageSet } from '../spotify/api';
 import type { Artist, ArtItem, TrackEntry } from '../spotify/types';
-import { collection, useCollection, useInCollection, type SavedArtist } from '../collection/store';
+import { collection, useCollection, type SavedArtist } from '../collection/store';
 
 /* ---------- X-ray: each section of the app has its own switch that shows the data behind it ---------- */
 
@@ -71,18 +71,176 @@ export function XraySwitch({ section, className = '' }: { section: XraySection; 
   );
 }
 
-/** A plain value, coloured by type, as JSON writes it. */
-function V({ v }: { v: unknown }) {
-  const cls = v === null || typeof v === 'boolean' ? 'j-lit' : typeof v === 'number' ? 'j-num' : 'j-str';
-  return <span className={cls}>{JSON.stringify(v)}</span>;
+/* ---------- A small JSON printer: real indentation and line breaks, so it reads (and copies) as clean JSON ---------- */
+
+type Opts = {
+  /** Click the line (array items) or the value (strings). */
+  onClick?: () => void;
+  /** A note after the value: a line comment at the end of its line, or a block comment inside a one-line object. */
+  comment?: string;
+  /** Show this instead of the value (e.g. "loading…"). */
+  node?: ReactNode;
+  /** A last line inside an array (e.g. "…load more"). */
+  more?: ReactNode;
+  /** Object keys that open something when clicked. */
+  keyClick?: Record<string, () => void>;
+};
+class Ann {
+  constructor(
+    public value: unknown,
+    public o: Opts,
+  ) {}
+}
+/** Attach display options to a value. */
+const ann = (value: unknown, o: Opts) => new Ann(value, o);
+const unwrap = (v: unknown): [unknown, Opts] => (v instanceof Ann ? [v.value, v.o] : [v, {}]);
+const isObj = (v: unknown): v is Record<string, unknown> => !!v && typeof v === 'object' && !Array.isArray(v);
+const isScalar = (v: unknown) => !isObj(unwrap(v)[0]) && !Array.isArray(unwrap(v)[0]);
+const entries = (o: Record<string, unknown>) => Object.entries(o).filter(([, v]) => v !== undefined);
+const keyText = (k: string) => (/^[A-Za-z_$][\w$]*$/.test(k) ? k : JSON.stringify(k));
+
+const K = ({ k }: { k: string }) => <span className="j-key">{keyText(k)}: </span>;
+
+/** A plain value, coloured by type, as JSON writes it. URLs are links. */
+function Scalar({ v, onClick }: { v: unknown; onClick?: () => void }) {
+  const text = JSON.stringify(v ?? null);
+  if (typeof v === 'string' && /^https?:\/\//.test(v))
+    return (
+      <a className="j-str j-url" href={v} target="_blank" rel="noreferrer" onClick={(e) => e.stopPropagation()}>
+        {text}
+      </a>
+    );
+  const cls = v === null || v === undefined || typeof v === 'boolean' ? 'j-lit' : typeof v === 'number' ? 'j-num' : 'j-str';
+  if (onClick)
+    return (
+      <button className={`xa-link ${cls}`} onClick={(e) => (e.stopPropagation(), onClick())}>
+        {text}
+      </button>
+    );
+  return <span className={cls}>{text}</span>;
 }
 
-const K = ({ k }: { k: string }) => <span className="j-key">{k}: </span>;
+/** A value on one line: `{ a: 1, b: "x" }`, `["a", "b"]`. */
+function inline(v: unknown): ReactNode {
+  const [val, o] = unwrap(v);
+  if (o.node) return o.node;
+  let out: ReactNode;
+  if (Array.isArray(val)) {
+    out = val.length ? (
+      <>
+        [{val.map((x, i) => (<Fragment key={i}>{i > 0 && ', '}{inline(x)}</Fragment>))}]
+      </>
+    ) : (
+      '[]'
+    );
+  } else if (isObj(val)) {
+    const es = entries(val);
+    out = es.length ? (
+      <>
+        {'{ '}
+        {es.map(([k, x], i) => (
+          <Fragment key={k}>
+            {i > 0 && ', '}
+            <K k={k} />
+            {inline(x)}
+          </Fragment>
+        ))}
+        {' }'}
+      </>
+    ) : (
+      '{}'
+    );
+  } else {
+    out = <Scalar v={val} onClick={o.onClick} />;
+  }
+  return o.comment && !isObj(val) && !Array.isArray(val) ? (
+    <>
+      {out}
+      <span className="xray-dim">{` /* ${o.comment} */`}</span>
+    </>
+  ) : (
+    out
+  );
+}
 
-/**
- * The album view in X-ray: the same layout, but every piece shown as the plain value behind it
- * (title, artists, year, details, tracks) instead of the styled version.
- */
+type Line = { depth: number; parts: ReactNode; onClick?: () => void };
+
+function emit(v: unknown, depth: number, head: ReactNode, tail: string, out: Line[], inArray: boolean) {
+  const [val, o] = unwrap(v);
+  const opens = !o.node && !inArray;
+  // Arrays of objects go one item per line; arrays of plain values stay on one line.
+  if (opens && Array.isArray(val) && (val.length || o.more) && !(val.length && val.every(isScalar))) {
+    out.push({ depth, parts: <>{head}[</> });
+    val.forEach((x, i) => emit(x, depth + 1, null, i < val.length - 1 || o.more ? ',' : '', out, true));
+    if (o.more) out.push({ depth: depth + 1, parts: o.more });
+    out.push({ depth, parts: `]${tail}` });
+    return;
+  }
+  if (opens && isObj(val) && entries(val).length) {
+    const es = entries(val);
+    out.push({ depth, parts: <>{head}{'{'}</> });
+    es.forEach(([k, x], i) => {
+      const click = o.keyClick?.[k];
+      const key = click ? (
+        <>
+          <button className="xa-link j-key" onClick={(e) => (e.stopPropagation(), click())}>
+            {keyText(k)}
+          </button>
+          <span className="j-key">: </span>
+        </>
+      ) : (
+        <K k={k} />
+      );
+      emit(x, depth + 1, key, i < es.length - 1 ? ',' : '', out, false);
+    });
+    out.push({ depth, parts: `}${tail}` });
+    return;
+  }
+  const lineComment = !inArray && o.comment && !o.node;
+  const shown = lineComment ? inline(new Ann(val, { ...o, comment: undefined })) : inline(v);
+  out.push({
+    depth,
+    parts: (
+      <>
+        {head}
+        {shown}
+        {tail}
+        {lineComment && <span className="xray-dim">{` // ${o.comment}`}</span>}
+      </>
+    ),
+    onClick: inArray ? o.onClick : undefined,
+  });
+}
+
+/** Print a value as indented JSON. With `name`, it prints as `name: value`. */
+function Json({ value, name, className = '' }: { value: unknown; name?: string; className?: string }) {
+  const lines: Line[] = [];
+  emit(value, 0, name ? <K k={name} /> : null, '', lines, false);
+  return (
+    <div className={`xj data-mono ${className}`}>
+      {lines.map((l, i) => (
+        <div
+          key={i}
+          className={`xj-line ${l.onClick ? 'is-playable' : ''}`}
+          style={{ '--d': l.depth } as React.CSSProperties}
+          onClick={l.onClick}
+        >
+          {'  '.repeat(l.depth)}
+          {l.parts}
+        </div>
+      ))}
+    </div>
+  );
+}
+
+const dateTime = (ms: number) =>
+  new Date(ms).toLocaleString(undefined, { month: 'short', day: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit' });
+
+const loading = ann(null, { node: <span className="xray-dim">loading…</span> });
+
+/* ---------- The sections ---------- */
+
+/** The album view in X-ray: the picture and its URLs, then what the view shows as one object. */
 export function AlbumXray({
   item,
   tracks,
@@ -102,72 +260,37 @@ export function AlbumXray({
   onArtist?: (a: { id: string; name: string }) => void;
   onClose: () => void;
 }) {
-  const artists = item.artists?.length ? item.artists : null;
+  const value = {
+    rank: item.rank || undefined,
+    title: item.title,
+    artists: item.artists?.length
+      ? item.artists.map((a) => (onArtist ? ann(a.name, { onClick: () => onArtist(a) }) : a.name))
+      : item.subtitle,
+    year: item.year || undefined,
+    details: item.details,
+    inCollection: item.record ? inCollection : undefined,
+    tracks: tracks
+      ? tracks.map((t, i) =>
+          ann(
+            {
+              rank: t.rank,
+              title: t.title,
+              duration: t.duration,
+              highlighted: t.id && t.id === item.highlightTrackId ? true : undefined,
+              liked: t.id && item.likedTrackIds?.includes(t.id) ? true : undefined,
+              playing: t.id && t.id === playingId ? true : undefined,
+            },
+            { onClick: playable ? () => onPlay(i) : undefined },
+          ),
+        )
+      : null,
+    url: item.url,
+  };
   return (
     <div className="overlay-stage xray-stage data-mono" onClick={(e) => e.stopPropagation()}>
       <XrayImage src={item.thumb || item.image} urls={[['image', item.image], ['thumb', item.thumb]]} />
       <div className="xray-album">
-        <div className="j-punc">{'{'}</div>
-        <div className="xa-body">
-          {item.rank ? <div><K k="rank" /><V v={item.rank} />,</div> : null}
-          <div><K k="title" /><V v={item.title} />,</div>
-          <div>
-            <K k="artists" />
-            {artists ? (
-              <>
-                [
-                {artists.map((a, i) => (
-                  <span key={a.id}>
-                    {i > 0 && ', '}
-                    {onArtist ? (
-                      <button className="xa-link" onClick={() => onArtist(a)}>
-                        <V v={a.name} />
-                      </button>
-                    ) : (
-                      <V v={a.name} />
-                    )}
-                  </span>
-                ))}
-                ],
-              </>
-            ) : (
-              <><V v={item.subtitle} />,</>
-            )}
-          </div>
-          {item.year && <div><K k="year" /><V v={item.year} />,</div>}
-          <div>
-            <K k="details" />[{item.details.map((d, i) => (<span key={d}>{i > 0 && ', '}<V v={d} /></span>))}],
-          </div>
-          {item.record && <div><K k="inCollection" /><V v={inCollection} />,</div>}
-          <div>
-            <K k="tracks" />
-            {tracks ? '[' : <><V v={null} />,</>}
-          </div>
-          {tracks && (
-            <ol className="xa-tracks">
-              {tracks.map((t, i) => {
-                const extra: [string, unknown][] = [];
-                if (t.id && t.id === item.highlightTrackId) extra.push(['highlighted', true]);
-                if (t.id && item.likedTrackIds?.includes(t.id)) extra.push(['liked', true]);
-                if (t.id && t.id === playingId) extra.push(['playing', true]);
-                return (
-                  <li key={t.id ?? t.rank} className={playable ? 'is-playable' : ''} onClick={playable ? () => onPlay(i) : undefined}>
-                    {'{ '}
-                    <K k="rank" /><V v={t.rank} />, <K k="title" /><V v={t.title} />, <K k="duration" /><V v={t.duration} />
-                    {extra.map(([k, v]) => (
-                      <span key={k}>, <K k={k} /><V v={v} /></span>
-                    ))}
-                    {' }'}
-                    {i < tracks.length - 1 ? ',' : ''}
-                  </li>
-                );
-              })}
-            </ol>
-          )}
-          {tracks && <div>],</div>}
-          <div><K k="url" /><a className="j-str" href={item.url} target="_blank" rel="noreferrer">{JSON.stringify(item.url)}</a></div>
-        </div>
-        <div className="j-punc">{'}'}</div>
+        <Json value={value} />
         <div className="xa-actions">
           {playable && <button onClick={() => onPlay(0)}>play</button>}
           {item.record && (
@@ -191,9 +314,7 @@ function XrayImage({ src, urls }: { src: string; urls: [string, string][] }) {
           .map(([k, u]) => (
             <div key={k}>
               <K k={k} />
-              <a className="j-str" href={u} target="_blank" rel="noreferrer">
-                {JSON.stringify(u)}
-              </a>
+              <Scalar v={u} />
             </div>
           ))}
       </div>
@@ -201,87 +322,31 @@ function XrayImage({ src, urls }: { src: string; urls: [string, string][] }) {
   );
 }
 
-/** One release as a single line; click it to open the album view. */
-function ReleaseLine({ it, last, onSelect }: { it: ArtItem; last: boolean; onSelect: (it: ArtItem) => void }) {
-  const inCol = useInCollection(it.record?.id);
-  const rec = it.record;
-  return (
-    <li className="is-playable xl-line xl-nothumb" onClick={() => onSelect(it)}>
-      <span>
-        {'{ '}
-        <K k="title" /><V v={it.title} />, <K k="year" /><V v={it.year} />
-        {rec && <>, <K k="type" /><V v={rec.type} />, <K k="totalTracks" /><V v={rec.totalTracks} /></>}
-        {rec && <>, <K k="inCollection" /><V v={inCol} /></>}
-        <UrlField k="thumb" u={it.thumb} />
-        <UrlField k="image" u={it.image} />
-        {' }'}
-        {last ? '' : ','}
-      </span>
-    </li>
-  );
-}
-
-/**
- * The artist header in X-ray: their photo with its URLs, then what Spotify says about them
- * and what you've kept (collected, favourite tracks).
- */
+/** The artist header in X-ray: what Spotify says about them and what you've kept. */
 export function ArtistXray({ artist: a, saved }: { artist: Artist; saved?: SavedArtist }) {
   // Spotify also sends type, uri and href; the app's Artist type doesn't list them.
   const artist = a as Artist & { type?: string; uri?: string; href?: string; genres?: string[] };
-  return (
-    <div className="xray-artist-page data-mono">
-      <div className="xray-album">
-        <div className="j-punc">{'{'}</div>
-        <div className="xa-body">
-          <div><K k="name" /><V v={artist.name} />,</div>
-          {artist.type && <div><K k="type" /><V v={artist.type} />,</div>}
-          <div><K k="id" /><V v={artist.id} />,</div>
-          {artist.uri && <div><K k="uri" /><V v={artist.uri} />,</div>}
-          {artist.external_urls?.spotify && (
-            <div>
-              <K k="url" />
-              <a className="j-str" href={artist.external_urls.spotify} target="_blank" rel="noreferrer">
-                {JSON.stringify(artist.external_urls.spotify)}
-              </a>
-              ,
-            </div>
-          )}
-          <div><UrlField0 k="image" u={pickImageSet(artist.images ?? []).image} />,</div>
-          {artist.genres && artist.genres.length > 0 && (
-            <div><K k="genres" />[{artist.genres.map((g, i) => (<span key={g}>{i > 0 && ', '}<V v={g} /></span>))}],</div>
-          )}
-          <div>
-            <K k="collected" /><V v={!!saved} />
-            {saved && <>, <K k="addedAt" /><V v={saved.addedAt} /> <span className="xray-dim">{'// ' + dateTime(saved.addedAt)}</span></>}
-            {saved ? ',' : ''}
-          </div>
-          {saved && !saved.favTracks?.length && <div><K k="favTracks" />[]</div>}
-          {saved?.favTracks && saved.favTracks.length > 0 && (
-            <>
-              <div><K k="favTracks" />[</div>
-              <ol className="xa-tracks">
-                {saved.favTracks.map((t, i) => (
-                  <li key={t.id}>
-                    {'{ '}<K k="title" /><V v={t.title} />, <K k="album" /><V v={t.albumName} />{' }'}
-                    {i < saved.favTracks!.length - 1 ? ',' : ''}
-                  </li>
-                ))}
-              </ol>
-              <div>]</div>
-            </>
-          )}
-        </div>
-        <div className="j-punc">{'}'}</div>
-      </div>
-    </div>
-  );
+  const value = {
+    name: artist.name,
+    type: artist.type,
+    id: artist.id,
+    uri: artist.uri,
+    url: artist.external_urls?.spotify || undefined,
+    // The page shows the largest photo (pickImageSet(images).image).
+    image: pickImageSet(artist.images ?? []).image,
+    genres: artist.genres?.length ? artist.genres : undefined,
+    collected: !!saved,
+    addedAt: saved ? ann(saved.addedAt, { comment: dateTime(saved.addedAt) }) : undefined,
+    favTracks: saved ? (saved.favTracks ?? []).map((t) => ({ title: t.title, album: t.albumName })) : undefined,
+  };
+  return <Json value={value} className="xray-section" />;
 }
 
 /** A list of releases as one key (yourRecords, discography): one line each, click to open. */
 export function ReleasesXray({
   name,
   items,
-  loading = false,
+  loading: isLoading = false,
   error = null,
   hasMore = false,
   loadMore,
@@ -295,55 +360,37 @@ export function ReleasesXray({
   loadMore?: () => void;
   onSelect: (it: ArtItem) => void;
 }) {
-  return (
-    <div className="xray-list data-mono xray-section">
-      {error ? (
-        <div><K k={name} /><K k="error" /><V v={error.message} /></div>
-      ) : loading && !items.length ? (
-        <div><K k={name} /><span className="xray-dim">loading…</span></div>
-      ) : !items.length ? (
-        <div><K k={name} />[]</div>
-      ) : (
-        <>
-          <div><K k={name} />[</div>
-          <ol className="xa-tracks xa-releases">
-            {items.map((it, i) => (
-              <ReleaseLine key={it.key} it={it} last={i === items.length - 1 && !hasMore} onSelect={onSelect} />
-            ))}
-            {hasMore && loadMore && (
-              <li>
-                <button className="xa-link-plain" onClick={loadMore} disabled={loading}>
-                  {loading ? '…loading' : '…load more'}
-                </button>
-              </li>
-            )}
-          </ol>
-          <div>]</div>
-        </>
-      )}
-    </div>
-  );
-}
-
-const dateTime = (ms: number) =>
-  new Date(ms).toLocaleString(undefined, { month: 'short', day: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit' });
-
-/** One collected record as a line: what its tile shows (cover aside), plus when you added it. */
-function RecordLine({ it, addedAt, last, withImage, onSelect }: { it: ArtItem; addedAt?: number; last: boolean; withImage?: boolean; onSelect: (it: ArtItem) => void }) {
-  return (
-    <li className="is-playable xl-line xl-nothumb" onClick={() => onSelect(it)}>
-      <span>
-        {'{ '}
-        <K k="title" /><V v={it.title} />, <K k="artist" /><V v={it.subtitle} />, <K k="year" /><V v={it.year} />
-        {it.record && <>, <K k="type" /><V v={it.record.type} /></>}
-        {addedAt !== undefined && <>, <K k="addedAt" /><V v={addedAt} /> <span className="xray-dim">{'// ' + dateTime(addedAt)}</span></>}
-        <UrlField k="thumb" u={it.thumb} />
-        {withImage && <UrlField k="image" u={it.image} />}
-        {' }'}
-        {last ? '' : ','}
-      </span>
-    </li>
-  );
+  const records = useCollection();
+  const owned = new Set(records.map((r) => r.id));
+  const more =
+    hasMore && loadMore ? (
+      <button className="xa-link-plain" onClick={loadMore} disabled={isLoading}>
+        {isLoading ? '…loading' : '…load more'}
+      </button>
+    ) : undefined;
+  const value = error
+    ? { error: error.message }
+    : isLoading && !items.length
+      ? loading
+      : ann(
+          items.map((it) =>
+            ann(
+              {
+                title: it.title,
+                year: it.year,
+                type: it.record?.type,
+                totalTracks: it.record?.totalTracks,
+                inCollection: it.record ? owned.has(it.record.id) : undefined,
+                // The tile reads both: thumb, and image in its srcSet.
+                thumb: it.thumb || undefined,
+                image: it.image || undefined,
+              },
+              { onClick: () => onSelect(it) },
+            ),
+          ),
+          { more },
+        );
+  return <Json name={name} value={value} className="xray-section" />;
 }
 
 /** Collection › Records in X-ray: the list in your order, or grouped by artist like the folders. */
@@ -360,20 +407,24 @@ export function RecordsXray({
 }) {
   const records = useCollection();
   const added = new Map(records.map((r) => [r.id, r.addedAt]));
-  const at = (it: ArtItem) => (it.record ? added.get(it.record.id) : undefined);
-
-  if (!byArtist)
-    return (
-      <div className="xray-list data-mono">
-        <div><K k="records" />[</div>
-        <ol className="xa-tracks xa-releases">
-          {items.map((it, i) => (
-            <RecordLine key={it.key} it={it} addedAt={at(it)} last={i === items.length - 1} withImage onSelect={onSelect} />
-          ))}
-        </ol>
-        <div>]</div>
-      </div>
+  // Grid tiles read thumb and image; folders only the thumb.
+  const line = (it: ArtItem) => {
+    const at = it.record ? added.get(it.record.id) : undefined;
+    return ann(
+      {
+        title: it.title,
+        artist: it.subtitle,
+        year: it.year,
+        type: it.record?.type,
+        addedAt: at !== undefined ? ann(at, { comment: dateTime(at) }) : undefined,
+        thumb: it.thumb || undefined,
+        image: byArtist ? undefined : it.image || undefined,
+      },
+      { onClick: () => onSelect(it) },
     );
+  };
+
+  if (!byArtist) return <Json name="records" value={items.map(line)} className="xray-section" />;
 
   // Same grouping as the folders: by the record's first artist, in the order they first appear.
   const groups = new Map<string, { artist: { id: string; name: string }; items: ArtItem[] }>();
@@ -383,87 +434,30 @@ export function RecordsXray({
     g.items.push(it);
     groups.set(a.id, g);
   }
-  const list = [...groups.values()];
-  return (
-    <div className="xray-list data-mono">
-      <div><K k="byArtist" />{'{'}</div>
-      <div className="xa-indent">
-        {list.map((g, gi) => (
-          <div key={g.artist.id}>
-            <div>
-              <button className="xa-link" onClick={() => onOpenArtist(g.artist)}>
-                <span className="j-key">{JSON.stringify(g.artist.name)}</span>
-              </button>
-              : [
-            </div>
-            <ol className="xa-tracks xa-releases">
-              {g.items.map((it, i) => (
-                <RecordLine key={it.key} it={it} addedAt={at(it)} last={i === g.items.length - 1} onSelect={onSelect} />
-              ))}
-            </ol>
-            <div>]{gi < list.length - 1 ? ',' : ''}</div>
-          </div>
-        ))}
-      </div>
-      <div>{'}'}</div>
-    </div>
-  );
+  const obj: Record<string, unknown> = {};
+  const keyClick: Record<string, () => void> = {};
+  for (const g of groups.values()) {
+    obj[g.artist.name] = g.items.map(line);
+    keyClick[g.artist.name] = () => onOpenArtist(g.artist);
+  }
+  return <Json name="byArtist" value={ann(obj, { keyClick })} className="xray-section" />;
 }
 
 /** Collection › Artists in X-ray: each collected artist as a line. */
 export function ArtistsXray({ artists, onOpenArtist }: { artists: SavedArtist[]; onOpenArtist: (a: SavedArtist) => void }) {
-  return (
-    <div className="xray-list data-mono">
-      <div><K k="artists" />[</div>
-      <ol className="xa-tracks xa-releases">
-        {artists.map((a, i) => (
-          <li key={a.id} className="is-playable xl-line xl-nothumb" onClick={() => onOpenArtist(a)}>
-            <span>
-              {'{ '}
-              <K k="name" /><V v={a.name} />, <K k="id" /><V v={a.id} />
-              {a.favTracks && a.favTracks.length > 0 && <>, <K k="favTracks" /><V v={a.favTracks.length} /></>}
-              , <K k="addedAt" /><V v={a.addedAt} /> <span className="xray-dim">{'// ' + dateTime(a.addedAt)}</span>
-              <UrlField k="image" u={a.image} />
-              {' }'}
-              {i < artists.length - 1 ? ',' : ''}
-            </span>
-          </li>
-        ))}
-      </ol>
-      <div>]</div>
-    </div>
+  const value = artists.map((a) =>
+    ann(
+      {
+        name: a.name,
+        id: a.id,
+        favTracks: a.favTracks?.length || undefined,
+        addedAt: ann(a.addedAt, { comment: dateTime(a.addedAt) }),
+        image: a.image || undefined,
+      },
+      { onClick: () => onOpenArtist(a) },
+    ),
   );
-}
-
-/** A small picture at the start of a line, and its URL as the line's last field. */
-function Thumb({ src }: { src?: string }) {
-  return <span className="xl-thumb">{src ? <img src={src} alt="" loading="lazy" draggable={false} /> : null}</span>;
-}
-/** A URL as a field of its own line (no leading comma). */
-function UrlField0({ k, u }: { k: string; u?: string }) {
-  return (
-    <>
-      <K k={k} />
-      {u ? (
-        <a className="j-str xl-url" href={u} target="_blank" rel="noreferrer">
-          {JSON.stringify(u)}
-        </a>
-      ) : (
-        <V v={u ?? ''} />
-      )}
-    </>
-  );
-}
-function UrlField({ k, u }: { k: string; u?: string }) {
-  if (!u) return null;
-  return (
-    <>
-      , <K k={k} />
-      <a className="j-str xl-url" href={u} target="_blank" rel="noreferrer" onClick={(e) => e.stopPropagation()}>
-        {JSON.stringify(u)}
-      </a>
-    </>
-  );
+  return <Json name="artists" value={value} className="xray-section" />;
 }
 
 /** One search section (artists, albums or songs) in X-ray: one line per result. */
@@ -471,7 +465,7 @@ export function SearchSectionXray({
   name,
   artists,
   items,
-  loading,
+  loading: isLoading,
   onSelect,
   onArtist,
 }: {
@@ -483,41 +477,24 @@ export function SearchSectionXray({
   onArtist: (a: Artist) => void;
 }) {
   const n = artists?.length ?? items?.length ?? 0;
-  if (!n)
-    return (
-      <div className="xray-list data-mono xray-section">
-        <K k={name} />
-        {loading ? <span className="xray-dim">loading…</span> : '[]'}
-      </div>
-    );
-  return (
-    <div className="xray-list data-mono xray-section">
-      <div><K k={name} />[</div>
-      <ol className="xa-tracks xa-releases">
-        {artists?.map((a, i) => (
-          <li key={a.id} className="is-playable xl-line xl-nothumb" onClick={() => onArtist(a)}>
-            <span>
-              {'{ '}<K k="name" /><V v={a.name} />, <K k="id" /><V v={a.id} />
-              {' }'}{i < n - 1 ? ',' : ''}
-            </span>
-          </li>
-        ))}
-        {items?.map((it, i) => (
-          <li key={it.key} className="is-playable xl-line" onClick={() => onSelect(it)}>
-            <Thumb src={it.thumb} />
-            <span>
-              {'{ '}
-              <K k="title" /><V v={it.title} />, <K k="artist" /><V v={it.subtitle} />
-              {it.year && <>, <K k="year" /><V v={it.year} /></>}
-              {it.details.length > 0 && <>, <K k="details" />[{it.details.map((d, j) => (<span key={d}>{j > 0 && ', '}<V v={d} /></span>))}]</>}
-              <UrlField k="thumb" u={it.thumb} />
-              <UrlField k="image" u={it.image} />
-              {' }'}{i < n - 1 ? ',' : ''}
-            </span>
-          </li>
-        ))}
-      </ol>
-      <div>]</div>
-    </div>
-  );
+  // Artists are listed by name only (no photo); album and song tiles read thumb and image.
+  const value =
+    !n && isLoading
+      ? loading
+      : artists
+        ? artists.map((a) => ann({ name: a.name, id: a.id }, { onClick: () => onArtist(a) }))
+        : (items ?? []).map((it) =>
+            ann(
+              {
+                title: it.title,
+                artist: it.subtitle,
+                year: it.year || undefined,
+                details: it.details.length ? it.details : undefined,
+                thumb: it.thumb || undefined,
+                image: it.image || undefined,
+              },
+              { onClick: () => onSelect(it) },
+            ),
+          );
+  return <Json name={name} value={value} className="xray-section" />;
 }
