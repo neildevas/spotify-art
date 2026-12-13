@@ -5,7 +5,7 @@ import { useTilt } from '../hooks/useTilt';
 import { PlayButton } from '../player/PlayButton';
 import type { ArtItem } from '../spotify/types';
 import { isPlayable } from '../spotify/api';
-import { RecordCard } from './DataView';
+import { RecordCard, WireOverlay, useWiring } from './DataView';
 
 type Props = {
   item: ArtItem;
@@ -69,6 +69,9 @@ export const ArtTile = memo(function ArtTile({
   }, [canReorder, item.key]);
 
   const { rotateX, rotateY, glare, handlers, reset } = useTilt(9);
+  const wiring = useWiring();
+  // Songs carry their album's art; records their own.
+  const src = item.details[0]?.startsWith('From ') ? 'track.album' : 'album';
 
   const collected = useInCollection(item.record?.id);
   // Inside the Collection view every tile is collected, so the mark would just be noise there.
@@ -97,7 +100,7 @@ export const ArtTile = memo(function ArtTile({
     <motion.li
       ref={liRef}
       draggable={canReorder || undefined}
-      className={`tile${featured ? ' tile-featured' : ''}${isPlayable(item) ? ' tile-playable' : ''}${dragging ? ' tile-dragging' : ''}`}
+      className={`tile${featured ? ' tile-featured' : ''}${isPlayable(item) ? ' tile-playable' : ''}${dragging ? ' tile-dragging' : ''}${wiring ? ' wiring-on' : ''}`}
       layout="position"
       initial={{ opacity: 0, y: 18, scale: 0.94 }}
       animate={{ opacity: 1, y: 0, scale: 1 }}
@@ -141,6 +144,13 @@ export const ArtTile = memo(function ArtTile({
             className={loaded ? 'is-loaded' : ''}
           />
           <motion.span className="tile-glare" style={{ background: glare }} />
+          <WireOverlay
+            tags={[
+              ['item.thumb · item.image', `${src}.images: ≤320px · largest`],
+              ['item.title', `${src === 'track.album' ? 'track' : 'album'}.name`],
+              ['item.subtitle', 'artists[].name, joined'],
+            ]}
+          />
         </motion.div>
 
         {item.rank && <span className="tile-rank">{item.rank}</span>}

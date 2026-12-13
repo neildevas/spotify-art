@@ -987,9 +987,6 @@ img.np-link:hover { transform: scale(1.06); }
 
 .xray-fields { margin: 0; display: flex; flex-direction: column; gap: 3px; font-size: 12px; line-height: 1.5; overflow-wrap: anywhere; }
 .xray-row { display: flex; gap: 12px; flex-wrap: wrap; }
-.xray-switch { font-family: ui-monospace, 'SF Mono', Menlo, monospace; font-size: 12px; padding: 6px 12px; border-radius: 999px; border: 1px solid rgba(255,255,255,0.18); color: var(--fg-dim); transition: color 0.2s, background 0.2s, border-color 0.2s; }
-.xray-switch:hover { color: var(--fg); border-color: rgba(255,255,255,0.4); }
-.xray-switch.is-on { background: var(--fg); color: var(--bg); border-color: var(--fg); }
 .xray-list { font-size: 13px; line-height: 1.7; overflow-wrap: anywhere; }
 .search-xray { margin-top: 32px; }
 .xl-line { display: flex; gap: 12px; align-items: center; padding: 4px !important; }
@@ -1034,7 +1031,6 @@ img.np-link:hover { transform: scale(1.06); }
 /* X-ray per section: the switch sits at the right of each section's heading */
 .section-tools { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
 .search-section-head { align-items: center; }
-.xray-switch { font-size: 11px; padding: 4px 10px; }
 .xray-section { margin-bottom: 8px; }
 .artist-hero-xray .xray-section { margin-bottom: 0; }
 .overlay-xray { position: absolute; top: 26px; right: 76px; z-index: 2; }
@@ -1095,3 +1091,35 @@ img.np-link:hover { transform: scale(1.06); }
 }
 /* A JSON code block on the page (search artists) */
 .xj.xj-block { background: var(--bg-raised); border: 1px solid rgba(255,255,255,0.08); border-radius: 8px; padding: 16px 18px; font-size: 14px; }
+
+/* X-ray switch: UI · Wiring · Data */
+.xray-switch { display: inline-flex; gap: 2px; padding: 3px; border-radius: 999px; border: 1px solid rgba(255,255,255,0.16); }
+.xray-switch button { font-family: ui-monospace, 'SF Mono', Menlo, monospace; font-size: 11px; padding: 3px 9px; border-radius: 999px; color: var(--fg-dim); transition: background 0.2s, color 0.2s; }
+.xray-switch button:hover { color: var(--fg); }
+.xray-switch button.is-active { background: var(--fg); color: var(--bg); }
+
+/* Wiring: a dashed outline round each bound piece, and a label with the field it reads */
+.wire { position: relative; outline: 1px dashed rgba(156,184,224,0.75); outline-offset: 3px; border-radius: 3px; }
+span.wire { display: inline-block; max-width: 100%; }
+.wire-block { display: block; }
+.wire-tag {
+  position: absolute; z-index: 5; left: 0; bottom: calc(100% + 6px);
+  font: 500 11px/1 ui-monospace, 'SF Mono', Menlo, monospace; letter-spacing: 0; text-transform: none; text-align: left;
+  padding: 4px 6px; border-radius: 4px; white-space: nowrap; pointer-events: none;
+  background: #16202c; color: #9cb8e0; border: 1px solid rgba(156,184,224,0.45);
+}
+.wire-from { color: #8a8884; }
+.wire-tag-inside > .wire-tag { top: 8px; left: 8px; bottom: auto; }
+.wire-tag-below > .wire-tag { top: calc(100% + 6px); bottom: auto; }
+.wire-overlay { position: absolute; inset: 0; z-index: 4; pointer-events: none; outline: 1px dashed rgba(156,184,224,0.75); outline-offset: 3px; border-radius: 4px; display: flex; flex-direction: column; align-items: flex-start; gap: 4px; padding: 8px; }
+.wire-overlay .wire-tag { position: static; max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
+/* In Wiring the tile captions stay visible, so their labels have something to point at */
+.tile.wiring-on .tile-caption { opacity: 1; transform: none; }
+.tile-art .wire-overlay, .artists-photo .wire-overlay, .folder-art .wire-overlay { outline-offset: -4px; }
+.wire-cover { flex-shrink: 0; }
+.wire-off { display: contents; }
+/* Wiring needs room for the labels above each piece */
+.overlay-stage.is-wiring .overlay-info > * { margin-bottom: 30px; }
+.overlay-stage.is-wiring .overlay-info > *:first-child { margin-top: 24px; }
+.overlay-stage.is-wiring .overlay-actions { row-gap: 40px; }
+.artist-hero.is-wiring .artist-hero-text { gap: 36px; padding-top: 24px; }

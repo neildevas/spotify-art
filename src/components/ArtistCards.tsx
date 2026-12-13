@@ -1,6 +1,6 @@
 import { motion } from 'framer-motion';
 import { type SavedArtist, useCollection } from '../collection/store';
-import { ArtistCard } from './DataView';
+import { ArtistCard, Bind, WireOverlay } from './DataView';
 
 const ease = [0.22, 1, 0.36, 1] as const;
 
@@ -50,6 +50,7 @@ export function ArtistCards({
               <span className="artists-num" aria-hidden>
                 {String(i + 1).padStart(2, '0')}
               </span>
+              <WireOverlay tags={[['a.image', 'artist.images: largest'], ['i + 1', 'position in the list']]} />
             </span>
             <span className="artists-label">
               <motion.span
@@ -57,9 +58,13 @@ export function ArtistCards({
                 layoutId={`artist-${a.id}`}
                 transition={{ type: 'spring', stiffness: 300, damping: 32 }}
               >
-                {a.name}
+                <Bind path="a.name" from="artist.name">{a.name}</Bind>
               </motion.span>
-              <span className="artists-meta">{metaFor(a)}</span>
+              <span className="artists-meta">
+                <Bind path={ownedBy.get(a.id) ? 'ownedBy.get(a.id)' : 'a.addedAt'} from={ownedBy.get(a.id) ? 'your records by them' : 'when you added them'} tag="below">
+                  {metaFor(a)}
+                </Bind>
+              </span>
             </span>
           </button>
           )}

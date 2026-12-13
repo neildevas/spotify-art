@@ -1,11 +1,11 @@
-import { Fragment, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
+import { createContext, Fragment, useContext, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
 import { pickImageSet } from '../spotify/api';
 import type { Artist, ArtItem, TrackEntry } from '../spotify/types';
 import { collection, savedArtists, useCollection, type SavedArtist } from '../collection/store';
 
 /* ---------- X-ray: each section of the app has its own switch that shows the data behind it ---------- */
 
-/** The sections that can be X-rayed on their own. */
+/** The sections that have their own X-ray switch. */
 export type XraySection =
   | 'artist'
   | 'yourRecords'
@@ -17,64 +17,143 @@ export type XraySection =
   | 'records'
   | 'artists';
 
-const listeners = new Set<() => void>();
-/** Which sections are in X-ray. Never saved: every view opens styled. */
-const xrayOn = new Set<string>();
+/** What a section shows: the styled UI, the UI with each piece tied to its data, or the data itself. */
+export type XrayMode = 'ui' | 'wiring' | 'data';
 
-export function setXray(section: XraySection, on: boolean) {
-  if (on === xrayOn.has(section)) return;
-  if (on) xrayOn.add(section);
-  else xrayOn.delete(section);
+const listeners = new Set<() => void>();
+/** Each section's mode. Never saved: every view opens styled. */
+const modes = new Map<string, XrayMode>();
+
+export function setXrayMode(section: XraySection, mode: XrayMode) {
+  if ((modes.get(section) ?? 'ui') === mode) return;
+  modes.set(section, mode);
   listeners.forEach((l) => l());
 }
 
 /** Turn these sections back to styled when a view opens (or `key` changes, e.g. another artist). */
 export function useXrayReset(sections: XraySection[], key?: unknown) {
   useLayoutEffect(() => {
-    sections.forEach((s) => setXray(s, false));
+    sections.forEach((s) => setXrayMode(s, 'ui'));
   }, [key]); // eslint-disable-line react-hooks/exhaustive-deps
 }
 
-/** Whether X-ray is on for one section. */
-export function useXray(section: XraySection): [boolean, (on: boolean) => void] {
-  const on = useSyncExternalStore(
+/** A section's mode: 'ui', 'wiring' or 'data'. */
+export function useXrayMode(section: XraySection): [XrayMode, (m: XrayMode) => void] {
+  const mode = useSyncExternalStore(
     (l) => {
       listeners.add(l);
       return () => listeners.delete(l);
     },
-    () => xrayOn.has(section),
+    () => modes.get(section) ?? 'ui',
   );
-  return [on, (v: boolean) => setXray(section, v)];
+  return [mode, (m: XrayMode) => setXrayMode(section, m)];
 }
 
-/** The X-ray switch that sits at the right of a section's heading. */
+/** Whether a section shows its data (X-ray's Data step). */
+export function useXray(section: XraySection): [boolean] {
+  const [mode] = useXrayMode(section);
+  return [mode === 'data'];
+}
+
+const MODES: { id: XrayMode; label: string; title: string }[] = [
+  { id: 'ui', label: 'UI', title: 'The section as designed' },
+  { id: 'wiring', label: 'Wiring', title: 'Label each piece with the data it reads' },
+  { id: 'data', label: 'Data', title: 'Show the data behind this section' },
+];
+
+/** The X-ray switch at the right of a section's heading: UI · Wiring · Data. */
 export function XraySwitch({
   section,
-  on: onProp,
-  onChange,
+  mode: modeProp,
+  onMode,
   className = '',
 }: {
   section?: XraySection;
-  /** Controlled instead: the switch for a view that keeps X-ray in its own state. */
-  on?: boolean;
-  onChange?: (on: boolean) => void;
+  /** Controlled instead: for a view that keeps its mode in its own state (the album view). */
+  mode?: XrayMode;
+  onMode?: (m: XrayMode) => void;
   className?: string;
 }) {
-  const [stored, setStored] = useXray(section ?? 'album');
-  const on = onProp ?? stored;
-  const set = onChange ?? setStored;
+  const [stored, setStored] = useXrayMode(section ?? 'album');
+  const mode = modeProp ?? stored;
+  const set = onMode ?? setStored;
   return (
-    <button
-      className={`xray-switch ${on ? 'is-on' : ''} ${className}`}
-      aria-pressed={on}
-      onClick={(e) => {
-        e.stopPropagation();
-        set(!on);
-      }}
-      title="Show the data behind this section"
-    >
-      X-ray
-    </button>
+    <div className={`xray-switch ${mode !== 'ui' ? 'is-on' : ''} ${className}`} role="group" aria-label="X-ray" onClick={(e) => e.stopPropagation()}>
+      {MODES.map((m) => (
+        <button key={m.id} className={m.id === mode ? 'is-active' : ''} aria-pressed={m.id === mode} title={m.title} onClick={() => set(m.id)}>
+          {m.label}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+/* ---------- Wiring: the styled UI, each piece labelled with the field it reads ---------- */
+
+const WiringCtx = createContext(false);
+
+/** Turns Wiring on for everything inside (one section). */
+export function Wiring({ on, children }: { on: boolean; children: ReactNode }) {
+  return <WiringCtx.Provider value={on}>{children}</WiringCtx.Provider>;
+}
+
+export const useWiring = () => useContext(WiringCtx);
+
+/**
+ * Marks a piece of UI as showing `path` (what the component reads), which came from `from`
+ * (the field in Spotify's response, or where else it's worked out). Renders its children as they are;
+ * in Wiring it adds a dashed outline and a label.
+ */
+export function Bind({
+  path,
+  from,
+  block = false,
+  tag = 'above',
+  className = '',
+  children,
+}: {
+  path: string;
+  from?: string;
+  /** Wrap in a block (pictures, lists) rather than inline (text). */
+  block?: boolean;
+  /** Where the label sits: above the piece, or inside its top-left corner (pictures, tiles). */
+  tag?: 'above' | 'inside' | 'below';
+  className?: string;
+  children: ReactNode;
+}) {
+  const on = useContext(WiringCtx);
+  // The same element either way (display: contents when off): switching modes must not remount what's inside.
+  // Remounting animated pieces in the album view stopped it from ever finishing its close animation.
+  const El = block ? 'div' : 'span';
+  return (
+    <El className={on ? `wire ${block ? 'wire-block' : ''} wire-tag-${tag} ${className}` : 'wire-off'}>
+      {children}
+      {on && (
+        <span className="wire-tag" aria-hidden>
+          {path}
+          {from && <span className="wire-from"> ← {from}</span>}
+        </span>
+      )}
+    </El>
+  );
+}
+
+/**
+ * For pieces that can't be wrapped without changing their layout (a tile's absolutely placed art):
+ * an outline over the parent, with its labels stacked in the corner. Only in Wiring.
+ */
+export function WireOverlay({ tags }: { tags: [path: string, from?: string][] }) {
+  const on = useContext(WiringCtx);
+  if (!on) return null;
+  return (
+    <span className="wire-overlay" aria-hidden>
+      {tags.map(([path, from]) => (
+        <span key={path} className="wire-tag">
+          {path}
+          {from && <span className="wire-from"> ← {from}</span>}
+        </span>
+      ))}
+    </span>
   );
 }
 
