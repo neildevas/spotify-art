@@ -368,9 +368,8 @@ export function AlbumXray({
         )
       : null,
     url: item.url,
-    // The cover reads both: thumb shows at once, image fades in over it.
-    thumb: item.thumb || undefined,
-    image: item.image || undefined,
+    thumb: item.thumb ? ann(item.thumb, { comment: 'small, shows at once' }) : undefined,
+    image: item.image ? ann(item.image, { comment: 'full size, fades in over the thumb' }) : undefined,
   };
   // Only the info beside the cover: the cover itself stays as it is in the album view.
   return (
@@ -401,8 +400,7 @@ export function ArtistXray({ artist: a, saved }: { artist: Artist; saved?: Saved
     id: artist.id,
     uri: artist.uri,
     url: artist.external_urls?.spotify || undefined,
-    // The page shows the largest photo (pickImageSet(images).image).
-    image: pickImageSet(artist.images ?? []).image,
+    image: ann(pickImageSet(artist.images ?? []).image, { comment: 'the largest of images[]' }),
     genres: artist.genres?.length ? artist.genres : undefined,
     collected: !!saved,
     addedAt: saved ? ann(saved.addedAt, { comment: dateTime(saved.addedAt) }) : undefined,
