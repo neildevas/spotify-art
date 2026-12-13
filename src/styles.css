@@ -1076,14 +1076,20 @@ img.np-link:hover { transform: scale(1.06); }
 .xj-card-actions { position: sticky; bottom: -10px; margin: 8px -12px -10px; padding: 6px 12px 8px; background: var(--bg-raised); border-top: 1px solid rgba(255,255,255,0.06); font-family: ui-monospace, 'SF Mono', Menlo, monospace; font-size: 11px; }
 .xj-card-actions button { color: var(--fg); text-decoration: underline; text-underline-offset: 3px; }
 .xj-action .xa-link-plain { font: inherit; }
-/* Album view X-ray: a smaller cover (about a third), the JSON gets the rest */
-.overlay-stage.is-xray { max-width: 1320px; }
-.overlay-stage.is-xray .overlay-art { width: min(40vh, 28vw); transition: width 0.4s var(--ease); }
+/* Album view X-ray: the cover folds away (still mounted, so the close animation works) and the JSON
+   takes the stage. The image URLs are in the JSON, so the picture would only repeat them. */
+.overlay-stage { transition: gap 0.4s var(--ease); }
+.overlay-art { transition: width 0.4s var(--ease), opacity 0.3s var(--ease); }
+.overlay-stage.is-xray { max-width: 980px; gap: 0; }
+.overlay-stage.is-xray .overlay-art { width: 0; opacity: 0; }
 .overlay-stage.is-xray .xray-album-info { flex: 1; min-width: 0; }
 .overlay-stage.is-xray .xray-album-info .xj { font-size: 14px; max-height: 76vh; }
-/* Artist header X-ray: a smaller portrait (about a third), the JSON in a code block beside it */
-.artist-hero { transition: grid-template-columns 0.4s var(--ease); }
-.artist-hero.artist-hero-xray { grid-template-columns: minmax(180px, 340px) minmax(0, 1fr); align-items: center; }
+/* Artist header X-ray: the portrait folds away and the JSON code block takes the full width */
+.artist-hero { transition: grid-template-columns 0.4s var(--ease), column-gap 0.4s var(--ease); }
+.artist-photo { transition: opacity 0.3s var(--ease); }
+.artist-hero.artist-hero-xray { grid-template-columns: minmax(0px, 0px) minmax(0, 1fr); column-gap: 0; align-items: start; }
+.artist-hero-xray .artist-photo { opacity: 0; }
+.artist-hero-xray .artist-hero-text { max-width: 980px; }
 .artist-hero-xray .artist-hero-text { padding-bottom: 0; }
 .artist-hero-xray .xj {
   background: var(--bg-raised); border: 1px solid rgba(255,255,255,0.08); border-radius: 8px;
