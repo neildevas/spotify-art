@@ -5,6 +5,7 @@ import { useTilt } from '../hooks/useTilt';
 import { PlayButton } from '../player/PlayButton';
 import type { ArtItem } from '../spotify/types';
 import { isPlayable } from '../spotify/api';
+import { RecordCard } from './DataView';
 
 type Props = {
   item: ArtItem;
@@ -17,6 +18,8 @@ type Props = {
   /** Drag-to-arrange handlers from the grid (Records → Your order). */
   reorder?: { start: (key: string) => void; over: (key: string, after: boolean) => void; end: () => void };
   dragging?: boolean;
+  /** X-ray: the tile's data in place of the art (same size, still draggable). 'thumb' leaves out `image`. */
+  xray?: 'full' | 'thumb';
 };
 
 export const ArtTile = memo(function ArtTile({
@@ -28,6 +31,7 @@ export const ArtTile = memo(function ArtTile({
   onCollectArtist,
   reorder,
   dragging,
+  xray,
 }: Props) {
   const [loaded, setLoaded] = useState(false);
   const liRef = useRef<HTMLLIElement>(null);
@@ -73,6 +77,21 @@ export const ArtTile = memo(function ArtTile({
   const stackDepth = Math.min((item.tracks?.length ?? 1) - 1, 2);
   // Albums with several of your top tracks get a bigger slot on the wall.
   const featured = (item.tracks?.length ?? 0) >= 3;
+
+  if (xray)
+    return (
+      <motion.li
+        ref={liRef}
+        draggable={canReorder || undefined}
+        className={`tile${dragging ? ' tile-dragging' : ''}`}
+        layout="position"
+        initial={{ opacity: 0, y: 18, scale: 0.94 }}
+        animate={{ opacity: 1, y: 0, scale: 1 }}
+        transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1], delay: (index % 50) * 0.018 }}
+      >
+        <RecordCard it={item} onSelect={onSelect} withImage={xray === 'full'} withInCollection={!!collectToggle} />
+      </motion.li>
+    );
 
   return (
     <motion.li

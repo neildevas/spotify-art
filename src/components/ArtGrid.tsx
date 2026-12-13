@@ -22,6 +22,10 @@ type Props = {
   onCollectArtist?: (artist: { id: string; name: string }) => void;
   /** Drag tiles to rearrange them; called with the new order when you let go. */
   onReorder?: (items: ArtItem[]) => void;
+  /** X-ray: each tile becomes a block of its data, same size. */
+  xray?: boolean;
+  /** X-ray: leave out `image` (folders only read the thumb). */
+  xrayThumbOnly?: boolean;
 };
 
 export function ArtGrid({
@@ -36,6 +40,8 @@ export function ArtGrid({
   collectedArtistIds,
   onCollectArtist,
   onReorder,
+  xray,
+  xrayThumbOnly,
 }: Props) {
   // While dragging, show a draft order; the real order only changes when you let go.
   const [draft, setDraft] = useState<string[] | null>(null);
@@ -47,9 +53,9 @@ export function ArtGrid({
   };
 
   const { mode } = useLayoutMode();
-  if (mode === 'single' && allowSingle) return <SingleView items={items} loading={loading} onSelect={onSelect} />;
+  if (mode === 'single' && allowSingle && !xray) return <SingleView items={items} loading={loading} onSelect={onSelect} />;
 
-  const cls = ['grid', captions && 'grid-captions', onReorder && 'grid-ordered', onReorder && 'grid-arrange']
+  const cls = ['grid', xray && 'xj-grid', captions && !xray && 'grid-captions', onReorder && 'grid-ordered', onReorder && 'grid-arrange']
     .filter(Boolean)
     .join(' ');
   // Columns stretch past --tile (minmax(tile, 1fr)), so tell the browser a bit more than tileSize.
@@ -108,6 +114,7 @@ export function ArtGrid({
           }
           reorder={reorder || undefined}
           dragging={!!draft && dragKey.current === item.key}
+          xray={xray ? (xrayThumbOnly ? 'thumb' : 'full') : undefined}
         />
       ))}
     </ul>

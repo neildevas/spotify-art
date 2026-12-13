@@ -1,5 +1,5 @@
 import { motion } from 'framer-motion';
-import { isValidElement, useEffect, useRef } from 'react';
+import { isValidElement, useEffect, useRef, useState } from 'react';
 import { useAlbumTracks } from '../hooks/useAlbumTracks';
 import { PlayButton } from '../player/PlayButton';
 import { usePlayer } from '../player/PlayerContext';
@@ -10,6 +10,8 @@ import { useDominantColor } from '../hooks/useDominantColor';
 import { useTilt } from '../hooks/useTilt';
 import type { ArtItem } from '../spotify/types';
 import { isPlayable } from '../spotify/api';
+import { AlbumXray, XraySwitch } from './DataView';
+import { useInCollection } from '../collection/store';
 
 type Props = {
   item: ArtItem;
@@ -35,6 +37,11 @@ export function DetailOverlay({ item, onClose, onStep, onArtist }: Props) {
   useEffect(() => {
     listRef.current?.querySelector('.is-current')?.scrollIntoView({ block: 'nearest' });
   }, [tracklist]);
+
+  // X-ray here is the view's own state: it lasts while the view is open, and the next album opens styled.
+  // (Not the shared store: changing that as the overlay unmounts left its invisible layer over the page.)
+  const [xray, setXray] = useState(false);
+  const inCollection = useInCollection(item.record?.id);
 
   const color = useDominantColor(item.thumb);
   // Same hover tilt + glare as the grid tiles, a little gentler at this size.
@@ -73,7 +80,7 @@ export function DetailOverlay({ item, onClose, onStep, onArtist }: Props) {
         transition={{ duration: 1.2, ease }}
       />
 
-      <div className="overlay-stage" onClick={(e) => e.stopPropagation()}>
+      <div className={`overlay-stage${xray ? ' is-xray' : ''}`} onClick={(e) => e.stopPropagation()}>
         {/* Tilt lives on wrappers so it doesn't fight the shared-layout zoom on .overlay-art */}
         <div className="overlay-art-wrap" {...tilt.handlers}>
           <motion.div className="overlay-tilt" style={{ rotateX: tilt.rotateX, rotateY: tilt.rotateY }}>
@@ -97,9 +104,25 @@ export function DetailOverlay({ item, onClose, onStep, onArtist }: Props) {
           </motion.div>
         </div>
 
+        {xray && (
+          <AlbumXray
+            item={item}
+            tracks={tracklist}
+            inCollection={!!inCollection}
+            playingId={player.nowPlaying?.trackId ?? undefined}
+            playable={playable}
+            onPlay={(i) => player.playAlbum(item.albumId!, i)}
+            onArtist={onArtist}
+            suggest={isPlayable(item) && item.record ? <SuggestNextButton record={item.record} plain /> : undefined}
+            fav={favArtist ? { ids: favIds } : undefined}
+          />
+        )}
         <motion.div
           key={item.key}
           className="overlay-info"
+          // Hidden, not unmounted, in X-ray: taking it out while the view was open kept the view from ever closing
+          // (its exit never finished, leaving an invisible layer over the page).
+          style={xray ? { display: 'none' } : undefined}
           initial="hidden"
           animate="show"
           variants={{ show: { transition: { staggerChildren: 0.06, delayChildren: 0.15 } } }}
@@ -212,6 +235,7 @@ export function DetailOverlay({ item, onClose, onStep, onArtist }: Props) {
         </motion.div>
       </div>
 
+      <XraySwitch on={xray} onChange={setXray} className="overlay-xray" />
       <button className="overlay-close" onClick={onClose} aria-label="Close">
         ×
       </button>
@@ -235,7 +259,7 @@ export function HeartIcon({ filled, size = 16 }: { filled?: boolean; size?: numb
 }
 
 /** Make this record the one in the player's Suggest panel (same as choosing it there). */
-function SuggestNextButton({ record }: { record: NonNullable<ArtItem['record']> }) {
+function SuggestNextButton({ record, plain }: { record: NonNullable<ArtItem['record']>; plain?: boolean }) {
   const { nowPlaying, notify } = usePlayer();
   const { cratePick, choose, reroll } = useAfterRecord();
   // The Suggest panel lives in the player, and there's no point suggesting what's already on.
@@ -243,7 +267,7 @@ function SuggestNextButton({ record }: { record: NonNullable<ArtItem['record']> 
   const isSuggested = cratePick?.id === record.id;
   return (
     <button
-      className={`btn-ghost btn-suggest ${isSuggested ? 'is-on' : ''}`}
+      className={plain ? undefined : `btn-ghost btn-suggest ${isSuggested ? 'is-on' : ''}`}
       onClick={() => {
         if (isSuggested) {
           reroll();
@@ -255,7 +279,9 @@ function SuggestNextButton({ record }: { record: NonNullable<ArtItem['record']> 
       }}
       title={isSuggested ? 'Swap it for a random suggestion' : 'Put this record in the player’s Suggest panel. It won’t play by itself.'}
     >
-      {isSuggested ? (
+      {plain ? (
+        isSuggested ? 'remove suggestion' : 'suggest next'
+      ) : isSuggested ? (
         <>
           <span className="when-idle">✓ Suggested next</span>
           <span className="when-hover">Remove</span>
