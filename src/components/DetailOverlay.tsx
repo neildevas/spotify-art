@@ -66,32 +66,18 @@ export function DetailOverlay({ item, onClose, onStep, onArtist }: Props) {
       animate={{ opacity: 1 }}
       exit={{ opacity: 0, transition: { duration: 0.25 } }}
       onClick={onClose}
-      style={{ '--ambient': xray ? 'rgb(30,30,34)' : color ?? 'rgb(30,30,34)' } as React.CSSProperties}
+      style={{ '--ambient': color ?? 'rgb(30,30,34)' } as React.CSSProperties}
     >
       {/* Huge blurred copy of the art as the room's light */}
-      {!xray && (
-        <motion.div
-          key={item.image}
-          className="overlay-bloom"
-          style={{ backgroundImage: `url("${item.thumb}")` }}
-          initial={{ opacity: 0, scale: 1.2 }}
-          animate={{ opacity: 0.55, scale: 1 }}
-          transition={{ duration: 1.2, ease }}
-        />
-      )}
+      <motion.div
+        key={item.image}
+        className="overlay-bloom"
+        style={{ backgroundImage: `url("${item.thumb}")` }}
+        initial={{ opacity: 0, scale: 1.2 }}
+        animate={{ opacity: 0.55, scale: 1 }}
+        transition={{ duration: 1.2, ease }}
+      />
 
-      {xray ? (
-        <AlbumXray
-          item={item}
-          tracks={tracklist}
-          inCollection={!!inCollection}
-          playingId={player.nowPlaying?.trackId ?? undefined}
-          playable={playable}
-          onPlay={(i) => player.playAlbum(item.albumId!, i)}
-          onArtist={onArtist}
-          suggest={isPlayable(item) && item.record ? <SuggestNextButton record={item.record} plain /> : undefined}
-        />
-      ) : (
       <div className="overlay-stage" onClick={(e) => e.stopPropagation()}>
         {/* Tilt lives on wrappers so it doesn't fight the shared-layout zoom on .overlay-art */}
         <div className="overlay-art-wrap" {...tilt.handlers}>
@@ -116,6 +102,18 @@ export function DetailOverlay({ item, onClose, onStep, onArtist }: Props) {
           </motion.div>
         </div>
 
+        {xray ? (
+          <AlbumXray
+            item={item}
+            tracks={tracklist}
+            inCollection={!!inCollection}
+            playingId={player.nowPlaying?.trackId ?? undefined}
+            playable={playable}
+            onPlay={(i) => player.playAlbum(item.albumId!, i)}
+            onArtist={onArtist}
+            suggest={isPlayable(item) && item.record ? <SuggestNextButton record={item.record} plain /> : undefined}
+          />
+        ) : (
         <motion.div
           key={item.key}
           className="overlay-info"
@@ -229,8 +227,8 @@ export function DetailOverlay({ item, onClose, onStep, onArtist }: Props) {
               </motion.div>
             ))}
         </motion.div>
+        )}
       </div>
-      )}
 
       <XraySwitch section="album" className="overlay-xray" />
       <button className="overlay-close" onClick={onClose} aria-label="Close">

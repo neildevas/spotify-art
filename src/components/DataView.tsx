@@ -106,7 +106,7 @@ function Scalar({ v, onClick }: { v: unknown; onClick?: () => void }) {
   const text = JSON.stringify(v ?? null);
   if (typeof v === 'string' && /^https?:\/\//.test(v))
     return (
-      <a className="j-str j-url" href={v} target="_blank" rel="noreferrer" onClick={(e) => e.stopPropagation()}>
+      <a className="j-str j-url" href={v} target="_blank" rel="noreferrer" draggable={false} onClick={(e) => e.stopPropagation()}>
         {text}
       </a>
     );
@@ -306,41 +306,20 @@ export function AlbumXray({
       : null,
     url: item.url,
   };
+  // Only the info beside the cover: the cover itself stays as it is in the album view.
   return (
-    <div className="overlay-stage xray-stage data-mono" onClick={(e) => e.stopPropagation()}>
-      <XrayImage src={item.thumb || item.image} urls={[['image', item.image], ['thumb', item.thumb]]} />
-      <div className="xray-album">
-        <Json value={value} />
-        <div className="xa-actions">
-          {/* The same actions as the record view, as plain links */}
-          {playable && <button onClick={() => onPlay(0)}>play</button>}
-          {suggest}
-          {item.record && (
-            <button onClick={() => collection.toggle(item.record!)}>{inCollection ? 'remove record' : 'add record'}</button>
-          )}
-          <a href={item.url} target="_blank" rel="noreferrer">
-            open in Spotify ↗
-          </a>
-        </div>
-      </div>
-    </div>
-  );
-}
-
-/** The picture as it is (no tilt, no shadow), with the URLs it comes from written under it. */
-function XrayImage({ src, urls }: { src: string; urls: [string, string][] }) {
-  return (
-    <div className="xray-art">
-      <div className="xray-art-img">{src ? <img src={src} alt="" draggable={false} /> : null}</div>
-      <div className="xray-art-urls">
-        {urls
-          .filter(([, u]) => u)
-          .map(([k, u]) => (
-            <div key={k}>
-              <K k={k} />
-              <Scalar v={u} />
-            </div>
-          ))}
+    <div className="xray-album xray-album-info">
+      <Json value={value} />
+      <div className="xa-actions">
+        {/* The same actions as the record view, as plain links */}
+        {playable && <button onClick={() => onPlay(0)}>play</button>}
+        {suggest}
+        {item.record && (
+          <button onClick={() => collection.toggle(item.record!)}>{inCollection ? 'remove record' : 'add record'}</button>
+        )}
+        <a href={item.url} target="_blank" rel="noreferrer">
+          open in Spotify ↗
+        </a>
       </div>
     </div>
   );

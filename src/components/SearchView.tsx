@@ -147,10 +147,8 @@ function SearchResults({
 
       {show('album') && hasQuery && (
         <Section title="Albums" xray="searchAlbums" count={albumItems.length} onMore={filter === 'all' ? () => onFilter('album') : undefined}>
-          {xAlbums ? (
-            <SearchSectionXray name="albums" items={albumItems} loading={results.loading} onSelect={onSelect} onArtist={onArtist} />
-          ) : (
           <ArtGrid
+            xray={xAlbums}
             items={albumItems}
             loading={results.loading}
             tileSize={tileSize}
@@ -158,16 +156,13 @@ function SearchResults({
             skeletons={filter === 'all' ? 6 : 12}
             allowSingle={filter !== 'all'}
           />
-          )}
         </Section>
       )}
 
       {show('track') && hasQuery && (
         <Section title="Songs" xray="searchSongs" count={songItems.length} onMore={filter === 'all' ? () => onFilter('track') : undefined}>
-          {xSongs ? (
-            <SearchSectionXray name="songs" items={songItems} loading={results.loading} onSelect={onSelect} onArtist={onArtist} />
-          ) : (
           <ArtGrid
+            xray={xSongs}
             items={songItems}
             loading={results.loading}
             tileSize={tileSize}
@@ -176,7 +171,6 @@ function SearchResults({
             skeletons={filter === 'all' ? 6 : 12}
             allowSingle={filter !== 'all'}
           />
-          )}
         </Section>
       )}
 

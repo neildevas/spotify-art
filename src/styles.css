@@ -1060,3 +1060,8 @@ img.np-link:hover { transform: scale(1.06); }
 .xj-grid > li { list-style: none; min-width: 0; }
 .grid-arrange .xj-card { cursor: grab; }
 .grid-arrange .tile:active .xj-card { cursor: grabbing; }
+/* While arranging, a press-and-drag on the JSON moves the tile instead of selecting text (Safari needs this) */
+.grid-arrange .tile[draggable] { -webkit-user-drag: element; }
+.grid-arrange .xj-card { -webkit-user-select: none; user-select: none; }
+.xray-album-info { align-self: center; }
+.xray-album-info .xj { max-height: 70vh; overflow-y: auto; }
