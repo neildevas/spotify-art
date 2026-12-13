@@ -1093,3 +1093,5 @@ img.np-link:hover { transform: scale(1.06); }
   background: var(--bg-raised); border: 1px solid rgba(255,255,255,0.08); border-radius: 8px;
   padding: 16px 18px; font-size: 14px; box-shadow: 0 24px 60px -24px rgba(0,0,0,0.8);
 }
+/* A JSON code block on the page (search artists) */
+.xj.xj-block { background: var(--bg-raised); border: 1px solid rgba(255,255,255,0.08); border-radius: 8px; padding: 16px 18px; font-size: 14px; }

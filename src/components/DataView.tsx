@@ -595,7 +595,7 @@ export function SearchSectionXray({
               { onClick: () => onSelect(it) },
             ),
           );
-  return <Json name={name} value={value} className="xray-section" />;
+  return <Json name={name} value={value} className="xray-section xj-block" />;
 }
 
 /* ---------- X-ray as cards: each tile's UI replaced by its data, at the same size ---------- */
