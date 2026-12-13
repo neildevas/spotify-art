@@ -1,5 +1,5 @@
 import { motion } from 'framer-motion';
-import { isValidElement, useEffect, useRef, useState } from 'react';
+import { isValidElement, useEffect, useRef } from 'react';
 import { useAlbumTracks } from '../hooks/useAlbumTracks';
 import { PlayButton } from '../player/PlayButton';
 import { usePlayer } from '../player/PlayerContext';
@@ -10,7 +10,7 @@ import { useDominantColor } from '../hooks/useDominantColor';
 import { useTilt } from '../hooks/useTilt';
 import type { ArtItem } from '../spotify/types';
 import { isPlayable } from '../spotify/api';
-import { AlbumXray, Bind, Wiring, XraySwitch, type XrayMode } from './DataView';
+import { AlbumXray, Bind, Wiring, XraySwitch, useXrayMode } from './DataView';
 import { useInCollection } from '../collection/store';
 
 /** Where each line of item.details comes from, for the Wiring view */
@@ -48,7 +48,7 @@ export function DetailOverlay({ item, onClose, onStep, onArtist }: Props) {
 
   // X-ray here is the view's own state: it lasts while the view is open, and the next album opens styled.
   // (Not the shared store: changing that as the overlay unmounts left its invisible layer over the page.)
-  const [mode, setMode] = useState<XrayMode>('ui');
+  const [mode] = useXrayMode();
   const xray = mode === 'data';
   // Songs open their record; their title and artists come from the track, records' from the album.
   const src = item.details[0]?.startsWith('From ') ? 'track' : 'album';
@@ -271,7 +271,7 @@ export function DetailOverlay({ item, onClose, onStep, onArtist }: Props) {
       </div>
       </Wiring>
 
-      <XraySwitch mode={mode} onMode={setMode} className="overlay-xray" />
+      <XraySwitch className="overlay-xray" />
       <button className="overlay-close" onClick={onClose} aria-label="Close">
         ×
       </button>

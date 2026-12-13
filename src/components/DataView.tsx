@@ -1,82 +1,44 @@
-import { createContext, Fragment, useContext, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
+import { createContext, Fragment, useContext, useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
 import { pickImageSet } from '../spotify/api';
 import type { Artist, ArtItem, TrackEntry } from '../spotify/types';
 import { collection, savedArtists, useCollection, type SavedArtist } from '../collection/store';
 
-/* ---------- X-ray: each section of the app has its own switch that shows the data behind it ---------- */
+/* ---------- X-ray: one switch for the whole app that shows how each part is built ---------- */
 
-/** The sections that have their own X-ray switch. */
-export type XraySection =
-  | 'artist'
-  | 'yourRecords'
-  | 'discography'
-  | 'album'
-  | 'searchArtists'
-  | 'searchAlbums'
-  | 'searchSongs'
-  | 'records'
-  | 'artists';
-
-/** What a section shows: the styled UI, the UI with each piece tied to its data, or the data itself. */
+/** What the app shows: the styled UI, the UI as a template tied to its data, or the data itself. */
 export type XrayMode = 'ui' | 'wiring' | 'data';
 
 const listeners = new Set<() => void>();
-/** Each section's mode. Never saved: every view opens styled. */
-const modes = new Map<string, XrayMode>();
+/** The app-wide mode. Kept in memory only: a reload opens styled. */
+let current: XrayMode = 'ui';
 
-export function setXrayMode(section: XraySection, mode: XrayMode) {
-  if ((modes.get(section) ?? 'ui') === mode) return;
-  modes.set(section, mode);
+export function setXrayMode(mode: XrayMode) {
+  if (current === mode) return;
+  current = mode;
   listeners.forEach((l) => l());
 }
 
-/** Turn these sections back to styled when a view opens (or `key` changes, e.g. another artist). */
-export function useXrayReset(sections: XraySection[], key?: unknown) {
-  useLayoutEffect(() => {
-    sections.forEach((s) => setXrayMode(s, 'ui'));
-  }, [key]); // eslint-disable-line react-hooks/exhaustive-deps
-}
-
-/** A section's mode: 'ui', 'wiring' or 'data'. */
-export function useXrayMode(section: XraySection): [XrayMode, (m: XrayMode) => void] {
+/** The app-wide mode: 'ui', 'wiring' or 'data'. */
+export function useXrayMode(): [XrayMode, (m: XrayMode) => void] {
   const mode = useSyncExternalStore(
     (l) => {
       listeners.add(l);
       return () => listeners.delete(l);
     },
-    () => modes.get(section) ?? 'ui',
+    () => current,
   );
-  return [mode, (m: XrayMode) => setXrayMode(section, m)];
-}
-
-/** Whether a section shows its data (X-ray's Data step). */
-export function useXray(section: XraySection): [boolean] {
-  const [mode] = useXrayMode(section);
-  return [mode === 'data'];
+  return [mode, setXrayMode];
 }
 
 const MODES: { id: XrayMode; label: string; title: string }[] = [
   { id: 'ui', label: 'UI', title: 'The section as designed' },
   { id: 'wiring', label: 'Wiring', title: 'Label each piece with the data it reads' },
-  { id: 'data', label: 'Data', title: 'Show the data behind this section' },
+  { id: 'data', label: 'Data', title: 'Show the data behind each part' },
 ];
 
-/** The X-ray switch at the right of a section's heading: UI · Wiring · Data. */
-export function XraySwitch({
-  section,
-  mode: modeProp,
-  onMode,
-  className = '',
-}: {
-  section?: XraySection;
-  /** Controlled instead: for a view that keeps its mode in its own state (the album view). */
-  mode?: XrayMode;
-  onMode?: (m: XrayMode) => void;
-  className?: string;
-}) {
-  const [stored, setStored] = useXrayMode(section ?? 'album');
-  const mode = modeProp ?? stored;
-  const set = onMode ?? setStored;
+/** The X-ray switch (UI · Wiring · Data). It sets the mode for the whole app. */
+export function XraySwitch({ className = '' }: { className?: string }) {
+  const [mode, set] = useXrayMode();
   return (
     <div className={`xray-switch ${mode !== 'ui' ? 'is-on' : ''} ${className}`} role="group" aria-label="X-ray" onClick={(e) => e.stopPropagation()}>
       {MODES.map((m) => (
@@ -92,7 +54,7 @@ export function XraySwitch({
 
 const WiringCtx = createContext(false);
 
-/** Turns Wiring on for everything inside (one section). */
+/** Turns Wiring on for everything inside. */
 export function Wiring({ on, children }: { on: boolean; children: ReactNode }) {
   return <WiringCtx.Provider value={on}>{children}</WiringCtx.Provider>;
 }

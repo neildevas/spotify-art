@@ -8,7 +8,7 @@ import { Segmented } from './Header';
 import { useCollection, useSavedArtist } from '../collection/store';
 import { SaveArtistButton } from './SaveArtistButton';
 import { FavTracks } from './FavTracks';
-import { ArtistXray, Bind, SearchSectionXray, Wiring, XraySwitch, useXrayMode, useXrayReset, type XraySection } from './DataView';
+import { ArtistXray, Bind, SearchSectionXray, Wiring, useXrayMode } from './DataView';
 
 const ease = [0.22, 1, 0.36, 1] as const;
 
@@ -76,10 +76,9 @@ function SearchResults({
   const hasQuery = !!query.trim();
   const empty = !results.artists.length && !albumItems.length && !songItems.length;
   const show = (f: SearchFilter) => filter === 'all' || filter === f;
-  useXrayReset(['searchArtists', 'searchAlbums', 'searchSongs']);
-  const [mArtists] = useXrayMode('searchArtists');
-  const [mAlbums] = useXrayMode('searchAlbums');
-  const [mSongs] = useXrayMode('searchSongs');
+  const [mArtists] = useXrayMode();
+  const [mAlbums] = useXrayMode();
+  const [mSongs] = useXrayMode();
   const xArtists = mArtists === 'data';
   const xAlbums = mAlbums === 'data';
   const xSongs = mSongs === 'data';
@@ -113,7 +112,7 @@ function SearchResults({
       {results.error && <p className="error">{results.error.message}</p>}
 
       {show('artist') && (hasQuery || results.artists.length > 0) && (
-        <Section title="Artists" xray="searchArtists" count={results.artists.length} onMore={filter === 'all' ? () => onFilter('artist') : undefined}>
+        <Section title="Artists" count={results.artists.length} onMore={filter === 'all' ? () => onFilter('artist') : undefined}>
           {xArtists ? (
             <SearchSectionXray name="artists" artists={results.artists} loading={results.loading} onSelect={onSelect} onArtist={onArtist} />
           ) : (
@@ -152,7 +151,7 @@ function SearchResults({
       )}
 
       {show('album') && hasQuery && (
-        <Section title="Albums" xray="searchAlbums" count={albumItems.length} onMore={filter === 'all' ? () => onFilter('album') : undefined}>
+        <Section title="Albums" count={albumItems.length} onMore={filter === 'all' ? () => onFilter('album') : undefined}>
           <Wiring on={mAlbums === 'wiring'}>
           <ArtGrid
             xray={xAlbums}
@@ -168,7 +167,7 @@ function SearchResults({
       )}
 
       {show('track') && hasQuery && (
-        <Section title="Songs" xray="searchSongs" count={songItems.length} onMore={filter === 'all' ? () => onFilter('track') : undefined}>
+        <Section title="Songs" count={songItems.length} onMore={filter === 'all' ? () => onFilter('track') : undefined}>
           <Wiring on={mSongs === 'wiring'}>
           <ArtGrid
             xray={xSongs}
@@ -195,13 +194,11 @@ function Section({
   title,
   count,
   onMore,
-  xray,
   children,
 }: {
   title: string;
   count: number;
   onMore?: () => void;
-  xray?: XraySection;
   children: React.ReactNode;
 }) {
   return (
@@ -214,7 +211,6 @@ function Section({
               See all →
             </button>
           )}
-          {xray && <XraySwitch section={xray} />}
         </div>
       </div>
       {children}
@@ -306,10 +302,9 @@ function ArtistPage({
   const records = useCollection();
   const yours = artistRecordItems(records, artist.id);
   const owned = yours.length;
-  useXrayReset(['artist', 'yourRecords', 'discography'], artist.id);
-  const [mArtist] = useXrayMode('artist');
-  const [mYours] = useXrayMode('yourRecords');
-  const [mDisco] = useXrayMode('discography');
+  const [mArtist] = useXrayMode();
+  const [mYours] = useXrayMode();
+  const [mDisco] = useXrayMode();
   const xArtist = mArtist === 'data';
   const xYours = mYours === 'data';
   const xDisco = mDisco === 'data';
@@ -337,7 +332,6 @@ function ArtistPage({
         >
           ← {backLabel}
         </motion.button>
-        <XraySwitch section="artist" />
       </div>
 
       {/* Big portrait on the left; name and actions line up with its bottom edge.
@@ -402,7 +396,6 @@ function ArtistPage({
             <h2>
               Your records {owned > 0 && <span className="count">{owned} in your collection</span>}
             </h2>
-            <XraySwitch section="yourRecords" />
           </div>
           {owned ? (
             <Wiring on={mYours === 'wiring'}>
@@ -421,7 +414,6 @@ function ArtistPage({
         </h2>
         <div className="section-tools">
           <Segmented small groupId="artistGroup" value={group} options={GROUPS} onChange={onGroup} />
-          <XraySwitch section="discography" />
         </div>
       </div>
 

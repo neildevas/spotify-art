@@ -5,7 +5,7 @@ import { ArtGrid } from './ArtGrid';
 import { ArtistFolders } from './ArtistFolders';
 import { ArtistCards } from './ArtistCards';
 import { Segmented } from './Header';
-import { Wiring, XraySwitch, useXrayMode, useXrayReset } from './DataView';
+import { Wiring, useXrayMode } from './DataView';
 
 /** Records: your own order (newest on top until you move things), or grouped by artist. */
 export type RecordsView = 'order' | 'artist';
@@ -71,9 +71,8 @@ export function CollectionView({
   onBrowseLikes,
   onArrange,
 }: Props) {
-  useXrayReset(['records', 'artists']);
-  const [mRecords] = useXrayMode('records');
-  const [mArtists] = useXrayMode('artists');
+  const [mRecords] = useXrayMode();
+  const [mArtists] = useXrayMode();
   const xRecords = mRecords === 'data';
   const xArtists = mArtists === 'data';
   const collectedIds = new Set(artists.map((a) => a.id));
@@ -97,7 +96,6 @@ export function CollectionView({
               <Segmented small groupId="recordsView" value={recordsView} options={RECORD_VIEWS} onChange={onRecordsView} />
             )
           )}
-          {!empty && <XraySwitch key={shelf} section={shelf === 'artists' ? 'artists' : 'records'} />}
         </div>
       </div>
 

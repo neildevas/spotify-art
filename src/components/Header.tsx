@@ -1,6 +1,7 @@
 import { AnimatePresence, motion } from 'framer-motion';
 import { useEffect, useRef, useState } from 'react';
 import type { User } from '../spotify/types';
+import { XraySwitch } from './DataView';
 
 export type View = 'collection' | 'likes' | 'artists' | 'albums' | 'tracks' | 'search';
 
@@ -28,6 +29,7 @@ export function Header({ view, onView, tileSize, onTileSize, user, onLogout, onL
       <Segmented value={view} options={TABS} onChange={onView} groupId="view" />
 
       <div className="header-right">
+        <XraySwitch />
         <label className="density" title="Size">
             <input
               type="range"
