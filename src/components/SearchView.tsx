@@ -328,19 +328,17 @@ function ArtistPage({
         <XraySwitch section="artist" />
       </div>
 
-      {xArtist ? (
-        // Same portrait; the text beside it becomes the data behind it
-        <header className="artist-hero artist-hero-xray">
-          <ArtistPhoto artist={artist} />
+      {/* Big portrait on the left; name and actions line up with its bottom edge.
+          In X-ray the portrait shrinks (animated) and the text beside it becomes the data behind it.
+          The styled text is hidden, not unmounted, so nothing animating inside it is cut off. */}
+      <header className={`artist-hero${xArtist ? ' artist-hero-xray' : ''}`}>
+        <ArtistPhoto artist={artist} />
+        {xArtist && (
           <div className="artist-hero-text">
             <ArtistXray artist={artist} saved={saved} />
           </div>
-        </header>
-      ) : (
-      // Big portrait on the left; name and actions line up with its bottom edge
-      <header className="artist-hero">
-        <ArtistPhoto artist={artist} />
-        <div className="artist-hero-text">
+        )}
+        <div className="artist-hero-text" style={xArtist ? { display: 'none' } : undefined}>
           {saved && (
             <span className="eyebrow artist-since">
               Collected · since{' '}
@@ -364,7 +362,6 @@ function ArtistPage({
           {saved && <FavTracks artist={saved} onOpenRecord={onOpenAlbum} />}
         </div>
       </header>
-      )}
 
       {/*{saved && <LinerNotes artist={saved} />}*/}
 
