@@ -356,7 +356,8 @@ function ArtistPage({
         <div className="artist-hero-text" style={xArtist ? { display: 'none' } : undefined}>
           {saved && (
             <span className="eyebrow artist-since">
-              Collected · since{' '}
+              <Bind path={'saved && "Collected"'} from="shown once you add them to your collection">Collected</Bind>
+              {' · since '}
               <Bind path="saved.addedAt" from="when you added them">
                 {new Date(saved.addedAt).toLocaleDateString(undefined, { month: 'short', year: 'numeric' })}
               </Bind>
