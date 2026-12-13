@@ -8,7 +8,7 @@ import { Segmented } from './Header';
 import { useCollection, useSavedArtist } from '../collection/store';
 import { SaveArtistButton } from './SaveArtistButton';
 import { FavTracks } from './FavTracks';
-import { ArtistXray, Bind, Logic, SearchSectionXray, Wiring, XraySwitch, useXrayMode, useXrayReset, type XraySection } from './DataView';
+import { ArtistXray, Bind, SearchSectionXray, Wiring, XraySwitch, useXrayMode, useXrayReset, type XraySection } from './DataView';
 
 const ease = [0.22, 1, 0.36, 1] as const;
 
@@ -382,15 +382,9 @@ function ArtistPage({
             ) : null}
           </span>
           <div className="artist-save">
-            <Logic
-              tag="<SaveArtistButton artist={artist} />"
-              rows={[
-                ['label', 'saved ? "✓ In your collection" : "+ Add artist"'],
-                ['onClick', 'saved?.note ? confirm first : savedArtists.toggle(artist)'],
-              ]}
-            >
+            <Bind path="saved" from="your collected artists, by artist.id" kind="slot">
               <SaveArtistButton artist={artist} />
-            </Logic>
+            </Bind>
             {!saved && <span className="liner-hint">Add them to keep their card in your collection and heart favourite tracks.</span>}
           </div>
           {saved && (

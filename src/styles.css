@@ -1134,18 +1134,6 @@ span.wire-k-slot { display: inline-block; }
   background: #16202c; color: #9cb8e0; border: 1px solid rgba(156,184,224,0.35);
 }
 .wire-from { color: #8a8884; }
-/* Buttons in Wiring: the logic behind the button, written like the code */
-.wire-logic { display: inline-flex; max-width: 100%; }
-.wire-logic-card {
-  display: inline-grid; grid-template-columns: auto minmax(0, 1fr); gap: 3px 10px; text-align: left; max-width: 100%;
-  padding: 10px 12px; border-radius: 8px; border: 1px dashed rgba(156,184,224,0.5); background: rgba(22,32,44,0.6);
-  font: 400 11.5px/1.45 ui-monospace, 'SF Mono', Menlo, monospace; letter-spacing: 0; text-transform: none; white-space: nowrap;
-}
-.wl-tag { grid-column: 1 / -1; color: #9cb8e0; font-weight: 500; margin-bottom: 2px; }
-.wl-row { display: contents; }
-.wl-key { color: #8a8884; }
-.wl-key::after { content: ':'; }
-.wl-val { color: #e6c07b; white-space: normal; overflow-wrap: anywhere; }
 /* Big headings: the binding shouldn't be as big as the name it stands in for */
 .artist-title .wire-text { font-size: 0.4em; white-space: normal; overflow-wrap: anywhere; }
 /* Favourite tracks: tiny thumbs only have room for the path */
@@ -1160,4 +1148,5 @@ span.wire-k-slot { display: inline-block; }
 .tile.wiring-on .tile-caption { opacity: 1; transform: translateZ(20px); z-index: 5; }
 .wire-cover { flex-shrink: 0; }
 /* Slot labels sit below their piece, so give them room */
-.overlay-stage.is-wiring .overlay-actions { gap: 12px; align-items: stretch; }
+.overlay-stage.is-wiring .overlay-actions { row-gap: 40px; padding-bottom: 28px; }
+.artist-hero.is-wiring .artist-save { margin-bottom: 26px; }

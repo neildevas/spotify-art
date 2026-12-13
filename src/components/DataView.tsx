@@ -142,30 +142,6 @@ export function Bind({
   );
 }
 
-/**
- * A button in Wiring: instead of the button, the logic behind it. `tag` is the component as it's
- * written in the code; each row is a prop or condition and its expression.
- */
-export function Logic({ tag, rows, children }: { tag: string; rows: [string, string][]; children?: ReactNode }) {
-  const on = useContext(WiringCtx);
-  return (
-    <span className={on ? 'wire wire-logic' : 'wire-off'}>
-      <span className={on ? 'wire-value-hidden' : 'wire-value'}>{children}</span>
-      {on && (
-        <span className="wire-logic-card" aria-hidden>
-          <span className="wl-tag">{tag}</span>
-          {rows.map(([k, v]) => (
-            <span className="wl-row" key={k}>
-              <span className="wl-key">{k}</span>
-              <span className="wl-val">{v}</span>
-            </span>
-          ))}
-        </span>
-      )}
-    </span>
-  );
-}
-
 function Placeholder({ path, from }: { path: string; from?: string }) {
   return (
     <span className="wire-placeholder" aria-hidden>
