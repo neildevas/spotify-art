@@ -5,6 +5,7 @@ import { ArtGrid } from './ArtGrid';
 import { ArtistFolders } from './ArtistFolders';
 import { ArtistCards } from './ArtistCards';
 import { Segmented } from './Header';
+import { ArtistsXray, RecordsXray, useXray } from './DataView';
 
 /** Records: your own order (newest on top until you move things), or grouped by artist. */
 export type RecordsView = 'order' | 'artist';
@@ -70,6 +71,7 @@ export function CollectionView({
   onBrowseLikes,
   onArrange,
 }: Props) {
+  const [xray] = useXray();
   const collectedIds = new Set(artists.map((a) => a.id));
   const empty = artists.length === 0 && totalRecords === 0;
 
@@ -80,7 +82,7 @@ export function CollectionView({
           Your collection
           <span className="count">
             {totalRecords} record{totalRecords === 1 ? '' : 's'} · {artists.length} artist{artists.length === 1 ? '' : 's'}
-            {shelf === 'records' && recordsView === 'order' && !query && totalRecords > 1 && ' · drag to arrange'}
+            {shelf === 'records' && recordsView === 'order' && !query && !xray && totalRecords > 1 && ' · drag to arrange'}
           </span>
         </motion.h1>
         <div className="collection-tools">
@@ -142,7 +144,11 @@ export function CollectionView({
           animate={{ opacity: 1, y: 0 }}
         >
           {artists.length ? (
-            <ArtistCards artists={artists} onOpenArtist={onOpenArtist} />
+            xray ? (
+              <ArtistsXray artists={artists} onOpenArtist={onOpenArtist} />
+            ) : (
+              <ArtistCards artists={artists} onOpenArtist={onOpenArtist} />
+            )
           ) : (
             <p className="search-hint">
               No artists yet.{' '}
@@ -161,7 +167,9 @@ export function CollectionView({
         >
           {records.length ? (
             <motion.div key={recordsView} initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
-              {recordsView === 'artist' ? (
+              {xray ? (
+                <RecordsXray items={records} byArtist={recordsView === 'artist'} onSelect={onSelect} onOpenArtist={onOpenArtistRef} />
+              ) : recordsView === 'artist' ? (
                 <ArtistFolders items={records} tileSize={tileSize} onSelect={onSelect} onOpenArtist={onOpenArtistRef} />
               ) : (
                 <ArtGrid

@@ -1,6 +1,7 @@
 import { AnimatePresence, motion } from 'framer-motion';
 import { useEffect, useRef, useState } from 'react';
 import type { User } from '../spotify/types';
+import { useXray } from './DataView';
 
 export type View = 'collection' | 'likes' | 'artists' | 'albums' | 'tracks' | 'search';
 
@@ -21,6 +22,7 @@ const TABS: { id: View; label: string }[] = [
 ];
 
 export function Header({ view, onView, tileSize, onTileSize, user, onLogout, onLikedSongs }: Props) {
+  const [xray, setXray] = useXray();
   return (
     <header className="header">
       <span className="wordmark wordmark-sm">Sleeve</span>
@@ -28,6 +30,14 @@ export function Header({ view, onView, tileSize, onTileSize, user, onLogout, onL
       <Segmented value={view} options={TABS} onChange={onView} groupId="view" />
 
       <div className="header-right">
+        <button
+          className={`xray-switch ${xray ? 'is-on' : ''}`}
+          aria-pressed={xray}
+          onClick={() => setXray(!xray)}
+          title="Show the data behind the page instead of the design"
+        >
+          X-ray
+        </button>
         <label className="density" title="Size">
             <input
               type="range"

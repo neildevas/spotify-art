@@ -18,11 +18,6 @@ const GROUPS: { id: AlbumGroup; label: string }[] = [
   { id: 'all', label: 'Everything' },
 ];
 
-const VIEWS: { id: 'records' | 'xray'; label: string }[] = [
-  { id: 'records', label: 'Records' },
-  { id: 'xray', label: 'X-ray' },
-];
-
 const FILTERS: { id: SearchFilter; label: string }[] = [
   { id: 'all', label: 'All' },
   { id: 'artist', label: 'Artists' },
@@ -287,8 +282,7 @@ function ArtistPage({
   const records = useCollection();
   const yours = artistRecordItems(records, artist.id);
   const owned = yours.length;
-  const [xray, setXray] = useXray();
-  const view = xray ? 'xray' : 'records';
+  const [xray] = useXray();
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -313,7 +307,6 @@ function ArtistPage({
         >
           ← {backLabel}
         </motion.button>
-        <Segmented small groupId="artistView" value={view} options={VIEWS} onChange={(v) => setXray(v === 'xray')} />
       </div>
 
       {xray ? (

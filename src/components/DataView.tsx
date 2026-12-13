@@ -1,6 +1,6 @@
 import { useSyncExternalStore } from 'react';
 import type { Artist, ArtItem, TrackEntry } from '../spotify/types';
-import { collection, savedArtists, useInCollection, type SavedArtist } from '../collection/store';
+import { collection, savedArtists, useCollection, useInCollection, type SavedArtist } from '../collection/store';
 
 /* ---------- X-ray: show the field behind each piece of the page. One switch for the whole app ---------- */
 
@@ -303,6 +303,109 @@ export function ArtistPageXray({
           <button onClick={() => savedArtists.toggle(a)}>{saved ? 'remove artist from collection' : 'collect artist'}</button>
         </div>
       </div>
+    </div>
+  );
+}
+
+const dateTime = (ms: number) =>
+  new Date(ms).toLocaleString(undefined, { month: 'short', day: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit' });
+
+/** One collected record as a line: what its tile shows (cover aside), plus when you added it. */
+function RecordLine({ it, addedAt, last, onSelect }: { it: ArtItem; addedAt?: number; last: boolean; onSelect: (it: ArtItem) => void }) {
+  return (
+    <li className="is-playable" onClick={() => onSelect(it)}>
+      {'{ '}
+      <K k="title" /><V v={it.title} />, <K k="artist" /><V v={it.subtitle} />, <K k="year" /><V v={it.year} />
+      {it.record && <>, <K k="type" /><V v={it.record.type} /></>}
+      {addedAt !== undefined && <>, <K k="addedAt" /><V v={addedAt} /> <span className="xray-dim">{'// ' + dateTime(addedAt)}</span></>}
+      {' }'}
+      {last ? '' : ','}
+    </li>
+  );
+}
+
+/** Collection › Records in X-ray: the list in your order, or grouped by artist like the folders. */
+export function RecordsXray({
+  items,
+  byArtist,
+  onSelect,
+  onOpenArtist,
+}: {
+  items: ArtItem[];
+  byArtist: boolean;
+  onSelect: (it: ArtItem) => void;
+  onOpenArtist: (a: { id: string; name: string }) => void;
+}) {
+  const records = useCollection();
+  const added = new Map(records.map((r) => [r.id, r.addedAt]));
+  const at = (it: ArtItem) => (it.record ? added.get(it.record.id) : undefined);
+
+  if (!byArtist)
+    return (
+      <div className="xray-list data-mono">
+        <div><K k="records" />[</div>
+        <ol className="xa-tracks xa-releases">
+          {items.map((it, i) => (
+            <RecordLine key={it.key} it={it} addedAt={at(it)} last={i === items.length - 1} onSelect={onSelect} />
+          ))}
+        </ol>
+        <div>]</div>
+      </div>
+    );
+
+  // Same grouping as the folders: by the record's first artist, in the order they first appear.
+  const groups = new Map<string, { artist: { id: string; name: string }; items: ArtItem[] }>();
+  for (const it of items) {
+    const a = it.artists?.[0] ?? { id: it.subtitle, name: it.subtitle };
+    const g = groups.get(a.id) ?? { artist: a, items: [] };
+    g.items.push(it);
+    groups.set(a.id, g);
+  }
+  const list = [...groups.values()];
+  return (
+    <div className="xray-list data-mono">
+      <div><K k="byArtist" />{'{'}</div>
+      <div className="xa-indent">
+        {list.map((g, gi) => (
+          <div key={g.artist.id}>
+            <div>
+              <button className="xa-link" onClick={() => onOpenArtist(g.artist)}>
+                <span className="j-key">{JSON.stringify(g.artist.name)}</span>
+              </button>
+              : [
+            </div>
+            <ol className="xa-tracks xa-releases">
+              {g.items.map((it, i) => (
+                <RecordLine key={it.key} it={it} addedAt={at(it)} last={i === g.items.length - 1} onSelect={onSelect} />
+              ))}
+            </ol>
+            <div>]{gi < list.length - 1 ? ',' : ''}</div>
+          </div>
+        ))}
+      </div>
+      <div>{'}'}</div>
+    </div>
+  );
+}
+
+/** Collection › Artists in X-ray: each collected artist as a line. */
+export function ArtistsXray({ artists, onOpenArtist }: { artists: SavedArtist[]; onOpenArtist: (a: SavedArtist) => void }) {
+  return (
+    <div className="xray-list data-mono">
+      <div><K k="artists" />[</div>
+      <ol className="xa-tracks xa-releases">
+        {artists.map((a, i) => (
+          <li key={a.id} className="is-playable" onClick={() => onOpenArtist(a)}>
+            {'{ '}
+            <K k="name" /><V v={a.name} />, <K k="id" /><V v={a.id} />
+            {a.favTracks && a.favTracks.length > 0 && <>, <K k="favTracks" /><V v={a.favTracks.length} /></>}
+            , <K k="addedAt" /><V v={a.addedAt} /> <span className="xray-dim">{'// ' + dateTime(a.addedAt)}</span>
+            {' }'}
+            {i < artists.length - 1 ? ',' : ''}
+          </li>
+        ))}
+      </ol>
+      <div>]</div>
     </div>
   );
 }
