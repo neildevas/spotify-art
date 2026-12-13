@@ -1036,8 +1036,7 @@ img.np-link:hover { transform: scale(1.06); }
 .search-section-head { align-items: center; }
 .xray-switch { font-size: 11px; padding: 4px 10px; }
 .xray-section { margin-bottom: 8px; }
-.artist-hero-xray { margin: 4px 0 56px; }
-.artist-hero-xray .xray-artist-page { margin-top: 0; }
+.artist-hero-xray .xray-section { margin-bottom: 0; }
 .overlay-xray { position: absolute; top: 26px; right: 76px; z-index: 2; }
 
 /* X-ray JSON: real spaces for indentation; wrapped lines hang under their value */

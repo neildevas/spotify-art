@@ -333,9 +333,13 @@ function ArtistPage({
       </div>
 
       {xArtist ? (
-        <div className="artist-hero-xray">
-          <ArtistXray artist={artist} saved={saved} />
-        </div>
+        // Same portrait; the text beside it becomes the data behind it
+        <header className="artist-hero artist-hero-xray">
+          <ArtistPhoto artist={artist} />
+          <div className="artist-hero-text">
+            <ArtistXray artist={artist} saved={saved} />
+          </div>
+        </header>
       ) : (
       // Big portrait on the left; name and actions line up with its bottom edge
       <header className="artist-hero">
