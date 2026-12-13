@@ -1049,3 +1049,4 @@ img.np-link:hover { transform: scale(1.06); }
 .xj .j-url { text-decoration: none; }
 .xj .j-url:hover { text-decoration: underline; }
 .xray-stage .xj { max-height: 70vh; overflow-y: auto; }
+.xa-actions a { color: var(--fg); text-decoration: underline; text-underline-offset: 3px; }

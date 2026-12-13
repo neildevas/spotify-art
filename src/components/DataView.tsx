@@ -268,7 +268,7 @@ export function AlbumXray({
   playable,
   onPlay,
   onArtist,
-  onClose,
+  suggest,
 }: {
   item: ArtItem;
   tracks: TrackEntry[] | null;
@@ -277,7 +277,8 @@ export function AlbumXray({
   playable: boolean;
   onPlay: (index: number) => void;
   onArtist?: (a: { id: string; name: string }) => void;
-  onClose: () => void;
+  /** The "Suggest next" action, when the record view shows it. */
+  suggest?: ReactNode;
 }) {
   const value = {
     rank: item.rank || undefined,
@@ -311,11 +312,15 @@ export function AlbumXray({
       <div className="xray-album">
         <Json value={value} />
         <div className="xa-actions">
+          {/* The same actions as the record view, as plain links */}
           {playable && <button onClick={() => onPlay(0)}>play</button>}
+          {suggest}
           {item.record && (
-            <button onClick={() => collection.toggle(item.record!)}>{inCollection ? 'remove from collection' : 'add to collection'}</button>
+            <button onClick={() => collection.toggle(item.record!)}>{inCollection ? 'remove record' : 'add record'}</button>
           )}
-          <button onClick={onClose}>close</button>
+          <a href={item.url} target="_blank" rel="noreferrer">
+            open in Spotify ↗
+          </a>
         </div>
       </div>
     </div>

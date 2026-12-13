@@ -89,7 +89,7 @@ export function DetailOverlay({ item, onClose, onStep, onArtist }: Props) {
           playable={playable}
           onPlay={(i) => player.playAlbum(item.albumId!, i)}
           onArtist={onArtist}
-          onClose={onClose}
+          suggest={isPlayable(item) && item.record ? <SuggestNextButton record={item.record} plain /> : undefined}
         />
       ) : (
       <div className="overlay-stage" onClick={(e) => e.stopPropagation()}>
@@ -256,7 +256,7 @@ export function HeartIcon({ filled, size = 16 }: { filled?: boolean; size?: numb
 }
 
 /** Make this record the one in the player's Suggest panel (same as choosing it there). */
-function SuggestNextButton({ record }: { record: NonNullable<ArtItem['record']> }) {
+function SuggestNextButton({ record, plain }: { record: NonNullable<ArtItem['record']>; plain?: boolean }) {
   const { nowPlaying, notify } = usePlayer();
   const { cratePick, choose, reroll } = useAfterRecord();
   // The Suggest panel lives in the player, and there's no point suggesting what's already on.
@@ -264,7 +264,7 @@ function SuggestNextButton({ record }: { record: NonNullable<ArtItem['record']> 
   const isSuggested = cratePick?.id === record.id;
   return (
     <button
-      className={`btn-ghost btn-suggest ${isSuggested ? 'is-on' : ''}`}
+      className={plain ? undefined : `btn-ghost btn-suggest ${isSuggested ? 'is-on' : ''}`}
       onClick={() => {
         if (isSuggested) {
           reroll();
@@ -276,7 +276,9 @@ function SuggestNextButton({ record }: { record: NonNullable<ArtItem['record']> 
       }}
       title={isSuggested ? 'Swap it for a random suggestion' : 'Put this record in the player’s Suggest panel. It won’t play by itself.'}
     >
-      {isSuggested ? (
+      {plain ? (
+        isSuggested ? 'remove suggestion' : 'suggest next'
+      ) : isSuggested ? (
         <>
           <span className="when-idle">✓ Suggested next</span>
           <span className="when-hover">Remove</span>
