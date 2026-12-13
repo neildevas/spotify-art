@@ -10,6 +10,8 @@ import { useDominantColor } from '../hooks/useDominantColor';
 import { useTilt } from '../hooks/useTilt';
 import type { ArtItem } from '../spotify/types';
 import { isPlayable } from '../spotify/api';
+import { RecordXray, TrackXray, useXray } from './DataView';
+import { useCollection } from '../collection/store';
 
 type Props = {
   item: ArtItem;
@@ -35,6 +37,10 @@ export function DetailOverlay({ item, onClose, onStep, onArtist }: Props) {
   useEffect(() => {
     listRef.current?.querySelector('.is-current')?.scrollIntoView({ block: 'nearest' });
   }, [tracklist]);
+
+  const [xray, setXray] = useXray();
+  const collection = useCollection();
+  const addedAt = item.record ? collection.find((r) => r.id === item.record!.id)?.addedAt : undefined;
 
   const color = useDominantColor(item.thumb);
   // Same hover tilt + glare as the grid tiles, a little gentler at this size.
@@ -129,6 +135,11 @@ export function DetailOverlay({ item, onClose, onStep, onArtist }: Props) {
                 <li key={d}>{d}</li>
               ))}
             </ul>,
+            xray ? (
+              <div className="overlay-xray" key="x">
+                <RecordXray item={item} addedAt={addedAt} />
+              </div>
+            ) : null,
             tracklist?.length ? (
               <ol className="tracklist" key="tl" ref={listRef}>
                 {tracklist.map((t, i) => (
@@ -184,6 +195,7 @@ export function DetailOverlay({ item, onClose, onStep, onArtist }: Props) {
                         <HeartIcon filled={favIds.has(t.id)} />
                       </button>
                     )}
+                    {xray && <TrackXray t={t} />}
                   </li>
                 ))}
               </ol>
@@ -195,6 +207,9 @@ export function DetailOverlay({ item, onClose, onStep, onArtist }: Props) {
               <a className="btn-ghost" href={item.url} target="_blank" rel="noreferrer">
                 Open in Spotify ↗
               </a>
+              <button className={`btn-ghost xray-toggle ${xray ? 'is-on' : ''}`} aria-pressed={xray} onClick={() => setXray(!xray)}>
+                X-ray
+              </button>
             </div>,
           ]
             .filter(Boolean)

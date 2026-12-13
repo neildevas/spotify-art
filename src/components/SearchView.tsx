@@ -8,7 +8,7 @@ import { Segmented } from './Header';
 import { useCollection, useSavedArtist } from '../collection/store';
 import { SaveArtistButton } from './SaveArtistButton';
 import { FavTracks } from './FavTracks';
-import { DataRaw, XrayGrid, useArtistView, type ArtistView } from './DataView';
+import { ArtistXray, XrayGrid, useXray } from './DataView';
 
 const ease = [0.22, 1, 0.36, 1] as const;
 
@@ -18,9 +18,8 @@ const GROUPS: { id: AlbumGroup; label: string }[] = [
   { id: 'all', label: 'Everything' },
 ];
 
-const VIEWS: { id: ArtistView; label: string }[] = [
+const VIEWS: { id: 'records' | 'xray'; label: string }[] = [
   { id: 'records', label: 'Records' },
-  { id: 'raw', label: 'Raw data' },
   { id: 'xray', label: 'X-ray' },
 ];
 
@@ -288,8 +287,8 @@ function ArtistPage({
   const records = useCollection();
   const yours = artistRecordItems(records, artist.id);
   const owned = yours.length;
-  const [view, setView] = useArtistView();
-  const mineRaw = records.filter((r) => r.artists.some((a) => a.id === artist.id));
+  const [xray, setXray] = useXray();
+  const view = xray ? 'xray' : 'records';
   const collected = new Map(records.map((r) => [r.id, r]));
 
   useEffect(() => {
@@ -315,7 +314,7 @@ function ArtistPage({
         >
           ← {backLabel}
         </motion.button>
-        <Segmented small groupId="artistView" value={view} options={VIEWS} onChange={setView} />
+        <Segmented small groupId="artistView" value={view} options={VIEWS} onChange={(v) => setXray(v === 'xray')} />
       </div>
 
       {/* Big portrait on the left; name and actions line up with its bottom edge */}
@@ -338,6 +337,7 @@ function ArtistPage({
             {albums.hasMore || (albums.loading && albums.items.length) ? '+' : ''} releases
             {owned ? ` · ${owned} in your collection` : ''}
           </span>
+          {xray && <ArtistXray artist={artist} releases={albums.items.length} saved={saved} />}
           <div className="artist-save">
             <SaveArtistButton artist={artist} />
             {!saved && <span className="liner-hint">Add them to keep their card in your collection and heart favourite tracks.</span>}
@@ -348,9 +348,7 @@ function ArtistPage({
 
       {/*{saved && <LinerNotes artist={saved} />}*/}
 
-      {view === 'raw' && <DataRaw artist={artist} albums={albums} records={mineRaw} saved={saved} />}
-
-      {view !== 'raw' && (saved || owned > 0) && (
+      {(saved || owned > 0) && (
         <section className="your-records">
           <div className="section-head">
             <h2>
@@ -369,40 +367,36 @@ function ArtistPage({
         </section>
       )}
 
-      {view !== 'raw' && (
-        <>
-        {/* The release filter sits with the grid it controls */}
-        <div className="section-head discography-head">
-          <h2>
-            Discography <span className="count">+ to add a record to your collection</span>
-          </h2>
-          <Segmented small groupId="artistGroup" value={group} options={GROUPS} onChange={onGroup} />
-        </div>
+      {/* The release filter sits with the grid it controls */}
+      <div className="section-head discography-head">
+        <h2>
+          Discography <span className="count">+ to add a record to your collection</span>
+        </h2>
+        <Segmented small groupId="artistGroup" value={group} options={GROUPS} onChange={onGroup} />
+      </div>
 
-        {albums.error && <p className="error">Couldn’t load releases: {albums.error.message}</p>}
+      {albums.error && <p className="error">Couldn’t load releases: {albums.error.message}</p>}
 
-        <motion.div key={`${artist.id}-${group}`} initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
-          {view === 'xray' ? (
-            <XrayGrid items={albums.items} loading={albums.loading} collected={collected} onSelect={onSelect} />
-          ) : (
-            <ArtGrid
-              items={albums.items}
-              loading={albums.loading}
-              tileSize={tileSize}
-              onSelect={onSelect}
-              collectToggle
-            />
-          )}
-        </motion.div>
-
-        {albums.hasMore && (
-          <LoadMore key={`more-${artist.id}-${group}`} onVisible={albums.loadMore} loading={albums.loading} />
+      <motion.div key={`${artist.id}-${group}`} initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
+        {view === 'xray' ? (
+          <XrayGrid items={albums.items} loading={albums.loading} collected={collected} onSelect={onSelect} />
+        ) : (
+          <ArtGrid
+            items={albums.items}
+            loading={albums.loading}
+            tileSize={tileSize}
+            onSelect={onSelect}
+            collectToggle
+          />
         )}
+      </motion.div>
 
-        {!albums.loading && !albums.error && albums.items.length === 0 && (
-          <p className="empty">Nothing in this category.</p>
-        )}
-        </>
+      {albums.hasMore && (
+        <LoadMore key={`more-${artist.id}-${group}`} onVisible={albums.loadMore} loading={albums.loading} />
+      )}
+
+      {!albums.loading && !albums.error && albums.items.length === 0 && (
+        <p className="empty">Nothing in this category.</p>
       )}
     </div>
   );

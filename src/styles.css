@@ -975,7 +975,7 @@ img.np-link:hover { transform: scale(1.06); }
   .folder-records .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
 }
 
-/* ---------- Artist page: Data views (Raw data, X-ray) ---------- */
+/* ---------- X-ray: the field behind each piece (artist page, album view) ---------- */
 .artist-topbar { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-bottom: 20px; }
 .artist-topbar .back { margin-bottom: 0; }
 .data-mono { font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace; }
@@ -983,40 +983,19 @@ img.np-link:hover { transform: scale(1.06); }
 .j-str { color: #e5b878; }
 .j-num { color: #8fc7a6; }
 .j-lit { color: #d99ab8; }
-.j-punc { color: var(--fg-dim); }
-.j-folded { color: var(--fg-faint); font-style: italic; }
-a.j-str { text-decoration: none; }
-a.j-str:hover { text-decoration: underline; }
-
-.data-raw { display: flex; gap: 32px; align-items: flex-start; margin-top: 40px; flex-wrap: wrap; }
-.data-raw-side { flex: 0 0 300px; display: flex; flex-direction: column; gap: 10px; position: sticky; top: 24px; }
-.data-raw-side .eyebrow { margin: 0 0 4px; }
-.data-sec { display: flex; flex-direction: column; gap: 4px; text-align: left; padding: 14px 16px; border-radius: 8px; border: 1px solid var(--line); transition: border-color 0.2s, background 0.2s; }
-.data-sec:hover { border-color: rgba(255,255,255,0.2); }
-.data-sec.active { border-color: rgba(255,255,255,0.32); background: rgba(255,255,255,0.05); }
-.data-sec-path { font-family: ui-monospace, 'SF Mono', Menlo, monospace; font-size: 14px; }
-.data-sec-sum { font-size: 13px; color: #cfccc6; }
-.data-sec-src { font-size: 12px; color: var(--fg-dim); }
-.data-code { flex: 999 1 520px; min-width: 0; border: 1px solid var(--line); border-radius: 8px; background: var(--bg-raised); overflow: hidden; }
-.data-code-bar { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 12px 16px; border-bottom: 1px solid var(--line); font-size: 13px; color: #cfccc6; }
-.data-code-meta { color: var(--fg-dim); }
-.data-link { color: var(--fg); text-decoration: underline; text-underline-offset: 3px; }
-.data-code-body { padding: 14px 16px 18px; font-size: 13px; line-height: 21px; overflow-x: auto; max-height: 75vh; overflow-y: auto; white-space: pre; }
-.j-fold { display: inline; text-align: left; white-space: pre; }
-.j-fold:hover .j-key, .j-fold:hover .j-caret { color: var(--fg); }
-.j-caret { display: inline-block; width: 14px; margin-left: -14px; color: var(--fg-faint); font-size: 11px; }
-.j-leaf { white-space: pre; }
+.xray-dim { color: var(--fg-dim); }
 
 .xray-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 28px 24px; }
 .xray-item { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
-.xray-cover { position: relative; display: block; width: 100%; aspect-ratio: 1; border-radius: var(--radius); overflow: hidden; background: var(--bg-raised); outline: 1px solid var(--line); outline-offset: -1px; }
-.xray-item.mine .xray-cover { outline: 2px solid #e5b878; outline-offset: 3px; }
+.xray-cover { position: relative; display: block; width: 100%; aspect-ratio: 1; border-radius: var(--radius); overflow: hidden; background: var(--bg-raised); }
 .xray-cover img { width: 100%; height: 100%; object-fit: cover; display: block; }
-.xray-badge { position: absolute; top: 10px; right: 10px; padding: 3px 8px; border-radius: 999px; background: #e5b878; color: #0b0b0c; font-size: 11px; font-weight: 600; }
 .xray-fields { margin: 0; display: flex; flex-direction: column; gap: 3px; font-size: 12px; line-height: 1.5; overflow-wrap: anywhere; }
 .xray-row { display: flex; gap: 12px; flex-wrap: wrap; }
-.xray-dim { color: var(--fg-dim); }
+.xray-artist { font-size: 13px; }
+.overlay-xray { margin: -14px 0 24px; }
+.tl-xray { grid-column: 2 / -1; font-size: 11px; line-height: 1.5; margin-top: -4px; overflow-wrap: anywhere; }
+.tl-xray .xf + .xf { margin-left: 10px; }
+.xray-toggle.is-on { background: var(--fg); color: var(--bg); border-color: var(--fg); }
 @media (max-width: 640px) {
-  .data-raw-side { position: static; flex-basis: 100%; }
   .xray-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px 14px; }
 }

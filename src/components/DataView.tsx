@@ -1,233 +1,76 @@
-import { useState } from 'react';
+import { useSyncExternalStore } from 'react';
+import type { Artist, ArtItem, CollectedRecord, TrackEntry } from '../spotify/types';
 import type { SavedArtist } from '../collection/store';
-import type { Artist, ArtItem, CollectedRecord } from '../spotify/types';
 
-/* ---------- Which view the artist page shows: the records, or the data behind them ---------- */
+/* ---------- X-ray: show the field behind each piece of the page. One switch for the whole app ---------- */
 
-export type ArtistView = 'records' | 'raw' | 'xray';
-const VIEW_KEY = 'sleeve.artistView';
-
-export function useArtistView(): [ArtistView, (v: ArtistView) => void] {
-  const [view, setView] = useState<ArtistView>(() => {
-    const v = typeof localStorage !== 'undefined' ? localStorage.getItem(VIEW_KEY) : null;
-    return v === 'raw' || v === 'xray' ? v : 'records';
-  });
-  const set = (v: ArtistView) => {
-    setView(v);
-    try {
-      localStorage.setItem(VIEW_KEY, v);
-    } catch {
-      /* private mode: just don't remember it */
-    }
-  };
-  return [view, set];
-}
-
-/* ---------- Raw: the JSON behind the page, one part at a time ---------- */
-
-type Section = { id: string; path: string; summary: string; source: string; value: unknown };
-
-export function DataRaw({
-  artist,
-  albums,
-  records,
-  saved,
-}: {
-  artist: Artist;
-  albums: { items: ArtItem[]; loading: boolean; error: Error | null; hasMore: boolean };
-  /** Your collected records by this artist, as stored. */
-  records: CollectedRecord[];
-  saved: SavedArtist | undefined;
-}) {
-  const albumsState = { items: albums.items, loading: albums.loading, error: albums.error?.message ?? null, hasMore: albums.hasMore };
-  const sections: Section[] = [
-    {
-      id: 'artist',
-      path: 'artist',
-      summary: `1 artist · ${Object.keys(artist).length} fields · ${artist.images?.length ?? 0} image sizes`,
-      source: 'Spotify artist object',
-      value: artist,
-    },
-    {
-      id: 'albums',
-      path: 'albums.items',
-      summary: `${albums.items.length}${albums.hasMore ? '+' : ''} releases${yearSpan(albums.items)}`,
-      source: 'Spotify releases, as Sleeve shapes them',
-      value: albums.items,
-    },
-    {
-      id: 'records',
-      path: 'records',
-      summary: `${records.length} record${records.length === 1 ? '' : 's'} in your collection`,
-      source: 'Your Sleeve collection',
-      value: records,
-    },
-    ...(saved
-      ? [{ id: 'saved', path: 'savedArtist', summary: 'Collected artist, notes and favourite tracks', source: 'Your Sleeve collection', value: saved }]
-      : []),
-    {
-      id: 'all',
-      path: '{ … } whole page',
-      summary: 'Everything above in one object',
-      source: 'All of it together',
-      value: { artist, albums: albumsState, records, ...(saved ? { savedArtist: saved } : {}) },
-    },
-  ];
-
-  const [sel, setSel] = useState('artist');
-  const [copied, setCopied] = useState(false);
-  const cur = sections.find((s) => s.id === sel) ?? sections[0];
-  const json = JSON.stringify(cur.value, null, 2);
-
-  const copy = async () => {
-    try {
-      await navigator.clipboard.writeText(json);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 1400);
-    } catch {
-      /* clipboard blocked: nothing to do */
-    }
-  };
-
-  return (
-    <div className="data-raw">
-      <aside className="data-raw-side">
-        <p className="eyebrow">What this page is made of</p>
-        {sections.map((s) => (
-          <button key={s.id} className={`data-sec ${s.id === cur.id ? 'active' : ''}`} onClick={() => setSel(s.id)}>
-            <span className="data-sec-path">{s.path}</span>
-            <span className="data-sec-sum">{s.summary}</span>
-            <span className="data-sec-src">{s.source}</span>
-          </button>
-        ))}
-      </aside>
-      <div className="data-code">
-        <div className="data-code-bar">
-          <span className="data-mono">{cur.path}</span>
-          <span className="data-code-meta">
-            {json.split('\n').length} lines ·{' '}
-            <button className="data-link" onClick={copy}>
-              {copied ? 'Copied' : 'Copy JSON'}
-            </button>
-          </span>
-        </div>
-        <div className="data-code-body data-mono" key={cur.id}>
-          <JsonNode value={cur.value} depth={0} last />
-        </div>
-      </div>
-    </div>
-  );
-}
-
-function yearSpan(items: ArtItem[]) {
-  const ys = items.map((i) => +i.year).filter(Boolean);
-  if (!ys.length) return '';
-  const lo = Math.min(...ys);
-  const hi = Math.max(...ys);
-  return lo === hi ? ` · ${lo}` : ` · ${lo} to ${hi}`;
-}
-
-/** One value of the tree. Objects and arrays fold when you click their bracket. */
-function JsonNode({
-  k,
-  value,
-  depth,
-  last,
-  startFolded,
-}: {
-  k?: string;
-  value: unknown;
-  depth: number;
-  last: boolean;
-  startFolded?: boolean;
-}) {
-  // Keep it readable: in a long list only the first entry starts open, and big lists below the top start folded.
-  const [open, setOpen] = useState(() => !startFolded && (depth < 2 || !(Array.isArray(value) && value.length > 3)));
-  const comma = last ? '' : ',';
-  const key = k !== undefined && <span className="j-key">{JSON.stringify(k)}: </span>;
-  const pad = { paddingLeft: depth ? 18 : 0 };
-
-  if (value && typeof value === 'object') {
-    const arr = Array.isArray(value);
-    const entries: [string | undefined, unknown][] = arr
-      ? (value as unknown[]).map((v) => [undefined, v])
-      : Object.entries(value as Record<string, unknown>);
-    const [o, c] = arr ? ['[', ']'] : ['{', '}'];
-    // A folded object shows its name or title, so a folded list still reads like a list.
-    const obj = value as Record<string, unknown>;
-    const label = !arr && (typeof obj.title === 'string' ? obj.title : typeof obj.name === 'string' ? obj.name : null);
-    if (!entries.length)
-      return (
-        <div style={pad}>
-          {key}
-          <span className="j-punc">{o + c}</span>
-          <span className="j-punc">{comma}</span>
-        </div>
-      );
-    return (
-      <div style={pad}>
-        <button className="j-fold" onClick={() => setOpen(!open)} aria-expanded={open}>
-          <span className="j-caret">{open ? '▾' : '▸'}</span>
-          {key}
-          <span className="j-punc">{o}</span>
-          {!open && (
-            <>
-              <span className="j-folded">
-                {' '}
-                {entries.length} {arr ? (entries.length === 1 ? 'item' : 'items') : entries.length === 1 ? 'key' : 'keys'}{' '}
-              </span>
-              {label && <span className="j-str">{JSON.stringify(label)} </span>}
-              <span className="j-punc">
-                {c}
-                {comma}
-              </span>
-            </>
-          )}
-        </button>
-        {open && (
-          <>
-            {entries.map(([kk, v], i) => (
-              <JsonNode
-                key={kk ?? i}
-                k={kk}
-                value={v}
-                depth={depth + 1}
-                last={i === entries.length - 1}
-                startFolded={arr && entries.length > 3 && i > 0}
-              />
-            ))}
-            <div>
-              <span className="j-punc">
-                {c}
-                {comma}
-              </span>
-            </div>
-          </>
-        )}
-      </div>
-    );
+const XRAY_KEY = 'sleeve.xray';
+const listeners = new Set<() => void>();
+let xrayOn = (() => {
+  try {
+    return localStorage.getItem(XRAY_KEY) === '1';
+  } catch {
+    return false;
   }
+})();
 
-  const cls = value === null || typeof value === 'boolean' ? 'j-lit' : typeof value === 'number' ? 'j-num' : 'j-str';
-  const text = JSON.stringify(value) ?? 'undefined';
-  const isUrl = typeof value === 'string' && /^https:\/\//.test(value);
+export function setXray(on: boolean) {
+  xrayOn = on;
+  try {
+    localStorage.setItem(XRAY_KEY, on ? '1' : '0');
+  } catch {
+    /* private mode: just don't remember it */
+  }
+  listeners.forEach((l) => l());
+}
+
+/** Whether X-ray is on, shared by the artist page and the album view. */
+export function useXray(): [boolean, (on: boolean) => void] {
+  const on = useSyncExternalStore(
+    (l) => {
+      listeners.add(l);
+      return () => listeners.delete(l);
+    },
+    () => xrayOn,
+  );
+  return [on, setXray];
+}
+
+/** One field: key in blue, value coloured by type. */
+export function XField({ k, v, dim }: { k: string; v: unknown; dim?: string }) {
+  const cls = v === null || typeof v === 'boolean' ? 'j-lit' : typeof v === 'number' ? 'j-num' : 'j-str';
   return (
-    <div style={pad} className="j-leaf">
-      {key}
-      {isUrl ? (
-        <a className={cls} href={value as string} target="_blank" rel="noreferrer">
-          {text}
-        </a>
-      ) : (
-        <span className={cls}>{text}</span>
-      )}
-      <span className="j-punc">{comma}</span>
+    <span className="xf">
+      <span className="j-key">{k}</span> <span className={cls}>{JSON.stringify(v)}</span>
+      {dim && <span className="xray-dim"> = {dim}</span>}
+    </span>
+  );
+}
+
+const when = (ms: number) =>
+  new Date(ms).toLocaleString(undefined, { month: 'short', day: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit' });
+
+/** Under the artist's name: what Spotify (and your collection) says about them. */
+export function ArtistXray({ artist: a, releases, saved }: { artist: Artist; releases: number; saved?: SavedArtist }) {
+  // Spotify sends type and (sometimes) genres too; the app's Artist type doesn't list them.
+  const artist = a as Artist & { type?: string; genres?: string[] };
+  const sizes = (artist.images ?? []).map((i) => i.width).filter(Boolean);
+  return (
+    <div className="xray-fields xray-artist data-mono">
+      <XField k="name" v={artist.name} />
+      <div className="xray-row">
+        <XField k="type" v={artist.type ?? 'artist'} />
+        <XField k="releases" v={releases} />
+      </div>
+      <span className="xray-dim">id {artist.id}</span>
+      {sizes.length > 0 && <span className="xray-dim">images {sizes.join(' · ')} px</span>}
+      {artist.genres && artist.genres.length > 0 && <XField k="genres" v={artist.genres} />}
+      {saved && <XField k="addedAt" v={saved.addedAt} dim={when(saved.addedAt)} />}
     </div>
   );
 }
 
-/* ---------- X-ray: the normal grid, with the field behind each piece written under it ---------- */
-
+/** The records grid, with each record's fields written under its cover. */
 export function XrayGrid({
   items,
   loading,
@@ -247,32 +90,11 @@ export function XrayGrid({
         const rec = it.record;
         const mine = rec ? collected.get(rec.id) : undefined;
         return (
-          <li key={it.key} className={`xray-item ${mine ? 'mine' : ''}`}>
+          <li key={it.key} className="xray-item">
             <button className="xray-cover" onClick={() => onSelect(it)} aria-label={`Open ${it.title}`}>
               {it.thumb || it.image ? <img src={it.thumb || it.image} alt="" draggable={false} loading="lazy" /> : null}
-              {mine && <span className="xray-badge">In collection</span>}
             </button>
-            <dl className="xray-fields data-mono">
-              <Field k="title" v={it.title} />
-              <div className="xray-row">
-                <Field k="year" v={it.year} />
-                {rec && <Field k="type" v={rec.type} />}
-              </div>
-              {rec && <Field k="totalTracks" v={rec.totalTracks} />}
-              {(rec?.id ?? it.albumId) && (
-                <div className="xray-dim">
-                  albumId {rec?.id ?? it.albumId}
-                </div>
-              )}
-              {mine && (
-                <div>
-                  <span className="j-key">addedAt</span> <span className="j-num">{mine.addedAt}</span>{' '}
-                  <span className="xray-dim">
-                    = {new Date(mine.addedAt).toLocaleString(undefined, { month: 'short', day: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit' })}
-                  </span>
-                </div>
-              )}
-            </dl>
+            <RecordXray item={it} addedAt={mine?.addedAt} />
           </li>
         );
       })}
@@ -280,10 +102,30 @@ export function XrayGrid({
   );
 }
 
-function Field({ k, v }: { k: string; v: string | number }) {
+/** A record's fields: under a cover in the grid, and in the album view. */
+export function RecordXray({ item, addedAt }: { item: ArtItem; addedAt?: number }) {
+  const rec = item.record;
+  const id = rec?.id ?? item.albumId;
   return (
-    <div>
-      <span className="j-key">{k}</span> <span className={typeof v === 'number' ? 'j-num' : 'j-str'}>{JSON.stringify(v)}</span>
+    <div className="xray-fields data-mono">
+      <XField k="title" v={item.title} />
+      <div className="xray-row">
+        <XField k="year" v={item.year} />
+        {rec && <XField k="type" v={rec.type} />}
+      </div>
+      {rec && <XField k="totalTracks" v={rec.totalTracks} />}
+      {id && <span className="xray-dim">albumId {id}</span>}
+      {addedAt !== undefined && <XField k="addedAt" v={addedAt} dim={when(addedAt)} />}
     </div>
+  );
+}
+
+/** Under a song in the album view's tracklist. */
+export function TrackXray({ t }: { t: TrackEntry }) {
+  return (
+    <span className="tl-xray data-mono">
+      <XField k="rank" v={t.rank} /> <XField k="duration" v={t.duration} />
+      {t.id && <span className="xray-dim"> id {t.id}</span>}
+    </span>
   );
 }
