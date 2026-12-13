@@ -10,7 +10,7 @@ import { useDominantColor } from '../hooks/useDominantColor';
 import { useTilt } from '../hooks/useTilt';
 import type { ArtItem } from '../spotify/types';
 import { isPlayable } from '../spotify/api';
-import { AlbumXray, Bind, Wiring, XraySwitch, type XrayMode } from './DataView';
+import { AlbumXray, Bind, Logic, Wiring, XraySwitch, type XrayMode } from './DataView';
 import { useInCollection } from '../collection/store';
 
 /** Where each line of item.details comes from, for the Wiring view */
@@ -238,21 +238,47 @@ export function DetailOverlay({ item, onClose, onStep, onArtist }: Props) {
             ) : null,
             <div className="overlay-actions" key="l">
               {isPlayable(item) && (
-                <Bind path="item.albumId" from="album.id" kind="slot">
+                <Logic
+                  tag="<PlayButton albumId={item.albumId} />"
+                  rows={[
+                    ['if', 'isPlayable(item)'],
+                    ['label', 'playing ? "Pause" : isCurrent ? "Resume" : "Play"'],
+                    ['onClick', 'playAlbum(item.albumId)'],
+                    ['needsReconnect', '"Reconnect Spotify to play" → login()'],
+                  ]}
+                >
                   <PlayButton albumId={item.albumId!} variant="large" />
-                </Bind>
+                </Logic>
               )}
-              {isPlayable(item) && item.record && <SuggestNextButton record={item.record} />}
+              {isPlayable(item) && item.record && (
+                <Logic
+                  tag="<SuggestNextButton record={item.record} />"
+                  rows={[
+                    ['if', 'nowPlaying && nowPlaying.albumId !== record.id'],
+                    ['label', 'isSuggested ? "✓ Suggested next" : "✦ Suggest next"'],
+                    ['onClick', 'isSuggested ? reroll() : choose(record)'],
+                  ]}
+                >
+                  <SuggestNextButton record={item.record} />
+                </Logic>
+              )}
               {item.record && (
-                <Bind path="inCollection" from="collection.has(record.id)" kind="slot">
+                <Logic
+                  tag="<CollectButton record={item.record} />"
+                  rows={[
+                    ['if', 'item.record'],
+                    ['label', 'inCollection ? "✓ In your collection" : isSong ? "+ Add this record" : "+ Add record"'],
+                    ['onClick', 'collection.toggle(record)'],
+                  ]}
+                >
                   <CollectButton record={item.record} isSong={!!item.highlightTrackId} />
-                </Bind>
+                </Logic>
               )}
-              <Bind path="item.url" from={`${src}.external_urls.spotify`} kind="slot">
+              <Logic tag="<a>" rows={[['href', 'item.url'], ['label', '"Open in Spotify ↗"']]}>
                 <a className="btn-ghost" href={item.url} target="_blank" rel="noreferrer">
                   Open in Spotify ↗
                 </a>
-              </Bind>
+              </Logic>
             </div>,
           ]
             .filter(Boolean)
