@@ -32,8 +32,8 @@ export function useXrayMode(): [XrayMode, (m: XrayMode) => void] {
 
 const MODES: { id: XrayMode; label: string; title: string }[] = [
   { id: 'ui', label: 'UI', title: 'The section as designed' },
-  { id: 'wiring', label: 'Wiring', title: 'Label each piece with the data it reads' },
   { id: 'data', label: 'Data', title: 'Show the data behind each part' },
+  { id: 'wiring', label: 'Wiring', title: 'Label each piece with the data it reads' },
 ];
 
 /** The X-ray switch (UI · Wiring · Data). It sets the mode for the whole app. */

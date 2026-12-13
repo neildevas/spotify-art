@@ -5,7 +5,7 @@ import { ArtGrid } from './ArtGrid';
 import { ArtistFolders } from './ArtistFolders';
 import { ArtistCards } from './ArtistCards';
 import { Segmented } from './Header';
-import { Wiring, useXrayMode } from './DataView';
+import { Bind, Wiring, useXrayMode } from './DataView';
 
 /** Records: your own order (newest on top until you move things), or grouped by artist. */
 export type RecordsView = 'order' | 'artist';
@@ -83,10 +83,13 @@ export function CollectionView({
       <div className="toolbar">
         <motion.h1 className="view-title" initial={{ opacity: 0, x: -8 }} animate={{ opacity: 1, x: 0 }}>
           Your collection
+          <Wiring on={mRecords === 'wiring'}>
           <span className="count">
-            {totalRecords} record{totalRecords === 1 ? '' : 's'} · {artists.length} artist{artists.length === 1 ? '' : 's'}
+            <Bind path="totalRecords" from="records in your collection">{totalRecords}</Bind> record{totalRecords === 1 ? '' : 's'} ·{' '}
+            <Bind path="artists.length" from="your collected artists">{artists.length}</Bind> artist{artists.length === 1 ? '' : 's'}
             {shelf === 'records' && recordsView === 'order' && !query && totalRecords > 1 && ' · drag to arrange'}
           </span>
+          </Wiring>
         </motion.h1>
         <div className="collection-tools">
           {!empty && (
