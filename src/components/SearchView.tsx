@@ -8,7 +8,7 @@ import { Segmented } from './Header';
 import { useCollection, useSavedArtist } from '../collection/store';
 import { SaveArtistButton } from './SaveArtistButton';
 import { FavTracks } from './FavTracks';
-import { ArtistXray, ReleasesXray, SearchSectionXray, XraySwitch, useXray, type XraySection } from './DataView';
+import { ArtistXray, SearchSectionXray, XraySwitch, useXray, type XraySection } from './DataView';
 
 const ease = [0.22, 1, 0.36, 1] as const;
 
@@ -374,10 +374,8 @@ function ArtistPage({
             </h2>
             <XraySwitch section="yourRecords" />
           </div>
-          {xYours ? (
-            <ReleasesXray name="yourRecords" items={yours} onSelect={onSelect} />
-          ) : owned ? (
-            <ArtGrid items={yours} loading={false} tileSize={tileSize} onSelect={onSelect} />
+          {owned ? (
+            <ArtGrid items={yours} loading={false} tileSize={tileSize} onSelect={onSelect} xray={xYours} />
           ) : (
             <p className="liner-hint">None of their records in your collection yet. Add some from the discography below.</p>
           )}
@@ -395,18 +393,6 @@ function ArtistPage({
         </div>
       </div>
 
-      {xDisco ? (
-        <ReleasesXray
-          name="discography"
-          items={albums.items}
-          loading={albums.loading}
-          error={albums.error}
-          hasMore={albums.hasMore}
-          loadMore={albums.loadMore}
-          onSelect={onSelect}
-        />
-      ) : (
-        <>
       {albums.error && <p className="error">Couldn’t load releases: {albums.error.message}</p>}
 
       <motion.div key={`${artist.id}-${group}`} initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
@@ -416,6 +402,7 @@ function ArtistPage({
           tileSize={tileSize}
           onSelect={onSelect}
           collectToggle
+          xray={xDisco}
         />
       </motion.div>
 
@@ -425,8 +412,6 @@ function ArtistPage({
 
       {!albums.loading && !albums.error && albums.items.length === 0 && (
         <p className="empty">Nothing in this category.</p>
-      )}
-        </>
       )}
     </div>
   );

@@ -89,7 +89,7 @@ export const ArtTile = memo(function ArtTile({
         animate={{ opacity: 1, y: 0, scale: 1 }}
         transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1], delay: (index % 50) * 0.018 }}
       >
-        <RecordCard it={item} onSelect={onSelect} withImage={xray === 'full'} />
+        <RecordCard it={item} onSelect={onSelect} withImage={xray === 'full'} withInCollection={!!collectToggle} />
       </motion.li>
     );
 

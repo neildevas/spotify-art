@@ -520,7 +520,18 @@ function JsonCard({ value, onClick, className = '' }: { value: unknown; onClick?
 }
 
 /** A record tile as data: what the tile reads (thumb, and image in its srcSet; title and artist in its caption). */
-export function RecordCard({ it, onSelect, withImage = true }: { it: ArtItem; onSelect: (it: ArtItem) => void; withImage?: boolean }) {
+export function RecordCard({
+  it,
+  onSelect,
+  withImage = true,
+  withInCollection = false,
+}: {
+  it: ArtItem;
+  onSelect: (it: ArtItem) => void;
+  withImage?: boolean;
+  /** Discography tiles read it for their + / ✓. */
+  withInCollection?: boolean;
+}) {
   const records = useCollection();
   const at = it.record ? records.find((r) => r.id === it.record!.id)?.addedAt : undefined;
   const value = {
@@ -528,6 +539,7 @@ export function RecordCard({ it, onSelect, withImage = true }: { it: ArtItem; on
     artist: it.subtitle,
     year: it.year || undefined,
     type: it.record?.type,
+    inCollection: withInCollection && it.record ? at !== undefined : undefined,
     addedAt: at !== undefined ? ann(at, { comment: dateTime(at) }) : undefined,
     thumb: it.thumb || undefined,
     image: withImage ? it.image || undefined : undefined,
