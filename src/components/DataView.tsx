@@ -101,34 +101,38 @@ export const useWiring = () => useContext(WiringCtx);
 
 /**
  * Marks a piece of UI as showing `path` (what the component reads), which came from `from`
- * (the field in Spotify's response, or where else it's worked out). Renders its children as they are;
- * in Wiring it adds a dashed outline and a label.
+ * (the field in Spotify's response, or where else it's worked out).
+ * In Wiring the component shows as a template, like in Storybook:
+ *  - text: the value is replaced by its binding, `{a.name}`, in the same type;
+ *  - image: the picture is replaced by a placeholder named after its binding;
+ *  - slot: a whole component (a button, a list) stays, outlined, with its binding under it.
+ * The same elements are rendered in every mode, so switching never remounts what's inside.
  */
 export function Bind({
   path,
   from,
+  kind,
   block = false,
-  tag = 'above',
   className = '',
   children,
 }: {
   path: string;
   from?: string;
+  kind?: 'text' | 'image' | 'slot';
   /** Wrap in a block (pictures, lists) rather than inline (text). */
   block?: boolean;
-  /** Where the label sits: above the piece, or inside its top-left corner (pictures, tiles). */
-  tag?: 'above' | 'inside' | 'below';
   className?: string;
   children: ReactNode;
 }) {
   const on = useContext(WiringCtx);
-  // The same element either way (display: contents when off): switching modes must not remount what's inside.
-  // Remounting animated pieces in the album view stopped it from ever finishing its close animation.
-  const El = block ? 'div' : 'span';
+  const k = kind ?? (block ? 'slot' : 'text');
+  const El = block || k === 'image' ? 'div' : 'span';
   return (
-    <El className={on ? `wire ${block ? 'wire-block' : ''} wire-tag-${tag} ${className}` : 'wire-off'}>
-      {children}
-      {on && (
+    <El className={on ? `wire wire-k-${k} ${className}` : 'wire-off'} title={on && from ? `${path} ← ${from}` : undefined}>
+      <span className={on && k !== 'slot' ? 'wire-value-hidden' : 'wire-value'}>{children}</span>
+      {on && k === 'text' && <span className="wire-text">{`{${path}}`}</span>}
+      {on && k === 'image' && <Placeholder path={path} from={from} />}
+      {on && k === 'slot' && (
         <span className="wire-tag" aria-hidden>
           {path}
           {from && <span className="wire-from"> ← {from}</span>}
@@ -138,23 +142,23 @@ export function Bind({
   );
 }
 
-/**
- * For pieces that can't be wrapped without changing their layout (a tile's absolutely placed art):
- * an outline over the parent, with its labels stacked in the corner. Only in Wiring.
- */
-export function WireOverlay({ tags }: { tags: [path: string, from?: string][] }) {
-  const on = useContext(WiringCtx);
-  if (!on) return null;
+function Placeholder({ path, from }: { path: string; from?: string }) {
   return (
-    <span className="wire-overlay" aria-hidden>
-      {tags.map(([path, from]) => (
-        <span key={path} className="wire-tag">
-          {path}
-          {from && <span className="wire-from"> ← {from}</span>}
-        </span>
-      ))}
+    <span className="wire-placeholder" aria-hidden>
+      <span className="wire-ph-path">{`{${path}}`}</span>
+      {from && <span className="wire-ph-from">← {from}</span>}
     </span>
   );
+}
+
+/**
+ * For a picture that can't be wrapped without changing its layout (a tile's absolutely placed art):
+ * a placeholder laid over it. Only in Wiring.
+ */
+export function WireOverlay({ path, from }: { path: string; from?: string }) {
+  const on = useContext(WiringCtx);
+  if (!on) return null;
+  return <Placeholder path={path} from={from} />;
 }
 
 /* ---------- A small JSON printer: real indentation and line breaks, so it reads (and copies) as clean JSON ---------- */

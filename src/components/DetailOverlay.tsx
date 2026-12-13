@@ -13,6 +13,14 @@ import { isPlayable } from '../spotify/api';
 import { AlbumXray, Bind, Wiring, XraySwitch, type XrayMode } from './DataView';
 import { useInCollection } from '../collection/store';
 
+/** Where each line of item.details comes from, for the Wiring view */
+function detailFrom(src: 'track' | 'album', i: number) {
+  const fields = src === 'track'
+    ? ['track.album.name', 'track.duration_ms, as m:ss', 'track.explicit']
+    : ['album.album_type', 'album.total_tracks', 'when you saved it'];
+  return fields[i] ?? 'details';
+}
+
 type Props = {
   item: ArtItem;
   onClose: () => void;
@@ -86,7 +94,7 @@ export function DetailOverlay({ item, onClose, onStep, onArtist }: Props) {
       <Wiring on={mode === 'wiring'}>
       <div className={`overlay-stage${xray ? ' is-xray' : ''}${mode === 'wiring' ? ' is-wiring' : ''}`} onClick={(e) => e.stopPropagation()}>
         {/* Tilt lives on wrappers so it doesn't fight the shared-layout zoom on .overlay-art */}
-        <Bind path="item.image · item.thumb" from={`${src === 'track' ? 'track.album' : 'album'}.images: largest · ≤320px`} block tag="inside" className="wire-cover">
+        <Bind path="item.image · item.thumb" from={`${src === 'track' ? 'track.album' : 'album'}.images: largest · ≤320px`} kind="image" className="wire-cover">
         <div className="overlay-art-wrap" {...tilt.handlers}>
           <motion.div className="overlay-tilt" style={{ rotateX: tilt.rotateX, rotateY: tilt.rotateY }}>
             <motion.div
@@ -136,9 +144,8 @@ export function DetailOverlay({ item, onClose, onStep, onArtist }: Props) {
           {[
             item.rank ? (
               <p className="eyebrow" key="r">
-                <Bind path="item.rank" from="your top tracks (index + 1)">
-                  {item.tracks ? `Best rank · No. ${item.rank}` : `No. ${item.rank}`}
-                </Bind>
+                {item.tracks ? 'Best rank · No. ' : 'No. '}
+                <Bind path="item.rank" from="your top tracks (index + 1)">{item.rank}</Bind>
               </p>
             ) : null,
             <h2 key="t">
@@ -151,26 +158,27 @@ export function DetailOverlay({ item, onClose, onStep, onArtist }: Props) {
                 ? item.artists.map((a, i) => (
                     <span key={a.id}>
                       {i > 0 && ', '}
-                      <Bind path={`item.artists[${i}].name`} from={`${src}.artists[${i}].name`}>
-                        <button className="artist-link" onClick={() => onArtist(a)}>
-                          {a.name}
-                        </button>
-                      </Bind>
+                      <button className="artist-link" onClick={() => onArtist(a)}>
+                        <Bind path={`item.artists[${i}].name`} from={`${src}.artists[${i}].name`}>{a.name}</Bind>
+                      </button>
                     </span>
                   ))
                 : <Bind path="item.subtitle" from={`${src}.artists[].name, joined`}>{item.subtitle}</Bind>}
             </p>,
-            <Bind key="m" path="item.year · item.details" from={`${src === 'track' ? 'track.album.' : ''}release_date (year) · ${src === 'track' ? 'album name, duration' : 'album_type, total_tracks'}`} block>
-              <ul className="overlay-meta">
-                {item.year && <li>{item.year}</li>}
-                {item.details.map((d) => (
-                  <li key={d}>{d}</li>
-                ))}
-              </ul>
-            </Bind>,
+            <ul className="overlay-meta" key="m">
+              {item.year && (
+                <li>
+                  <Bind path="item.year" from={`${src === 'track' ? 'track.album.' : ''}release_date (year)`}>{item.year}</Bind>
+                </li>
+              )}
+              {item.details.map((d, i) => (
+                <li key={d}>
+                  <Bind path={`item.details[${i}]`} from={detailFrom(src, i)}>{d}</Bind>
+                </li>
+              ))}
+            </ul>,
             tracklist?.length ? (
-              <Bind key="tl" path="tracks[i].rank · title · duration" from="album tracks: track_number · name · duration_ms" block>
-              <ol className="tracklist" ref={listRef}>
+              <ol className="tracklist" ref={listRef} key="tl">
                 {tracklist.map((t, i) => (
                   <li
                     key={t.id ?? t.rank}
@@ -190,17 +198,17 @@ export function DetailOverlay({ item, onClose, onStep, onArtist }: Props) {
                           <i />
                         </span>
                       ) : (
-                        t.rank
+                        <Bind path="t.rank" from="track.track_number">{t.rank}</Bind>
                       )}
                     </span>
                     {playable ? (
-                      <span className="tl-title">{t.title}</span>
+                      <span className="tl-title"><Bind path="t.title" from="track.name">{t.title}</Bind></span>
                     ) : (
                       <a href={t.url} target="_blank" rel="noreferrer" className="tl-title">
-                        {t.title}
+                        <Bind path="t.title" from="track.name">{t.title}</Bind>
                       </a>
                     )}
-                    <span className="tl-dur">{t.duration}</span>
+                    <span className="tl-dur"><Bind path="t.duration" from="track.duration_ms, as m:ss">{t.duration}</Bind></span>
                     {favArtist && t.id && (
                       <button
                         className={`tl-fav ${favIds.has(t.id) ? 'is-fav' : ''}`}
@@ -227,21 +235,20 @@ export function DetailOverlay({ item, onClose, onStep, onArtist }: Props) {
                   </li>
                 ))}
               </ol>
-              </Bind>
             ) : null,
             <div className="overlay-actions" key="l">
               {isPlayable(item) && (
-                <Bind path="item.albumId" from="album.id" tag="below">
+                <Bind path="item.albumId" from="album.id" kind="slot">
                   <PlayButton albumId={item.albumId!} variant="large" />
                 </Bind>
               )}
               {isPlayable(item) && item.record && <SuggestNextButton record={item.record} />}
               {item.record && (
-                <Bind path="inCollection" from="collection has item.record.id" tag="below">
+                <Bind path="inCollection" from="collection.has(record.id)" kind="slot">
                   <CollectButton record={item.record} isSong={!!item.highlightTrackId} />
                 </Bind>
               )}
-              <Bind path="item.url" from={`${src}.external_urls.spotify`} tag="below">
+              <Bind path="item.url" from={`${src}.external_urls.spotify`} kind="slot">
                 <a className="btn-ghost" href={item.url} target="_blank" rel="noreferrer">
                   Open in Spotify ↗
                 </a>

@@ -345,7 +345,7 @@ function ArtistPage({
           The styled text is hidden, not unmounted, so nothing animating inside it is cut off. */}
       <Wiring on={mArtist === 'wiring'}>
       <header className={`artist-hero${xArtist ? ' artist-hero-xray' : ''}${mArtist === 'wiring' ? ' is-wiring' : ''}`}>
-        <Bind path="pickImageSet(artist.images).image" from="artist.images: largest" block tag="inside">
+        <Bind path="pickImageSet(artist.images).image" from="artist.images: largest" kind="image">
           <ArtistPhoto artist={artist} />
         </Bind>
         {xArtist && (
@@ -356,8 +356,8 @@ function ArtistPage({
         <div className="artist-hero-text" style={xArtist ? { display: 'none' } : undefined}>
           {saved && (
             <span className="eyebrow artist-since">
+              Collected · since{' '}
               <Bind path="saved.addedAt" from="when you added them">
-                Collected · since{' '}
                 {new Date(saved.addedAt).toLocaleDateString(undefined, { month: 'short', year: 'numeric' })}
               </Bind>
             </span>
@@ -368,20 +368,26 @@ function ArtistPage({
             </motion.span>
           </h1>
           <span className="artist-stats">
-            <Bind path={owned ? 'albums.items.length · yours.length' : 'albums.items.length'} from={owned ? 'their releases loaded · your records by them' : 'their releases loaded'}>
+            <Bind path="albums.items.length" from="their releases loaded">
               {albums.items.length}
-              {albums.hasMore || (albums.loading && albums.items.length) ? '+' : ''} releases
-              {owned ? ` · ${owned} in your collection` : ''}
-            </Bind>
+              {albums.hasMore || (albums.loading && albums.items.length) ? '+' : ''}
+            </Bind>{' '}
+            releases
+            {owned ? (
+              <>
+                {' · '}
+                <Bind path="yours.length" from="your records by them">{owned}</Bind> in your collection
+              </>
+            ) : null}
           </span>
           <div className="artist-save">
-            <Bind path="saved" from="your collected artists, by artist.id" tag="below">
+            <Bind path="saved" from="your collected artists, by artist.id" kind="slot">
               <SaveArtistButton artist={artist} />
             </Bind>
             {!saved && <span className="liner-hint">Add them to keep their card in your collection and heart favourite tracks.</span>}
           </div>
           {saved && (
-            <Bind path="saved.favTracks" from="tracks you hearted in album views" block tag="below">
+            <Bind path="saved.favTracks" from="tracks you hearted in album views" block>
               <FavTracks artist={saved} onOpenRecord={onOpenAlbum} />
             </Bind>
           )}

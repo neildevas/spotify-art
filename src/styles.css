@@ -1098,28 +1098,39 @@ img.np-link:hover { transform: scale(1.06); }
 .xray-switch button:hover { color: var(--fg); }
 .xray-switch button.is-active { background: var(--fg); color: var(--bg); }
 
-/* Wiring: a dashed outline round each bound piece, and a label with the field it reads */
-.wire { position: relative; outline: 1px dashed rgba(156,184,224,0.75); outline-offset: 3px; border-radius: 3px; }
-span.wire { display: inline-block; max-width: 100%; }
-.wire-block { display: block; }
+/* Wiring: the component as a template. Each bound value is replaced by its binding, like a story with no data */
+.wire-off, .wire-value { display: contents; }
+.wire-value-hidden { display: none; }
+.wire { position: relative; }
+.wire-text {
+  font-family: ui-monospace, 'SF Mono', Menlo, monospace; font-size: max(0.78em, 10.5px); font-style: normal; font-weight: 500;
+  letter-spacing: 0; text-transform: none; white-space: nowrap;
+  color: #9cb8e0; background: rgba(156,184,224,0.1); padding: 0.1em 0.4em; border-radius: 4px;
+}
+.wire-k-image { overflow: hidden; }
+.wire-k-image > .wire-value-hidden { display: contents; visibility: hidden; }
+.wire-k-image > .wire-value-hidden * { visibility: hidden; }
+.wire-placeholder {
+  position: absolute; inset: 0; z-index: 4; pointer-events: none;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; padding: 10px; text-align: center;
+  background: repeating-linear-gradient(135deg, #121519 0 10px, #161a20 10px 20px);
+  outline: 1px dashed rgba(156,184,224,0.55); outline-offset: -1px; border-radius: inherit;
+  font: 500 12px/1.3 ui-monospace, 'SF Mono', Menlo, monospace; letter-spacing: 0; text-transform: none;
+}
+.wire-ph-path { color: #9cb8e0; }
+.wire-ph-from { color: #8a8884; font-size: 11px; }
+.wire-k-slot { outline: 1px dashed rgba(156,184,224,0.6); outline-offset: 4px; border-radius: 4px; }
+span.wire-k-slot { display: inline-block; }
 .wire-tag {
-  position: absolute; z-index: 5; left: 0; bottom: calc(100% + 6px);
+  position: absolute; z-index: 5; left: 0; top: calc(100% + 8px);
   font: 500 11px/1 ui-monospace, 'SF Mono', Menlo, monospace; letter-spacing: 0; text-transform: none; text-align: left;
-  padding: 4px 6px; border-radius: 4px; white-space: nowrap; pointer-events: none;
-  background: #16202c; color: #9cb8e0; border: 1px solid rgba(156,184,224,0.45);
+  padding: 3px 6px; border-radius: 4px; white-space: nowrap; pointer-events: none;
+  background: #16202c; color: #9cb8e0; border: 1px solid rgba(156,184,224,0.35);
 }
 .wire-from { color: #8a8884; }
-.wire-tag-inside > .wire-tag { top: 8px; left: 8px; bottom: auto; }
-.wire-tag-below > .wire-tag { top: calc(100% + 6px); bottom: auto; }
-.wire-overlay { position: absolute; inset: 0; z-index: 4; pointer-events: none; outline: 1px dashed rgba(156,184,224,0.75); outline-offset: 3px; border-radius: 4px; display: flex; flex-direction: column; align-items: flex-start; gap: 4px; padding: 8px; }
-.wire-overlay .wire-tag { position: static; max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
-/* In Wiring the tile captions stay visible, so their labels have something to point at */
-.tile.wiring-on .tile-caption { opacity: 1; transform: none; }
-.tile-art .wire-overlay, .artists-photo .wire-overlay, .folder-art .wire-overlay { outline-offset: -4px; }
+/* In Wiring the tile captions stay visible, so the template shows them */
+.tile.wiring-on .tile-caption { opacity: 1; transform: translateZ(20px); z-index: 5; }
 .wire-cover { flex-shrink: 0; }
-.wire-off { display: contents; }
-/* Wiring needs room for the labels above each piece */
-.overlay-stage.is-wiring .overlay-info > * { margin-bottom: 30px; }
-.overlay-stage.is-wiring .overlay-info > *:first-child { margin-top: 24px; }
-.overlay-stage.is-wiring .overlay-actions { row-gap: 40px; }
-.artist-hero.is-wiring .artist-hero-text { gap: 36px; padding-top: 24px; }
+/* Slot labels sit below their piece, so give them room */
+.overlay-stage.is-wiring .overlay-actions { row-gap: 40px; padding-bottom: 28px; }
+.artist-hero.is-wiring .artist-save, .artist-hero.is-wiring .fav-tracks { margin-bottom: 26px; }

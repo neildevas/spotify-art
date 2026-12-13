@@ -5,7 +5,7 @@ import { useTilt } from '../hooks/useTilt';
 import { PlayButton } from '../player/PlayButton';
 import type { ArtItem } from '../spotify/types';
 import { isPlayable } from '../spotify/api';
-import { RecordCard, WireOverlay, useWiring } from './DataView';
+import { Bind, RecordCard, WireOverlay, useWiring } from './DataView';
 
 type Props = {
   item: ArtItem;
@@ -144,16 +144,10 @@ export const ArtTile = memo(function ArtTile({
             className={loaded ? 'is-loaded' : ''}
           />
           <motion.span className="tile-glare" style={{ background: glare }} />
-          <WireOverlay
-            tags={[
-              ['item.thumb · item.image', `${src}.images: ≤320px · largest`],
-              ['item.title', `${src === 'track.album' ? 'track' : 'album'}.name`],
-              ['item.subtitle', 'artists[].name, joined'],
-            ]}
-          />
+          <WireOverlay path="item.thumb" from={`${src}.images: ≤320px`} />
         </motion.div>
 
-        {item.rank && <span className="tile-rank">{item.rank}</span>}
+        {item.rank && <span className="tile-rank"><Bind path="item.rank" from="your top tracks (index + 1)">{item.rank}</Bind></span>}
         {item.tracks && item.tracks.length > 1 && <span className="tile-count">{item.tracks.length} tracks</span>}
         {showMark && <span className="tile-collected" title="In your collection" aria-label="In your collection" />}
         {onCollectArtist && item.artists?.[0] && (
@@ -206,8 +200,8 @@ export const ArtTile = memo(function ArtTile({
         {isPlayable(item) && <PlayButton albumId={item.albumId!} />}
 
         <span className="tile-caption">
-          <span className="tile-title">{item.title}</span>
-          <span className="tile-sub">{item.subtitle}</span>
+          <span className="tile-title"><Bind path="item.title" from={`${src === 'track.album' ? 'track' : 'album'}.name`}>{item.title}</Bind></span>
+          <span className="tile-sub"><Bind path="item.subtitle" from={`${src}.artists[].name, joined`}>{item.subtitle}</Bind></span>
         </span>
       </motion.button>
     </motion.li>
