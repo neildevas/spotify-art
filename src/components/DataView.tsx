@@ -163,22 +163,30 @@ function inline(v: unknown): ReactNode {
   );
 }
 
-type Line = { depth: number; parts: ReactNode; onClick?: () => void };
+type Line = { depth: number; parts: ReactNode; group?: number };
+type Groups = { next: number; click: Map<number, () => void> };
 
-function emit(v: unknown, depth: number, head: ReactNode, tail: string, out: Line[], inArray: boolean) {
+/**
+ * Lay a value out as lines, formatted like code: one property per line, arrays of plain values on one line.
+ * A clickable array item (an object) becomes a group of lines that is clicked and highlighted as one.
+ */
+function emit(v: unknown, depth: number, head: ReactNode, tail: string, out: Line[], g: Groups, group?: number) {
   const [val, o] = unwrap(v);
-  const opens = !o.node && !inArray;
-  // Arrays of objects go one item per line; arrays of plain values stay on one line.
-  if (opens && Array.isArray(val) && (val.length || o.more) && !(val.length && val.every(isScalar))) {
-    out.push({ depth, parts: <>{head}[</> });
-    val.forEach((x, i) => emit(x, depth + 1, null, i < val.length - 1 || o.more ? ',' : '', out, true));
-    if (o.more) out.push({ depth: depth + 1, parts: o.more });
-    out.push({ depth, parts: `]${tail}` });
+  let grp = group;
+  if (o.onClick && group === undefined && (isObj(val) || Array.isArray(val)) && !o.node) {
+    grp = g.next++;
+    g.click.set(grp, o.onClick);
+  }
+  if (!o.node && Array.isArray(val) && (val.length || o.more) && !(val.length && val.every(isScalar))) {
+    out.push({ depth, parts: <>{head}[</>, group: grp });
+    val.forEach((x, i) => emit(x, depth + 1, null, i < val.length - 1 || o.more ? ',' : '', out, g, grp));
+    if (o.more) out.push({ depth: depth + 1, parts: o.more, group: grp });
+    out.push({ depth, parts: `]${tail}`, group: grp });
     return;
   }
-  if (opens && isObj(val) && entries(val).length) {
+  if (!o.node && isObj(val) && entries(val).length) {
     const es = entries(val);
-    out.push({ depth, parts: <>{head}{'{'}</> });
+    out.push({ depth, parts: <>{head}{'{'}</>, group: grp });
     es.forEach(([k, x], i) => {
       const click = o.keyClick?.[k];
       const key = click ? (
@@ -191,12 +199,12 @@ function emit(v: unknown, depth: number, head: ReactNode, tail: string, out: Lin
       ) : (
         <K k={k} />
       );
-      emit(x, depth + 1, key, i < es.length - 1 ? ',' : '', out, false);
+      emit(x, depth + 1, key, i < es.length - 1 ? ',' : '', out, g, grp);
     });
-    out.push({ depth, parts: `}${tail}` });
+    out.push({ depth, parts: `}${tail}`, group: grp });
     return;
   }
-  const lineComment = !inArray && o.comment && !o.node;
+  const lineComment = o.comment && !o.node;
   const shown = lineComment ? inline(new Ann(val, { ...o, comment: undefined })) : inline(v);
   out.push({
     depth,
@@ -208,29 +216,40 @@ function emit(v: unknown, depth: number, head: ReactNode, tail: string, out: Lin
         {lineComment && <span className="xray-dim">{` // ${o.comment}`}</span>}
       </>
     ),
-    onClick: inArray ? o.onClick : undefined,
+    group: grp,
   });
 }
 
 /** Print a value as indented JSON. With `name`, it prints as `name: value`. */
 function Json({ value, name, className = '' }: { value: unknown; name?: string; className?: string }) {
   const lines: Line[] = [];
-  emit(value, 0, name ? <K k={name} /> : null, '', lines, false);
-  return (
-    <div className={`xj data-mono ${className}`}>
-      {lines.map((l, i) => (
-        <div
-          key={i}
-          className={`xj-line ${l.onClick ? 'is-playable' : ''}`}
-          style={{ '--d': l.depth } as React.CSSProperties}
-          onClick={l.onClick}
-        >
-          {'  '.repeat(l.depth)}
-          {l.parts}
-        </div>
-      ))}
+  const g: Groups = { next: 0, click: new Map() };
+  emit(value, 0, name ? <K k={name} /> : null, '', lines, g);
+  const row = (l: Line, i: number) => (
+    <div key={i} className="xj-line" style={{ '--d': l.depth } as React.CSSProperties}>
+      {'  '.repeat(l.depth)}
+      {l.parts}
     </div>
   );
+  // Consecutive lines of the same clickable item go in one block.
+  const blocks: ReactNode[] = [];
+  for (let i = 0; i < lines.length; ) {
+    const grp = lines[i].group;
+    const click = grp !== undefined ? g.click.get(grp) : undefined;
+    if (!click) {
+      blocks.push(row(lines[i], i));
+      i++;
+      continue;
+    }
+    const start = i;
+    while (i < lines.length && lines[i].group === grp) i++;
+    blocks.push(
+      <div key={`g${start}`} className="xj-item is-playable" onClick={click}>
+        {lines.slice(start, i).map((l, j) => row(l, start + j))}
+      </div>,
+    );
+  }
+  return <div className={`xj data-mono ${className}`}>{blocks}</div>;
 }
 
 const dateTime = (ms: number) =>

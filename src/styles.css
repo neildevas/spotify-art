@@ -1043,8 +1043,8 @@ img.np-link:hover { transform: scale(1.06); }
 /* X-ray JSON: real spaces for indentation; wrapped lines hang under their value */
 .xj { font-size: 13px; line-height: 1.7; white-space: pre-wrap; overflow-wrap: anywhere; }
 .xj-line { padding-left: calc(var(--d) * 2ch + 4ch); text-indent: calc(var(--d) * -2ch - 4ch); border-radius: 4px; }
-.xj-line.is-playable { cursor: pointer; }
-.xj-line.is-playable:hover { background: rgba(255,255,255,0.06); }
+.xj-item { cursor: pointer; border-radius: 4px; }
+.xj-item:hover { background: rgba(255,255,255,0.06); }
 .xj button { font: inherit; text-indent: 0; }
 .xj .j-url { text-decoration: none; }
 .xj .j-url:hover { text-decoration: underline; }
