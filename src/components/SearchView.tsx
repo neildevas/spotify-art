@@ -8,7 +8,7 @@ import { Segmented } from './Header';
 import { useCollection, useSavedArtist } from '../collection/store';
 import { SaveArtistButton } from './SaveArtistButton';
 import { FavTracks } from './FavTracks';
-import { ArtistXray, XrayGrid, useXray } from './DataView';
+import { ArtistPageXray, useXray } from './DataView';
 
 const ease = [0.22, 1, 0.36, 1] as const;
 
@@ -289,7 +289,6 @@ function ArtistPage({
   const owned = yours.length;
   const [xray, setXray] = useXray();
   const view = xray ? 'xray' : 'records';
-  const collected = new Map(records.map((r) => [r.id, r]));
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -317,6 +316,19 @@ function ArtistPage({
         <Segmented small groupId="artistView" value={view} options={VIEWS} onChange={(v) => setXray(v === 'xray')} />
       </div>
 
+      {xray ? (
+        <ArtistPageXray
+          artist={artist}
+          saved={saved}
+          yours={yours}
+          albums={albums}
+          group={group}
+          groups={GROUPS}
+          onGroup={onGroup}
+          onSelect={onSelect}
+        />
+      ) : (
+        <>
       {/* Big portrait on the left; name and actions line up with its bottom edge */}
       <header className="artist-hero">
         <ArtistPhoto artist={artist} />
@@ -337,7 +349,6 @@ function ArtistPage({
             {albums.hasMore || (albums.loading && albums.items.length) ? '+' : ''} releases
             {owned ? ` · ${owned} in your collection` : ''}
           </span>
-          {xray && <ArtistXray artist={artist} releases={albums.items.length} saved={saved} />}
           <div className="artist-save">
             <SaveArtistButton artist={artist} />
             {!saved && <span className="liner-hint">Add them to keep their card in your collection and heart favourite tracks.</span>}
@@ -356,11 +367,7 @@ function ArtistPage({
             </h2>
           </div>
           {owned ? (
-            view === 'xray' ? (
-              <XrayGrid items={yours} loading={false} collected={collected} onSelect={onSelect} />
-            ) : (
-              <ArtGrid items={yours} loading={false} tileSize={tileSize} onSelect={onSelect} />
-            )
+            <ArtGrid items={yours} loading={false} tileSize={tileSize} onSelect={onSelect} />
           ) : (
             <p className="liner-hint">None of their records in your collection yet. Add some from the discography below.</p>
           )}
@@ -378,17 +385,13 @@ function ArtistPage({
       {albums.error && <p className="error">Couldn’t load releases: {albums.error.message}</p>}
 
       <motion.div key={`${artist.id}-${group}`} initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
-        {view === 'xray' ? (
-          <XrayGrid items={albums.items} loading={albums.loading} collected={collected} onSelect={onSelect} />
-        ) : (
-          <ArtGrid
-            items={albums.items}
-            loading={albums.loading}
-            tileSize={tileSize}
-            onSelect={onSelect}
-            collectToggle
-          />
-        )}
+        <ArtGrid
+          items={albums.items}
+          loading={albums.loading}
+          tileSize={tileSize}
+          onSelect={onSelect}
+          collectToggle
+        />
       </motion.div>
 
       {albums.hasMore && (
@@ -397,6 +400,8 @@ function ArtistPage({
 
       {!albums.loading && !albums.error && albums.items.length === 0 && (
         <p className="empty">Nothing in this category.</p>
+      )}
+        </>
       )}
     </div>
   );

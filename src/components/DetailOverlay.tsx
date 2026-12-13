@@ -10,8 +10,8 @@ import { useDominantColor } from '../hooks/useDominantColor';
 import { useTilt } from '../hooks/useTilt';
 import type { ArtItem } from '../spotify/types';
 import { isPlayable } from '../spotify/api';
-import { RecordXray, TrackXray, useXray } from './DataView';
-import { useCollection } from '../collection/store';
+import { AlbumXray, useXray } from './DataView';
+import { useInCollection } from '../collection/store';
 
 type Props = {
   item: ArtItem;
@@ -39,8 +39,7 @@ export function DetailOverlay({ item, onClose, onStep, onArtist }: Props) {
   }, [tracklist]);
 
   const [xray, setXray] = useXray();
-  const collection = useCollection();
-  const addedAt = item.record ? collection.find((r) => r.id === item.record!.id)?.addedAt : undefined;
+  const inCollection = useInCollection(item.record?.id);
 
   const color = useDominantColor(item.thumb);
   // Same hover tilt + glare as the grid tiles, a little gentler at this size.
@@ -67,18 +66,32 @@ export function DetailOverlay({ item, onClose, onStep, onArtist }: Props) {
       animate={{ opacity: 1 }}
       exit={{ opacity: 0, transition: { duration: 0.25 } }}
       onClick={onClose}
-      style={{ '--ambient': color ?? 'rgb(30,30,34)' } as React.CSSProperties}
+      style={{ '--ambient': xray ? 'rgb(30,30,34)' : color ?? 'rgb(30,30,34)' } as React.CSSProperties}
     >
       {/* Huge blurred copy of the art as the room's light */}
-      <motion.div
-        key={item.image}
-        className="overlay-bloom"
-        style={{ backgroundImage: `url("${item.thumb}")` }}
-        initial={{ opacity: 0, scale: 1.2 }}
-        animate={{ opacity: 0.55, scale: 1 }}
-        transition={{ duration: 1.2, ease }}
-      />
+      {!xray && (
+        <motion.div
+          key={item.image}
+          className="overlay-bloom"
+          style={{ backgroundImage: `url("${item.thumb}")` }}
+          initial={{ opacity: 0, scale: 1.2 }}
+          animate={{ opacity: 0.55, scale: 1 }}
+          transition={{ duration: 1.2, ease }}
+        />
+      )}
 
+      {xray ? (
+        <AlbumXray
+          item={item}
+          tracks={tracklist}
+          inCollection={!!inCollection}
+          playingId={player.nowPlaying?.trackId ?? undefined}
+          playable={playable}
+          onPlay={(i) => player.playAlbum(item.albumId!, i)}
+          onArtist={onArtist}
+          onClose={onClose}
+        />
+      ) : (
       <div className="overlay-stage" onClick={(e) => e.stopPropagation()}>
         {/* Tilt lives on wrappers so it doesn't fight the shared-layout zoom on .overlay-art */}
         <div className="overlay-art-wrap" {...tilt.handlers}>
@@ -135,11 +148,6 @@ export function DetailOverlay({ item, onClose, onStep, onArtist }: Props) {
                 <li key={d}>{d}</li>
               ))}
             </ul>,
-            xray ? (
-              <div className="overlay-xray" key="x">
-                <RecordXray item={item} addedAt={addedAt} />
-              </div>
-            ) : null,
             tracklist?.length ? (
               <ol className="tracklist" key="tl" ref={listRef}>
                 {tracklist.map((t, i) => (
@@ -195,7 +203,6 @@ export function DetailOverlay({ item, onClose, onStep, onArtist }: Props) {
                         <HeartIcon filled={favIds.has(t.id)} />
                       </button>
                     )}
-                    {xray && <TrackXray t={t} />}
                   </li>
                 ))}
               </ol>
@@ -226,6 +233,7 @@ export function DetailOverlay({ item, onClose, onStep, onArtist }: Props) {
             ))}
         </motion.div>
       </div>
+      )}
 
       <button className="overlay-close" onClick={onClose} aria-label="Close">
         ×
