@@ -3,6 +3,7 @@ import type { ArtItem } from '../spotify/types';
 import { ArtTile } from './ArtTile';
 import { useLayoutMode } from './LayoutMode';
 import { SingleView } from './SingleView';
+import { RecordCard } from './DataView';
 
 type Props = {
   items: ArtItem[];
@@ -22,6 +23,10 @@ type Props = {
   onCollectArtist?: (artist: { id: string; name: string }) => void;
   /** Drag tiles to rearrange them; called with the new order when you let go. */
   onReorder?: (items: ArtItem[]) => void;
+  /** X-ray: each tile becomes a block of its data, same size. */
+  xray?: boolean;
+  /** X-ray: leave out `image` (folders only read the thumb). */
+  xrayThumbOnly?: boolean;
 };
 
 export function ArtGrid({
@@ -36,6 +41,8 @@ export function ArtGrid({
   collectedArtistIds,
   onCollectArtist,
   onReorder,
+  xray,
+  xrayThumbOnly,
 }: Props) {
   // While dragging, show a draft order; the real order only changes when you let go.
   const [draft, setDraft] = useState<string[] | null>(null);
@@ -47,6 +54,16 @@ export function ArtGrid({
   };
 
   const { mode } = useLayoutMode();
+  if (xray)
+    return (
+      <ul className="grid xj-grid" style={{ '--tile': `${tileSize}px` } as React.CSSProperties}>
+        {items.map((it) => (
+          <li key={it.key}>
+            <RecordCard it={it} onSelect={onSelect} withImage={!xrayThumbOnly} />
+          </li>
+        ))}
+      </ul>
+    );
   if (mode === 'single' && allowSingle) return <SingleView items={items} loading={loading} onSelect={onSelect} />;
 
   const cls = ['grid', captions && 'grid-captions', onReorder && 'grid-ordered', onReorder && 'grid-arrange']

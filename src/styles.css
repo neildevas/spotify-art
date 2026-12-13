@@ -1049,3 +1049,12 @@ img.np-link:hover { transform: scale(1.06); }
 .xj .j-url:hover { text-decoration: underline; }
 .xray-stage .xj { max-height: 70vh; overflow-y: auto; }
 .xa-actions a { color: var(--fg); text-decoration: underline; text-underline-offset: 3px; }
+
+/* X-ray cards: a tile's data in a block the size of the tile */
+.xj-card { width: 100%; overflow: auto; background: var(--bg-raised); border-radius: 4px; padding: 10px 12px; box-shadow: inset 0 0 0 1px rgba(255,255,255,0.06); }
+.xj-card .xj { font-size: 11px; line-height: 1.55; }
+.xj-card.is-playable { cursor: pointer; transition: box-shadow 0.2s; }
+.xj-card.is-playable:hover { box-shadow: inset 0 0 0 1px rgba(255,255,255,0.3); }
+.xj-card-square { aspect-ratio: 1; }
+.xj-card-portrait { aspect-ratio: 4 / 5; }
+.xj-grid > li { list-style: none; min-width: 0; }

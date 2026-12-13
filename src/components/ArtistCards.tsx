@@ -1,10 +1,20 @@
 import { motion } from 'framer-motion';
 import { type SavedArtist, useCollection } from '../collection/store';
+import { ArtistCard } from './DataView';
 
 const ease = [0.22, 1, 0.36, 1] as const;
 
 /** Collected artists as portrait "sleeves": photo with a number, a thin rule, then the name. */
-export function ArtistCards({ artists, onOpenArtist }: { artists: SavedArtist[]; onOpenArtist: (a: SavedArtist) => void }) {
+export function ArtistCards({
+  artists,
+  onOpenArtist,
+  xray,
+}: {
+  artists: SavedArtist[];
+  onOpenArtist: (a: SavedArtist) => void;
+  /** X-ray: each card becomes a block of its data, same size. */
+  xray?: boolean;
+}) {
   // How many of each artist's records you've also collected
   const records = useCollection();
   const ownedBy = new Map<string, number>();
@@ -27,6 +37,9 @@ export function ArtistCards({ artists, onOpenArtist }: { artists: SavedArtist[];
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.45, ease, delay: Math.min(i, 15) * 0.03 }}
         >
+          {xray ? (
+            <ArtistCard a={a} n={i + 1} owned={ownedBy.get(a.id) ?? 0} onOpen={() => onOpenArtist(a)} />
+          ) : (
           <button className="artists-card" onClick={() => onOpenArtist(a)}>
             <span className="artists-photo">
               {a.image ? (
@@ -49,6 +62,7 @@ export function ArtistCards({ artists, onOpenArtist }: { artists: SavedArtist[];
               <span className="artists-meta">{metaFor(a)}</span>
             </span>
           </button>
+          )}
         </motion.li>
       ))}
     </ul>

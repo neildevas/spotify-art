@@ -2,6 +2,7 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { useEffect, useMemo, useState } from 'react';
 import type { ArtItem } from '../spotify/types';
 import { ArtGrid } from './ArtGrid';
+import { FolderCard } from './DataView';
 
 const ease = [0.22, 1, 0.36, 1] as const;
 
@@ -25,10 +26,12 @@ type Props = {
   tileSize: number;
   onSelect: (item: ArtItem) => void;
   onOpenArtist: (a: { id: string; name: string }) => void;
+  /** X-ray: each folder becomes a block of its data, same size. */
+  xray?: boolean;
 };
 
 /** "By artist": each artist's records gathered into an iOS-style folder you open to see them all. */
-export function ArtistFolders({ items, tileSize, onSelect, onOpenArtist }: Props) {
+export function ArtistFolders({ items, tileSize, onSelect, onOpenArtist, xray }: Props) {
   const folders = useMemo(() => toFolders(items), [items]);
   const [openId, setOpenId] = useState<string | null>(null);
   const open = folders.find((f) => f.id === openId) ?? null;
@@ -61,6 +64,9 @@ export function ArtistFolders({ items, tileSize, onSelect, onOpenArtist }: Props
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.45, ease, delay: Math.min(i, 15) * 0.03 }}
           >
+            {xray ? (
+              <FolderCard name={f.name} items={f.items} onOpen={() => setOpenId(f.id)} />
+            ) : (
             <button className="folder" onClick={() => setOpenId(f.id)} aria-label={`${f.name}, ${count(f.items.length)}`}>
               <motion.span className="folder-art">
                 {f.items.length === 1 ? (
@@ -79,6 +85,7 @@ export function ArtistFolders({ items, tileSize, onSelect, onOpenArtist }: Props
                 <span className="folder-meta">{count(f.items.length)}</span>
               </span>
             </button>
+            )}
           </motion.li>
         ))}
       </ul>
@@ -119,7 +126,7 @@ export function ArtistFolders({ items, tileSize, onSelect, onOpenArtist }: Props
                 </button>
               </div>
               <div className="folder-records">
-                <ArtGrid items={open.items} loading={false} tileSize={Math.min(tileSize, 170)} onSelect={onSelect} captions allowSingle={false} />
+                <ArtGrid items={open.items} loading={false} tileSize={Math.min(tileSize, 170)} onSelect={onSelect} captions allowSingle={false} xray={xray} xrayThumbOnly={false} />
               </div>
             </motion.div>
           </motion.div>

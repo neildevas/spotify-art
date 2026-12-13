@@ -522,3 +522,59 @@ export function SearchSectionXray({
           );
   return <Json name={name} value={value} className="xray-section" />;
 }
+
+/* ---------- X-ray as cards: each tile's UI replaced by its data, at the same size ---------- */
+
+/** A block the size of the tile it replaces, holding that tile's data. */
+function JsonCard({ value, onClick, className = '' }: { value: unknown; onClick?: () => void; className?: string }) {
+  return (
+    <div
+      className={`xj-card ${onClick ? 'is-playable' : ''} ${className}`}
+      onClick={onClick}
+      role={onClick ? 'button' : undefined}
+      tabIndex={onClick ? 0 : undefined}
+      onKeyDown={onClick ? (e) => (e.key === 'Enter' || e.key === ' ') && (e.preventDefault(), onClick()) : undefined}
+    >
+      <Json value={value} />
+    </div>
+  );
+}
+
+/** A record tile as data: what the tile reads (thumb, and image in its srcSet; title and artist in its caption). */
+export function RecordCard({ it, onSelect, withImage = true }: { it: ArtItem; onSelect: (it: ArtItem) => void; withImage?: boolean }) {
+  const records = useCollection();
+  const at = it.record ? records.find((r) => r.id === it.record!.id)?.addedAt : undefined;
+  const value = {
+    title: it.title,
+    artist: it.subtitle,
+    year: it.year || undefined,
+    type: it.record?.type,
+    addedAt: at !== undefined ? ann(at, { comment: dateTime(at) }) : undefined,
+    thumb: it.thumb || undefined,
+    image: withImage ? it.image || undefined : undefined,
+  };
+  return <JsonCard value={value} onClick={() => onSelect(it)} className="xj-card-square" />;
+}
+
+/** An artist folder as data: its name and the records inside (the folder shows their thumbs). */
+export function FolderCard({ name, items, onOpen }: { name: string; items: ArtItem[]; onOpen: () => void }) {
+  const value = {
+    name,
+    records: items.map((it) => ({ title: it.title, thumb: it.thumb || undefined })),
+  };
+  return <JsonCard value={value} onClick={onOpen} className="xj-card-square" />;
+}
+
+/** A collected-artist card as data: name, number, and what its caption says (records you own, or since when). */
+export function ArtistCard({ a, n, owned, onOpen }: { a: SavedArtist; n: number; owned: number; onOpen: () => void }) {
+  const value = {
+    n,
+    name: a.name,
+    id: a.id,
+    records: owned,
+    addedAt: ann(a.addedAt, { comment: dateTime(a.addedAt) }),
+    favTracks: a.favTracks?.length ?? 0,
+    image: a.image || undefined,
+  };
+  return <JsonCard value={value} onClick={onOpen} className="xj-card-portrait" />;
+}

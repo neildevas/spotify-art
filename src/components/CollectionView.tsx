@@ -5,7 +5,7 @@ import { ArtGrid } from './ArtGrid';
 import { ArtistFolders } from './ArtistFolders';
 import { ArtistCards } from './ArtistCards';
 import { Segmented } from './Header';
-import { ArtistsXray, RecordsXray, XraySwitch, useXray } from './DataView';
+import { XraySwitch, useXray } from './DataView';
 
 /** Records: your own order (newest on top until you move things), or grouped by artist. */
 export type RecordsView = 'order' | 'artist';
@@ -146,11 +146,7 @@ export function CollectionView({
           animate={{ opacity: 1, y: 0 }}
         >
           {artists.length ? (
-            xArtists ? (
-              <ArtistsXray artists={artists} onOpenArtist={onOpenArtist} />
-            ) : (
-              <ArtistCards artists={artists} onOpenArtist={onOpenArtist} />
-            )
+            <ArtistCards artists={artists} onOpenArtist={onOpenArtist} xray={xArtists} />
           ) : (
             <p className="search-hint">
               No artists yet.{' '}
@@ -169,10 +165,8 @@ export function CollectionView({
         >
           {records.length ? (
             <motion.div key={recordsView} initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
-              {xRecords ? (
-                <RecordsXray items={records} byArtist={recordsView === 'artist'} onSelect={onSelect} onOpenArtist={onOpenArtistRef} />
-              ) : recordsView === 'artist' ? (
-                <ArtistFolders items={records} tileSize={tileSize} onSelect={onSelect} onOpenArtist={onOpenArtistRef} />
+              {recordsView === 'artist' ? (
+                <ArtistFolders items={records} tileSize={tileSize} onSelect={onSelect} onOpenArtist={onOpenArtistRef} xray={xRecords} />
               ) : (
                 <ArtGrid
                   items={records}
@@ -181,6 +175,7 @@ export function CollectionView({
                   onSelect={onSelect}
                   collectedArtistIds={collectedIds}
                   onCollectArtist={onCollectArtist}
+                  xray={xRecords}
                   onReorder={!query ? (ordered) => onArrange(ordered.map((r) => r.albumId!).filter(Boolean)) : undefined}
                 />
               )}
