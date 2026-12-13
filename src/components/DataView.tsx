@@ -331,8 +331,7 @@ const dateTime = (ms: number) =>
 /** One collected record as a line: what its tile shows (cover aside), plus when you added it. */
 function RecordLine({ it, addedAt, last, withImage, onSelect }: { it: ArtItem; addedAt?: number; last: boolean; withImage?: boolean; onSelect: (it: ArtItem) => void }) {
   return (
-    <li className="is-playable xl-line" onClick={() => onSelect(it)}>
-      <Thumb src={it.thumb} />
+    <li className="is-playable xl-line xl-nothumb" onClick={() => onSelect(it)}>
       <span>
         {'{ '}
         <K k="title" /><V v={it.title} />, <K k="artist" /><V v={it.subtitle} />, <K k="year" /><V v={it.year} />
@@ -418,8 +417,7 @@ export function ArtistsXray({ artists, onOpenArtist }: { artists: SavedArtist[];
       <div><K k="artists" />[</div>
       <ol className="xa-tracks xa-releases">
         {artists.map((a, i) => (
-          <li key={a.id} className="is-playable xl-line" onClick={() => onOpenArtist(a)}>
-            <Thumb src={a.image} />
+          <li key={a.id} className="is-playable xl-line xl-nothumb" onClick={() => onOpenArtist(a)}>
             <span>
               {'{ '}
               <K k="name" /><V v={a.name} />, <K k="id" /><V v={a.id} />
