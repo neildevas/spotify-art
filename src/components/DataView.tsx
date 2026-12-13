@@ -368,6 +368,9 @@ export function AlbumXray({
         )
       : null,
     url: item.url,
+    // The cover reads both: thumb shows at once, image fades in over it.
+    thumb: item.thumb || undefined,
+    image: item.image || undefined,
   };
   // Only the info beside the cover: the cover itself stays as it is in the album view.
   return (
