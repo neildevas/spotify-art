@@ -1058,3 +1058,5 @@ img.np-link:hover { transform: scale(1.06); }
 .xj-card-square { aspect-ratio: 1; }
 .xj-card-portrait { aspect-ratio: 4 / 5; }
 .xj-grid > li { list-style: none; min-width: 0; }
+.grid-arrange .xj-card { cursor: grab; }
+.grid-arrange .tile:active .xj-card { cursor: grabbing; }

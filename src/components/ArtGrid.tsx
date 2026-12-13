@@ -3,7 +3,6 @@ import type { ArtItem } from '../spotify/types';
 import { ArtTile } from './ArtTile';
 import { useLayoutMode } from './LayoutMode';
 import { SingleView } from './SingleView';
-import { RecordCard } from './DataView';
 
 type Props = {
   items: ArtItem[];
@@ -54,19 +53,9 @@ export function ArtGrid({
   };
 
   const { mode } = useLayoutMode();
-  if (xray)
-    return (
-      <ul className="grid xj-grid" style={{ '--tile': `${tileSize}px` } as React.CSSProperties}>
-        {items.map((it) => (
-          <li key={it.key}>
-            <RecordCard it={it} onSelect={onSelect} withImage={!xrayThumbOnly} />
-          </li>
-        ))}
-      </ul>
-    );
-  if (mode === 'single' && allowSingle) return <SingleView items={items} loading={loading} onSelect={onSelect} />;
+  if (mode === 'single' && allowSingle && !xray) return <SingleView items={items} loading={loading} onSelect={onSelect} />;
 
-  const cls = ['grid', captions && 'grid-captions', onReorder && 'grid-ordered', onReorder && 'grid-arrange']
+  const cls = ['grid', xray && 'xj-grid', captions && !xray && 'grid-captions', onReorder && 'grid-ordered', onReorder && 'grid-arrange']
     .filter(Boolean)
     .join(' ');
   // Columns stretch past --tile (minmax(tile, 1fr)), so tell the browser a bit more than tileSize.
@@ -125,6 +114,7 @@ export function ArtGrid({
           }
           reorder={reorder || undefined}
           dragging={!!draft && dragKey.current === item.key}
+          xray={xray ? (xrayThumbOnly ? 'thumb' : 'full') : undefined}
         />
       ))}
     </ul>

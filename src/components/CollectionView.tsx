@@ -83,7 +83,7 @@ export function CollectionView({
           Your collection
           <span className="count">
             {totalRecords} record{totalRecords === 1 ? '' : 's'} · {artists.length} artist{artists.length === 1 ? '' : 's'}
-            {shelf === 'records' && recordsView === 'order' && !query && !xRecords && totalRecords > 1 && ' · drag to arrange'}
+            {shelf === 'records' && recordsView === 'order' && !query && totalRecords > 1 && ' · drag to arrange'}
           </span>
         </motion.h1>
         <div className="collection-tools">
