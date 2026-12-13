@@ -1065,3 +1065,9 @@ img.np-link:hover { transform: scale(1.06); }
 .grid-arrange .xj-card { -webkit-user-select: none; user-select: none; }
 .xray-album-info { align-self: center; }
 .xray-album-info .xj { max-height: 70vh; overflow-y: auto; }
+/* Album view X-ray: the JSON sits in a dark code block so it reads over the cover's colour */
+.xray-album-info .xj {
+  background: rgba(11, 11, 12, 0.88); border: 1px solid rgba(255,255,255,0.08); border-radius: 8px;
+  padding: 16px 18px; box-shadow: 0 24px 60px -24px rgba(0,0,0,0.8);
+  -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px);
+}
