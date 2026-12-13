@@ -387,9 +387,7 @@ function ArtistPage({
             {!saved && <span className="liner-hint">Add them to keep their card in your collection and heart favourite tracks.</span>}
           </div>
           {saved && (
-            <Bind path="saved.favTracks" from="tracks you hearted in album views" block>
-              <FavTracks artist={saved} onOpenRecord={onOpenAlbum} />
-            </Bind>
+            <FavTracks artist={saved} onOpenRecord={onOpenAlbum} />
           )}
         </div>
       </header>

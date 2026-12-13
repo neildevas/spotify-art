@@ -3,6 +3,7 @@ import { type SavedArtist, savedArtists } from '../collection/store';
 import { usePlayer } from '../player/PlayerContext';
 import type { FavTrack } from '../spotify/types';
 import { HeartIcon } from './DetailOverlay';
+import { Bind } from './DataView';
 
 type Props = {
   artist: SavedArtist;
@@ -59,12 +60,14 @@ export function FavTracks({ artist, onOpenRecord }: Props) {
               title={`Open ${t.albumName}`}
             >
               <span className="fav-num">{rank(t, i)}</span>
-              {t.thumb ? <img className="fav-thumb" src={t.thumb} alt="" /> : <span className="fav-thumb" />}
+              <Bind path="t.thumb" from="album.images: ≤320px, saved when you hearted it" kind="image" className="fav-thumb-wire">
+                {t.thumb ? <img className="fav-thumb" src={t.thumb} alt="" /> : <span className="fav-thumb" />}
+              </Bind>
               <span className="fav-text">
-                <span className="fav-title">{t.title}</span>
-                <span className="fav-album">{t.albumName}</span>
+                <span className="fav-title"><Bind path="t.title" from="track.name">{t.title}</Bind></span>
+                <span className="fav-album"><Bind path="t.albumName" from="album.name">{t.albumName}</Bind></span>
               </span>
-              <span className="fav-dur">{t.duration}</span>
+              <span className="fav-dur"><Bind path="t.duration" from="track.duration_ms, as m:ss">{t.duration}</Bind></span>
               {unfav(t)}
             </motion.li>
           ))}

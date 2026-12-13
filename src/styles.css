@@ -1128,9 +1128,15 @@ span.wire-k-slot { display: inline-block; }
   background: #16202c; color: #9cb8e0; border: 1px solid rgba(156,184,224,0.35);
 }
 .wire-from { color: #8a8884; }
+/* Big headings: the binding shouldn't be as big as the name it stands in for */
+.artist-title .wire-text { font-size: 0.4em; white-space: normal; overflow-wrap: anywhere; }
+/* Favourite tracks: tiny thumbs only have room for the path */
+.fav-thumb-wire { flex-shrink: 0; border-radius: 4px; }
+.fav-thumb-wire .wire-placeholder { padding: 0; font-size: 6.5px; gap: 0; letter-spacing: -0.02em; }
+.fav-thumb-wire .wire-ph-from { display: none; }
 /* In Wiring the tile captions stay visible, so the template shows them */
 .tile.wiring-on .tile-caption { opacity: 1; transform: translateZ(20px); z-index: 5; }
 .wire-cover { flex-shrink: 0; }
 /* Slot labels sit below their piece, so give them room */
 .overlay-stage.is-wiring .overlay-actions { row-gap: 40px; padding-bottom: 28px; }
-.artist-hero.is-wiring .artist-save, .artist-hero.is-wiring .fav-tracks { margin-bottom: 26px; }
+.artist-hero.is-wiring .artist-save { margin-bottom: 26px; }
