@@ -8,7 +8,7 @@ import { Segmented } from './Header';
 import { useCollection, useSavedArtist } from '../collection/store';
 import { SaveArtistButton } from './SaveArtistButton';
 import { FavTracks } from './FavTracks';
-import { ArtistXray, SearchSectionXray, XraySwitch, useXray, type XraySection } from './DataView';
+import { ArtistXray, SearchSectionXray, XraySwitch, useXray, useXrayReset, type XraySection } from './DataView';
 
 const ease = [0.22, 1, 0.36, 1] as const;
 
@@ -76,6 +76,7 @@ function SearchResults({
   const hasQuery = !!query.trim();
   const empty = !results.artists.length && !albumItems.length && !songItems.length;
   const show = (f: SearchFilter) => filter === 'all' || filter === f;
+  useXrayReset(['searchArtists', 'searchAlbums', 'searchSongs']);
   const [xArtists] = useXray('searchArtists');
   const [xAlbums] = useXray('searchAlbums');
   const [xSongs] = useXray('searchSongs');
@@ -296,6 +297,7 @@ function ArtistPage({
   const records = useCollection();
   const yours = artistRecordItems(records, artist.id);
   const owned = yours.length;
+  useXrayReset(['artist', 'yourRecords', 'discography'], artist.id);
   const [xArtist] = useXray('artist');
   const [xYours] = useXray('yourRecords');
   const [xDisco] = useXray('discography');

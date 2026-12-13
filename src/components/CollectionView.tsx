@@ -5,7 +5,7 @@ import { ArtGrid } from './ArtGrid';
 import { ArtistFolders } from './ArtistFolders';
 import { ArtistCards } from './ArtistCards';
 import { Segmented } from './Header';
-import { XraySwitch, useXray } from './DataView';
+import { XraySwitch, useXray, useXrayReset } from './DataView';
 
 /** Records: your own order (newest on top until you move things), or grouped by artist. */
 export type RecordsView = 'order' | 'artist';
@@ -71,6 +71,7 @@ export function CollectionView({
   onBrowseLikes,
   onArrange,
 }: Props) {
+  useXrayReset(['records', 'artists']);
   const [xRecords] = useXray('records');
   const [xArtists] = useXray('artists');
   const collectedIds = new Set(artists.map((a) => a.id));

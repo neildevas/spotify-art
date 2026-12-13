@@ -1,4 +1,4 @@
-import { Fragment, useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
+import { Fragment, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
 import { pickImageSet } from '../spotify/api';
 import type { Artist, ArtItem, TrackEntry } from '../spotify/types';
 import { collection, savedArtists, useCollection, type SavedArtist } from '../collection/store';
@@ -17,33 +17,25 @@ export type XraySection =
   | 'records'
   | 'artists';
 
-const XRAY_KEY = 'sleeve.xray.sections';
-/** Sections whose switch is only for the moment: the album view starts styled each time it opens. */
-const UNSAVED = new Set<string>(['album']); // the album view keeps its own state now; older saves may list it
 const listeners = new Set<() => void>();
-const xrayOn = new Set<string>(
-  (() => {
-    try {
-      const v = JSON.parse(localStorage.getItem(XRAY_KEY) ?? '[]');
-      return Array.isArray(v) ? (v as string[]).filter((x) => !UNSAVED.has(x)) : [];
-    } catch {
-      return [];
-    }
-  })(),
-);
+/** Which sections are in X-ray. Never saved: every view opens styled. */
+const xrayOn = new Set<string>();
 
 export function setXray(section: XraySection, on: boolean) {
+  if (on === xrayOn.has(section)) return;
   if (on) xrayOn.add(section);
   else xrayOn.delete(section);
-  try {
-    localStorage.setItem(XRAY_KEY, JSON.stringify([...xrayOn].filter((x) => !UNSAVED.has(x))));
-  } catch {
-    /* private mode: just don't remember it */
-  }
   listeners.forEach((l) => l());
 }
 
-/** Whether X-ray is on for one section. Remembered per section, so it stays on from artist to artist. */
+/** Turn these sections back to styled when a view opens (or `key` changes, e.g. another artist). */
+export function useXrayReset(sections: XraySection[], key?: unknown) {
+  useLayoutEffect(() => {
+    sections.forEach((s) => setXray(s, false));
+  }, [key]); // eslint-disable-line react-hooks/exhaustive-deps
+}
+
+/** Whether X-ray is on for one section. */
 export function useXray(section: XraySection): [boolean, (on: boolean) => void] {
   const on = useSyncExternalStore(
     (l) => {

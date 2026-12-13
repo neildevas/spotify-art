@@ -104,7 +104,7 @@ export function DetailOverlay({ item, onClose, onStep, onArtist }: Props) {
           </motion.div>
         </div>
 
-        {xray ? (
+        {xray && (
           <AlbumXray
             item={item}
             tracks={tracklist}
@@ -133,10 +133,13 @@ export function DetailOverlay({ item, onClose, onStep, onArtist }: Props) {
                 : undefined
             }
           />
-        ) : (
+        )}
         <motion.div
           key={item.key}
           className="overlay-info"
+          // Hidden, not unmounted, in X-ray: taking it out while the view was open kept the view from ever closing
+          // (its exit never finished, leaving an invisible layer over the page).
+          style={xray ? { display: 'none' } : undefined}
           initial="hidden"
           animate="show"
           variants={{ show: { transition: { staggerChildren: 0.06, delayChildren: 0.15 } } }}
@@ -247,7 +250,6 @@ export function DetailOverlay({ item, onClose, onStep, onArtist }: Props) {
               </motion.div>
             ))}
         </motion.div>
-        )}
       </div>
 
       <XraySwitch on={xray} onChange={setXray} className="overlay-xray" />
