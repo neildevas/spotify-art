@@ -1071,3 +1071,11 @@ img.np-link:hover { transform: scale(1.06); }
   padding: 16px 18px; box-shadow: 0 24px 60px -24px rgba(0,0,0,0.8);
   -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px);
 }
+
+/* X-ray: a line whose value just changed lights up, then fades */
+@keyframes xj-flash { from { background: rgba(229, 184, 120, 0.28); } to { background: transparent; } }
+.xj-changed { animation: xj-flash 1.6s ease-out; }
+.xj-card { display: flex; flex-direction: column; }
+.xj-card .xj { flex: 1; }
+.xj-card-actions { position: sticky; bottom: -10px; margin: 8px -12px -10px; padding: 6px 12px 8px; background: var(--bg-raised); border-top: 1px solid rgba(255,255,255,0.06); font-family: ui-monospace, 'SF Mono', Menlo, monospace; font-size: 11px; }
+.xj-card-actions button { color: var(--fg); text-decoration: underline; text-underline-offset: 3px; }

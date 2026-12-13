@@ -1,7 +1,7 @@
-import { Fragment, useSyncExternalStore, type ReactNode } from 'react';
+import { Fragment, useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
 import { pickImageSet } from '../spotify/api';
 import type { Artist, ArtItem, TrackEntry } from '../spotify/types';
-import { collection, useCollection, type SavedArtist } from '../collection/store';
+import { collection, savedArtists, useCollection, type SavedArtist } from '../collection/store';
 
 /* ---------- X-ray: each section of the app has its own switch that shows the data behind it ---------- */
 
@@ -163,14 +163,22 @@ function inline(v: unknown): ReactNode {
   );
 }
 
-type Line = { depth: number; parts: ReactNode; group?: number };
+type Line = { depth: number; parts: ReactNode; group?: number; sig: string };
+
+/** The plain value behind a (possibly annotated) value, for comparing renders. */
+const plain = (v: unknown): unknown => {
+  const [val] = unwrap(v);
+  if (Array.isArray(val)) return val.map(plain);
+  if (isObj(val)) return Object.fromEntries(entries(val).map(([k, x]) => [k, plain(x)]));
+  return val;
+};
 type Groups = { next: number; click: Map<number, () => void> };
 
 /**
  * Lay a value out as lines, formatted like code: one property per line, arrays of plain values on one line.
  * A clickable array item (an object) becomes a group of lines that is clicked and highlighted as one.
  */
-function emit(v: unknown, depth: number, head: ReactNode, tail: string, out: Line[], g: Groups, group?: number) {
+function emit(v: unknown, depth: number, head: ReactNode, tail: string, out: Line[], g: Groups, group?: number, path = '') {
   const [val, o] = unwrap(v);
   let grp = group;
   if (o.onClick && group === undefined && (isObj(val) || Array.isArray(val)) && !o.node) {
@@ -178,15 +186,15 @@ function emit(v: unknown, depth: number, head: ReactNode, tail: string, out: Lin
     g.click.set(grp, o.onClick);
   }
   if (!o.node && Array.isArray(val) && (val.length || o.more) && !(val.length && val.every(isScalar))) {
-    out.push({ depth, parts: <>{head}[</>, group: grp });
-    val.forEach((x, i) => emit(x, depth + 1, null, i < val.length - 1 || o.more ? ',' : '', out, g, grp));
-    if (o.more) out.push({ depth: depth + 1, parts: o.more, group: grp });
-    out.push({ depth, parts: `]${tail}`, group: grp });
+    out.push({ depth, parts: <>{head}[</>, group: grp, sig: `${path}[` });
+    val.forEach((x, i) => emit(x, depth + 1, null, i < val.length - 1 || o.more ? ',' : '', out, g, grp, `${path}[${i}]`));
+    if (o.more) out.push({ depth: depth + 1, parts: o.more, group: grp, sig: `${path}…` });
+    out.push({ depth, parts: `]${tail}`, group: grp, sig: `${path}]` });
     return;
   }
   if (!o.node && isObj(val) && entries(val).length) {
     const es = entries(val);
-    out.push({ depth, parts: <>{head}{'{'}</>, group: grp });
+    out.push({ depth, parts: <>{head}{'{'}</>, group: grp, sig: `${path}{` });
     es.forEach(([k, x], i) => {
       const click = o.keyClick?.[k];
       const key = click ? (
@@ -199,9 +207,9 @@ function emit(v: unknown, depth: number, head: ReactNode, tail: string, out: Lin
       ) : (
         <K k={k} />
       );
-      emit(x, depth + 1, key, i < es.length - 1 ? ',' : '', out, g, grp);
+      emit(x, depth + 1, key, i < es.length - 1 ? ',' : '', out, g, grp, `${path}.${k}`);
     });
-    out.push({ depth, parts: `}${tail}`, group: grp });
+    out.push({ depth, parts: `}${tail}`, group: grp, sig: `${path}}` });
     return;
   }
   const lineComment = o.comment && !o.node;
@@ -217,6 +225,7 @@ function emit(v: unknown, depth: number, head: ReactNode, tail: string, out: Lin
       </>
     ),
     group: grp,
+    sig: `${path}=${o.node ? '…' : JSON.stringify(plain(val))}`,
   });
 }
 
@@ -225,8 +234,33 @@ function Json({ value, name, className = '' }: { value: unknown; name?: string; 
   const lines: Line[] = [];
   const g: Groups = { next: 0, click: new Map() };
   emit(value, 0, name ? <K k={name} /> : null, '', lines, g);
+  // Lines that weren't there last render (a value changed, a key appeared) flash, so you can watch the data change.
+  const sigs = lines.map((l) => l.sig);
+  const prev = useRef<Set<string> | null>(null);
+  const changed = useRef<Set<string>>(new Set());
+  const [, bump] = useState(0);
+  const key = sigs.join('\n');
+  const lastKey = useRef(key);
+  if (lastKey.current !== key) {
+    const before = prev.current ?? new Set(lastKey.current.split('\n'));
+    changed.current = new Set(sigs.filter((x) => !before.has(x)));
+    lastKey.current = key;
+  }
+  prev.current = new Set(sigs);
+  useEffect(() => {
+    if (!changed.current.size) return;
+    const t = setTimeout(() => {
+      changed.current = new Set();
+      bump((n) => n + 1);
+    }, 1600);
+    return () => clearTimeout(t);
+  }, [key]);
   const row = (l: Line, i: number) => (
-    <div key={i} className="xj-line" style={{ '--d': l.depth } as React.CSSProperties}>
+    <div
+      key={changed.current.has(l.sig) ? `${i}:${l.sig}` : i}
+      className={`xj-line${changed.current.has(l.sig) ? ' xj-changed' : ''}`}
+      style={{ '--d': l.depth } as React.CSSProperties}
+    >
       {'  '.repeat(l.depth)}
       {l.parts}
     </div>
@@ -342,7 +376,39 @@ export function ArtistXray({ artist: a, saved }: { artist: Artist; saved?: Saved
     addedAt: saved ? ann(saved.addedAt, { comment: dateTime(saved.addedAt) }) : undefined,
     favTracks: saved ? (saved.favTracks ?? []).map((t) => ({ title: t.title, album: t.albumName })) : undefined,
   };
-  return <Json value={value} className="xray-section" />;
+  return (
+    <div className="xray-section data-mono">
+      <Json value={value} />
+      <div className="xa-actions">
+        <ArtistToggle artist={a} saved={saved} />
+      </div>
+    </div>
+  );
+}
+
+/** Add or remove the artist, like the page's Add artist button (and, like it, asks before losing liner notes). */
+function ArtistToggle({ artist, saved }: { artist: Artist; saved?: SavedArtist }) {
+  const [confirming, setConfirming] = useState(false);
+  if (confirming && saved)
+    return (
+      <>
+        <span className="xray-dim">your liner notes go too.</span>
+        <button
+          onClick={() => {
+            setConfirming(false);
+            savedArtists.toggle(artist);
+          }}
+        >
+          remove artist
+        </button>
+        <button onClick={() => setConfirming(false)}>keep</button>
+      </>
+    );
+  return (
+    <button onClick={() => (saved?.note ? setConfirming(true) : savedArtists.toggle(artist))}>
+      {saved ? 'remove artist' : 'add artist'}
+    </button>
+  );
 }
 
 /** A list of releases as one key (yourRecords, discography): one line each, click to open. */
@@ -505,7 +571,18 @@ export function SearchSectionXray({
 /* ---------- X-ray as cards: each tile's UI replaced by its data, at the same size ---------- */
 
 /** A block the size of the tile it replaces, holding that tile's data. */
-function JsonCard({ value, onClick, className = '' }: { value: unknown; onClick?: () => void; className?: string }) {
+function JsonCard({
+  value,
+  onClick,
+  className = '',
+  actions,
+}: {
+  value: unknown;
+  onClick?: () => void;
+  className?: string;
+  /** Links pinned to the bottom of the block (the tile's own buttons). */
+  actions?: ReactNode;
+}) {
   return (
     <div
       className={`xj-card ${onClick ? 'is-playable' : ''} ${className}`}
@@ -515,6 +592,11 @@ function JsonCard({ value, onClick, className = '' }: { value: unknown; onClick?
       onKeyDown={onClick ? (e) => (e.key === 'Enter' || e.key === ' ') && (e.preventDefault(), onClick()) : undefined}
     >
       <Json value={value} />
+      {actions && (
+        <div className="xj-card-actions" onClick={(e) => e.stopPropagation()}>
+          {actions}
+        </div>
+      )}
     </div>
   );
 }
@@ -544,7 +626,12 @@ export function RecordCard({
     thumb: it.thumb || undefined,
     image: withImage ? it.image || undefined : undefined,
   };
-  return <JsonCard value={value} onClick={() => onSelect(it)} className="xj-card-square" />;
+  // Discography tiles have a + / ✓ to add or remove the record; the block keeps it as a link.
+  const actions =
+    withInCollection && it.record ? (
+      <button onClick={() => collection.toggle(it.record!)}>{at !== undefined ? 'remove record' : 'add record'}</button>
+    ) : undefined;
+  return <JsonCard value={value} onClick={() => onSelect(it)} className="xj-card-square" actions={actions} />;
 }
 
 /** An artist folder as data: its name and the records inside (the folder shows their thumbs). */
