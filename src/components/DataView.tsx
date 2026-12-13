@@ -242,6 +242,7 @@ export function ArtistPageXray({
             {saved && <>, <K k="addedAt" /><V v={saved.addedAt} /> <span className="xray-dim">{'// ' + new Date(saved.addedAt).toLocaleString(undefined, { month: 'short', day: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit' })}</span></>}
             ,
           </div>
+          {saved && !saved.favTracks?.length && <div><K k="favTracks" />[],</div>}
           {saved?.favTracks && saved.favTracks.length > 0 && (
             <>
               <div><K k="favTracks" />[</div>
