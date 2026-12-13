@@ -1,6 +1,6 @@
 import { useSyncExternalStore } from 'react';
 import type { Artist, ArtItem, TrackEntry } from '../spotify/types';
-import { collection, savedArtists, useCollection, useInCollection, type SavedArtist } from '../collection/store';
+import { collection, useCollection, useInCollection, type SavedArtist } from '../collection/store';
 
 /* ---------- X-ray: each section of the app has its own switch that shows the data behind it ---------- */
 
@@ -228,10 +228,8 @@ export function ArtistXray({ artist: a, saved }: { artist: Artist; saved?: Saved
   // Spotify also sends type, uri and href; the app's Artist type doesn't list them.
   const artist = a as Artist & { type?: string; uri?: string; href?: string; genres?: string[] };
   const imgs = [...(artist.images ?? [])].sort((x, y) => (y.width ?? 0) - (x.width ?? 0));
-  const photo = imgs.find((i) => (i.width ?? 0) <= 320)?.url ?? imgs[0]?.url ?? '';
   return (
     <div className="xray-artist-page data-mono">
-      <XrayImage src={photo} urls={imgs.map((i) => [`images[${i.width ?? '?'}]`, i.url] as [string, string])} />
       <div className="xray-album">
         <div className="j-punc">{'{'}</div>
         <div className="xa-body">
@@ -247,6 +245,23 @@ export function ArtistXray({ artist: a, saved }: { artist: Artist; saved?: Saved
               </a>
               ,
             </div>
+          )}
+          {imgs.length > 0 ? (
+            <>
+              <div><K k="images" />[</div>
+              <ol className="xa-tracks">
+                {imgs.map((im, i) => (
+                  <li key={im.url}>
+                    {'{ '}<K k="width" /><V v={im.width ?? null} />, <K k="url" />
+                    <a className="j-str" href={im.url} target="_blank" rel="noreferrer">{JSON.stringify(im.url)}</a>
+                    {' }'}{i < imgs.length - 1 ? ',' : ''}
+                  </li>
+                ))}
+              </ol>
+              <div>],</div>
+            </>
+          ) : (
+            <div><K k="images" />[],</div>
           )}
           {artist.genres && artist.genres.length > 0 && (
             <div><K k="genres" />[{artist.genres.map((g, i) => (<span key={g}>{i > 0 && ', '}<V v={g} /></span>))}],</div>
@@ -273,9 +288,6 @@ export function ArtistXray({ artist: a, saved }: { artist: Artist; saved?: Saved
           )}
         </div>
         <div className="j-punc">{'}'}</div>
-        <div className="xa-actions">
-          <button onClick={() => savedArtists.toggle(a)}>{saved ? 'remove artist from collection' : 'collect artist'}</button>
-        </div>
       </div>
     </div>
   );
