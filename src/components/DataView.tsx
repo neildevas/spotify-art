@@ -1,4 +1,5 @@
 import { useSyncExternalStore } from 'react';
+import { pickImageSet } from '../spotify/api';
 import type { Artist, ArtItem, TrackEntry } from '../spotify/types';
 import { collection, useCollection, useInCollection, type SavedArtist } from '../collection/store';
 
@@ -212,6 +213,7 @@ function ReleaseLine({ it, last, onSelect }: { it: ArtItem; last: boolean; onSel
         {rec && <>, <K k="type" /><V v={rec.type} />, <K k="totalTracks" /><V v={rec.totalTracks} /></>}
         {rec && <>, <K k="inCollection" /><V v={inCol} /></>}
         <UrlField k="thumb" u={it.thumb} />
+        <UrlField k="image" u={it.image} />
         {' }'}
         {last ? '' : ','}
       </span>
@@ -226,7 +228,6 @@ function ReleaseLine({ it, last, onSelect }: { it: ArtItem; last: boolean; onSel
 export function ArtistXray({ artist: a, saved }: { artist: Artist; saved?: SavedArtist }) {
   // Spotify also sends type, uri and href; the app's Artist type doesn't list them.
   const artist = a as Artist & { type?: string; uri?: string; href?: string; genres?: string[] };
-  const imgs = [...(artist.images ?? [])].sort((x, y) => (y.width ?? 0) - (x.width ?? 0));
   return (
     <div className="xray-artist-page data-mono">
       <div className="xray-album">
@@ -245,23 +246,7 @@ export function ArtistXray({ artist: a, saved }: { artist: Artist; saved?: Saved
               ,
             </div>
           )}
-          {imgs.length > 0 ? (
-            <>
-              <div><K k="images" />[</div>
-              <ol className="xa-tracks">
-                {imgs.map((im, i) => (
-                  <li key={im.url}>
-                    {'{ '}<K k="width" /><V v={im.width ?? null} />, <K k="url" />
-                    <a className="j-str" href={im.url} target="_blank" rel="noreferrer">{JSON.stringify(im.url)}</a>
-                    {' }'}{i < imgs.length - 1 ? ',' : ''}
-                  </li>
-                ))}
-              </ol>
-              <div>],</div>
-            </>
-          ) : (
-            <div><K k="images" />[],</div>
-          )}
+          <div><UrlField0 k="image" u={pickImageSet(artist.images ?? []).image} />,</div>
           {artist.genres && artist.genres.length > 0 && (
             <div><K k="genres" />[{artist.genres.map((g, i) => (<span key={g}>{i > 0 && ', '}<V v={g} /></span>))}],</div>
           )}
@@ -344,7 +329,7 @@ const dateTime = (ms: number) =>
   new Date(ms).toLocaleString(undefined, { month: 'short', day: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit' });
 
 /** One collected record as a line: what its tile shows (cover aside), plus when you added it. */
-function RecordLine({ it, addedAt, last, onSelect }: { it: ArtItem; addedAt?: number; last: boolean; onSelect: (it: ArtItem) => void }) {
+function RecordLine({ it, addedAt, last, withImage, onSelect }: { it: ArtItem; addedAt?: number; last: boolean; withImage?: boolean; onSelect: (it: ArtItem) => void }) {
   return (
     <li className="is-playable xl-line" onClick={() => onSelect(it)}>
       <Thumb src={it.thumb} />
@@ -354,6 +339,7 @@ function RecordLine({ it, addedAt, last, onSelect }: { it: ArtItem; addedAt?: nu
         {it.record && <>, <K k="type" /><V v={it.record.type} /></>}
         {addedAt !== undefined && <>, <K k="addedAt" /><V v={addedAt} /> <span className="xray-dim">{'// ' + dateTime(addedAt)}</span></>}
         <UrlField k="thumb" u={it.thumb} />
+        {withImage && <UrlField k="image" u={it.image} />}
         {' }'}
         {last ? '' : ','}
       </span>
@@ -383,7 +369,7 @@ export function RecordsXray({
         <div><K k="records" />[</div>
         <ol className="xa-tracks xa-releases">
           {items.map((it, i) => (
-            <RecordLine key={it.key} it={it} addedAt={at(it)} last={i === items.length - 1} onSelect={onSelect} />
+            <RecordLine key={it.key} it={it} addedAt={at(it)} last={i === items.length - 1} withImage onSelect={onSelect} />
           ))}
         </ol>
         <div>]</div>
@@ -455,6 +441,21 @@ export function ArtistsXray({ artists, onOpenArtist }: { artists: SavedArtist[];
 function Thumb({ src }: { src?: string }) {
   return <span className="xl-thumb">{src ? <img src={src} alt="" loading="lazy" draggable={false} /> : null}</span>;
 }
+/** A URL as a field of its own line (no leading comma). */
+function UrlField0({ k, u }: { k: string; u?: string }) {
+  return (
+    <>
+      <K k={k} />
+      {u ? (
+        <a className="j-str xl-url" href={u} target="_blank" rel="noreferrer">
+          {JSON.stringify(u)}
+        </a>
+      ) : (
+        <V v={u ?? ''} />
+      )}
+    </>
+  );
+}
 function UrlField({ k, u }: { k: string; u?: string }) {
   if (!u) return null;
   return (
@@ -495,20 +496,14 @@ export function SearchSectionXray({
     <div className="xray-list data-mono xray-section">
       <div><K k={name} />[</div>
       <ol className="xa-tracks xa-releases">
-        {artists?.map((a, i) => {
-          const imgs = [...(a.images ?? [])].sort((x, y) => (x.width ?? 0) - (y.width ?? 0));
-          const thumb = imgs.find((im) => (im.width ?? 0) >= 160)?.url ?? imgs[0]?.url;
-          return (
-            <li key={a.id} className="is-playable xl-line" onClick={() => onArtist(a)}>
-              <Thumb src={thumb} />
-              <span>
-                {'{ '}<K k="name" /><V v={a.name} />, <K k="id" /><V v={a.id} />
-                <UrlField k="image" u={thumb} />
-                {' }'}{i < n - 1 ? ',' : ''}
-              </span>
-            </li>
-          );
-        })}
+        {artists?.map((a, i) => (
+          <li key={a.id} className="is-playable xl-line xl-nothumb" onClick={() => onArtist(a)}>
+            <span>
+              {'{ '}<K k="name" /><V v={a.name} />, <K k="id" /><V v={a.id} />
+              {' }'}{i < n - 1 ? ',' : ''}
+            </span>
+          </li>
+        ))}
         {items?.map((it, i) => (
           <li key={it.key} className="is-playable xl-line" onClick={() => onSelect(it)}>
             <Thumb src={it.thumb} />
@@ -518,6 +513,7 @@ export function SearchSectionXray({
               {it.year && <>, <K k="year" /><V v={it.year} /></>}
               {it.details.length > 0 && <>, <K k="details" />[{it.details.map((d, j) => (<span key={d}>{j > 0 && ', '}<V v={d} /></span>))}]</>}
               <UrlField k="thumb" u={it.thumb} />
+              <UrlField k="image" u={it.image} />
               {' }'}{i < n - 1 ? ',' : ''}
             </span>
           </li>
