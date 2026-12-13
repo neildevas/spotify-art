@@ -1087,7 +1087,8 @@ img.np-link:hover { transform: scale(1.06); }
 .overlay-stage.is-xray .xray-album-info .xj { font-size: 14px; max-height: 76vh; }
 /* Artist header X-ray: a smaller portrait (about a third), the JSON in a code block beside it */
 .artist-hero { transition: grid-template-columns 0.4s var(--ease); }
-.artist-hero.artist-hero-xray { grid-template-columns: minmax(180px, 340px) minmax(0, 1fr); }
+.artist-hero.artist-hero-xray { grid-template-columns: minmax(180px, 340px) minmax(0, 1fr); align-items: center; }
+.artist-hero-xray .artist-hero-text { padding-bottom: 0; }
 .artist-hero-xray .xj {
   background: var(--bg-raised); border: 1px solid rgba(255,255,255,0.08); border-radius: 8px;
   padding: 16px 18px; font-size: 14px; box-shadow: 0 24px 60px -24px rgba(0,0,0,0.8);
