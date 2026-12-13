@@ -5,7 +5,7 @@ import { ArtGrid } from './ArtGrid';
 import { ArtistFolders } from './ArtistFolders';
 import { ArtistCards } from './ArtistCards';
 import { Segmented } from './Header';
-import { ArtistsXray, RecordsXray, useXray } from './DataView';
+import { ArtistsXray, RecordsXray, XraySwitch, useXray } from './DataView';
 
 /** Records: your own order (newest on top until you move things), or grouped by artist. */
 export type RecordsView = 'order' | 'artist';
@@ -71,7 +71,8 @@ export function CollectionView({
   onBrowseLikes,
   onArrange,
 }: Props) {
-  const [xray] = useXray();
+  const [xRecords] = useXray('records');
+  const [xArtists] = useXray('artists');
   const collectedIds = new Set(artists.map((a) => a.id));
   const empty = artists.length === 0 && totalRecords === 0;
 
@@ -82,7 +83,7 @@ export function CollectionView({
           Your collection
           <span className="count">
             {totalRecords} record{totalRecords === 1 ? '' : 's'} · {artists.length} artist{artists.length === 1 ? '' : 's'}
-            {shelf === 'records' && recordsView === 'order' && !query && !xray && totalRecords > 1 && ' · drag to arrange'}
+            {shelf === 'records' && recordsView === 'order' && !query && !xRecords && totalRecords > 1 && ' · drag to arrange'}
           </span>
         </motion.h1>
         <div className="collection-tools">
@@ -93,6 +94,7 @@ export function CollectionView({
               <Segmented small groupId="recordsView" value={recordsView} options={RECORD_VIEWS} onChange={onRecordsView} />
             )
           )}
+          {!empty && <XraySwitch key={shelf} section={shelf === 'artists' ? 'artists' : 'records'} />}
         </div>
       </div>
 
@@ -144,7 +146,7 @@ export function CollectionView({
           animate={{ opacity: 1, y: 0 }}
         >
           {artists.length ? (
-            xray ? (
+            xArtists ? (
               <ArtistsXray artists={artists} onOpenArtist={onOpenArtist} />
             ) : (
               <ArtistCards artists={artists} onOpenArtist={onOpenArtist} />
@@ -167,7 +169,7 @@ export function CollectionView({
         >
           {records.length ? (
             <motion.div key={recordsView} initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
-              {xray ? (
+              {xRecords ? (
                 <RecordsXray items={records} byArtist={recordsView === 'artist'} onSelect={onSelect} onOpenArtist={onOpenArtistRef} />
               ) : recordsView === 'artist' ? (
                 <ArtistFolders items={records} tileSize={tileSize} onSelect={onSelect} onOpenArtist={onOpenArtistRef} />

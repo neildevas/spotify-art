@@ -8,7 +8,7 @@ import { Segmented } from './Header';
 import { useCollection, useSavedArtist } from '../collection/store';
 import { SaveArtistButton } from './SaveArtistButton';
 import { FavTracks } from './FavTracks';
-import { ArtistPageXray, SearchXray, useXray } from './DataView';
+import { ArtistXray, ReleasesXray, SearchSectionXray, XraySwitch, useXray, type XraySection } from './DataView';
 
 const ease = [0.22, 1, 0.36, 1] as const;
 
@@ -76,7 +76,9 @@ function SearchResults({
   const hasQuery = !!query.trim();
   const empty = !results.artists.length && !albumItems.length && !songItems.length;
   const show = (f: SearchFilter) => filter === 'all' || filter === f;
-  const [xray] = useXray();
+  const [xArtists] = useXray('searchArtists');
+  const [xAlbums] = useXray('searchAlbums');
+  const [xSongs] = useXray('searchSongs');
 
   return (
     <div className="search">
@@ -106,21 +108,12 @@ function SearchResults({
       {!hasQuery && <p className="search-hint">Type a name, then pick something to dive in.</p>}
       {results.error && <p className="error">{results.error.message}</p>}
 
-      {xray && (hasQuery || results.artists.length > 0) && (
-        <SearchXray
-          sections={[
-            ...(show('artist') ? [{ key: 'artists', artists: results.artists, loading: results.loading }] : []),
-            ...(show('album') && hasQuery ? [{ key: 'albums', items: albumItems, loading: results.loading }] : []),
-            ...(show('track') && hasQuery ? [{ key: 'songs', items: songItems, loading: results.loading }] : []),
-          ]}
-          onSelect={onSelect}
-          onArtist={onArtist}
-        />
-      )}
-
-      {!xray && show('artist') && (hasQuery || results.artists.length > 0) && (
-        <Section title="Artists" count={results.artists.length} onMore={filter === 'all' ? () => onFilter('artist') : undefined}>
-          {/* Type only, no photos: names set like an index, the hovered one stays bright */}
+      {show('artist') && (hasQuery || results.artists.length > 0) && (
+        <Section title="Artists" xray="searchArtists" count={results.artists.length} onMore={filter === 'all' ? () => onFilter('artist') : undefined}>
+          {xArtists ? (
+            <SearchSectionXray name="artists" artists={results.artists} loading={results.loading} onSelect={onSelect} onArtist={onArtist} />
+          ) : (
+          // Type only, no photos: names set like an index, the hovered one stays bright
           <ul className={filter === 'all' ? 'artist-index' : 'artist-list'}>
             <AnimatePresence mode="popLayout">
               {results.artists.map((a, i) => (
@@ -148,11 +141,15 @@ function SearchResults({
               ))}
             </AnimatePresence>
           </ul>
+          )}
         </Section>
       )}
 
-      {!xray && show('album') && hasQuery && (
-        <Section title="Albums" count={albumItems.length} onMore={filter === 'all' ? () => onFilter('album') : undefined}>
+      {show('album') && hasQuery && (
+        <Section title="Albums" xray="searchAlbums" count={albumItems.length} onMore={filter === 'all' ? () => onFilter('album') : undefined}>
+          {xAlbums ? (
+            <SearchSectionXray name="albums" items={albumItems} loading={results.loading} onSelect={onSelect} onArtist={onArtist} />
+          ) : (
           <ArtGrid
             items={albumItems}
             loading={results.loading}
@@ -161,11 +158,15 @@ function SearchResults({
             skeletons={filter === 'all' ? 6 : 12}
             allowSingle={filter !== 'all'}
           />
+          )}
         </Section>
       )}
 
-      {!xray && show('track') && hasQuery && (
-        <Section title="Songs" count={songItems.length} onMore={filter === 'all' ? () => onFilter('track') : undefined}>
+      {show('track') && hasQuery && (
+        <Section title="Songs" xray="searchSongs" count={songItems.length} onMore={filter === 'all' ? () => onFilter('track') : undefined}>
+          {xSongs ? (
+            <SearchSectionXray name="songs" items={songItems} loading={results.loading} onSelect={onSelect} onArtist={onArtist} />
+          ) : (
           <ArtGrid
             items={songItems}
             loading={results.loading}
@@ -175,6 +176,7 @@ function SearchResults({
             skeletons={filter === 'all' ? 6 : 12}
             allowSingle={filter !== 'all'}
           />
+          )}
         </Section>
       )}
 
@@ -189,22 +191,27 @@ function Section({
   title,
   count,
   onMore,
+  xray,
   children,
 }: {
   title: string;
   count: number;
   onMore?: () => void;
+  xray?: XraySection;
   children: React.ReactNode;
 }) {
   return (
     <section className="search-section">
       <div className="search-section-head">
         <h2>{title}</h2>
-        {onMore && count > 0 && (
-          <button className="see-all" onClick={onMore}>
-            See all →
-          </button>
-        )}
+        <div className="section-tools">
+          {onMore && count > 0 && (
+            <button className="see-all" onClick={onMore}>
+              See all →
+            </button>
+          )}
+          {xray && <XraySwitch section={xray} />}
+        </div>
       </div>
       {children}
     </section>
@@ -295,7 +302,9 @@ function ArtistPage({
   const records = useCollection();
   const yours = artistRecordItems(records, artist.id);
   const owned = yours.length;
-  const [xray] = useXray();
+  const [xArtist] = useXray('artist');
+  const [xYours] = useXray('yourRecords');
+  const [xDisco] = useXray('discography');
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -320,22 +329,15 @@ function ArtistPage({
         >
           ← {backLabel}
         </motion.button>
+        <XraySwitch section="artist" />
       </div>
 
-      {xray ? (
-        <ArtistPageXray
-          artist={artist}
-          saved={saved}
-          yours={yours}
-          albums={albums}
-          group={group}
-          groups={GROUPS}
-          onGroup={onGroup}
-          onSelect={onSelect}
-        />
+      {xArtist ? (
+        <div className="artist-hero-xray">
+          <ArtistXray artist={artist} saved={saved} />
+        </div>
       ) : (
-        <>
-      {/* Big portrait on the left; name and actions line up with its bottom edge */}
+      // Big portrait on the left; name and actions line up with its bottom edge
       <header className="artist-hero">
         <ArtistPhoto artist={artist} />
         <div className="artist-hero-text">
@@ -362,6 +364,7 @@ function ArtistPage({
           {saved && <FavTracks artist={saved} onOpenRecord={onOpenAlbum} />}
         </div>
       </header>
+      )}
 
       {/*{saved && <LinerNotes artist={saved} />}*/}
 
@@ -371,8 +374,11 @@ function ArtistPage({
             <h2>
               Your records {owned > 0 && <span className="count">{owned} in your collection</span>}
             </h2>
+            <XraySwitch section="yourRecords" />
           </div>
-          {owned ? (
+          {xYours ? (
+            <ReleasesXray name="yourRecords" items={yours} onSelect={onSelect} />
+          ) : owned ? (
             <ArtGrid items={yours} loading={false} tileSize={tileSize} onSelect={onSelect} />
           ) : (
             <p className="liner-hint">None of their records in your collection yet. Add some from the discography below.</p>
@@ -385,9 +391,24 @@ function ArtistPage({
         <h2>
           Discography <span className="count">+ to add a record to your collection</span>
         </h2>
-        <Segmented small groupId="artistGroup" value={group} options={GROUPS} onChange={onGroup} />
+        <div className="section-tools">
+          <Segmented small groupId="artistGroup" value={group} options={GROUPS} onChange={onGroup} />
+          <XraySwitch section="discography" />
+        </div>
       </div>
 
+      {xDisco ? (
+        <ReleasesXray
+          name="discography"
+          items={albums.items}
+          loading={albums.loading}
+          error={albums.error}
+          hasMore={albums.hasMore}
+          loadMore={albums.loadMore}
+          onSelect={onSelect}
+        />
+      ) : (
+        <>
       {albums.error && <p className="error">Couldn’t load releases: {albums.error.message}</p>}
 
       <motion.div key={`${artist.id}-${group}`} initial={{ opacity: 0 }} animate={{ opacity: 1 }}>

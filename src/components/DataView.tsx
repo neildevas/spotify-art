@@ -2,38 +2,72 @@ import { useSyncExternalStore } from 'react';
 import type { Artist, ArtItem, TrackEntry } from '../spotify/types';
 import { collection, savedArtists, useCollection, useInCollection, type SavedArtist } from '../collection/store';
 
-/* ---------- X-ray: show the field behind each piece of the page. One switch for the whole app ---------- */
+/* ---------- X-ray: each section of the app has its own switch that shows the data behind it ---------- */
 
-const XRAY_KEY = 'sleeve.xray';
+/** The sections that can be X-rayed on their own. */
+export type XraySection =
+  | 'artist'
+  | 'yourRecords'
+  | 'discography'
+  | 'album'
+  | 'searchArtists'
+  | 'searchAlbums'
+  | 'searchSongs'
+  | 'records'
+  | 'artists';
+
+const XRAY_KEY = 'sleeve.xray.sections';
 const listeners = new Set<() => void>();
-let xrayOn = (() => {
-  try {
-    return localStorage.getItem(XRAY_KEY) === '1';
-  } catch {
-    return false;
-  }
-})();
+const xrayOn = new Set<string>(
+  (() => {
+    try {
+      const v = JSON.parse(localStorage.getItem(XRAY_KEY) ?? '[]');
+      return Array.isArray(v) ? (v as string[]) : [];
+    } catch {
+      return [];
+    }
+  })(),
+);
 
-export function setXray(on: boolean) {
-  xrayOn = on;
+export function setXray(section: XraySection, on: boolean) {
+  if (on) xrayOn.add(section);
+  else xrayOn.delete(section);
   try {
-    localStorage.setItem(XRAY_KEY, on ? '1' : '0');
+    localStorage.setItem(XRAY_KEY, JSON.stringify([...xrayOn]));
   } catch {
     /* private mode: just don't remember it */
   }
   listeners.forEach((l) => l());
 }
 
-/** Whether X-ray is on, shared by the artist page and the album view. */
-export function useXray(): [boolean, (on: boolean) => void] {
+/** Whether X-ray is on for one section. Remembered per section, so it stays on from artist to artist. */
+export function useXray(section: XraySection): [boolean, (on: boolean) => void] {
   const on = useSyncExternalStore(
     (l) => {
       listeners.add(l);
       return () => listeners.delete(l);
     },
-    () => xrayOn,
+    () => xrayOn.has(section),
   );
-  return [on, setXray];
+  return [on, (v: boolean) => setXray(section, v)];
+}
+
+/** The X-ray switch that sits at the right of a section's heading. */
+export function XraySwitch({ section, className = '' }: { section: XraySection; className?: string }) {
+  const [on, set] = useXray(section);
+  return (
+    <button
+      className={`xray-switch ${on ? 'is-on' : ''} ${className}`}
+      aria-pressed={on}
+      onClick={(e) => {
+        e.stopPropagation();
+        set(!on);
+      }}
+      title="Show the data behind this section"
+    >
+      X-ray
+    </button>
+  );
 }
 
 /** A plain value, coloured by type, as JSON writes it. */
@@ -166,8 +200,6 @@ function XrayImage({ src, urls }: { src: string; urls: [string, string][] }) {
   );
 }
 
-type Group = 'album' | 'single' | 'all';
-
 /** One release as a single line; click it to open the album view. */
 function ReleaseLine({ it, last, onSelect }: { it: ArtItem; last: boolean; onSelect: (it: ArtItem) => void }) {
   const inCol = useInCollection(it.record?.id);
@@ -189,28 +221,10 @@ function ReleaseLine({ it, last, onSelect }: { it: ArtItem; last: boolean; onSel
 }
 
 /**
- * The artist page in X-ray: their photo with its URLs, then the page as one object:
- * what Spotify says about them, your records by them, and the discography.
+ * The artist header in X-ray: their photo with its URLs, then what Spotify says about them
+ * and what you've kept (collected, favourite tracks).
  */
-export function ArtistPageXray({
-  artist: a,
-  saved,
-  yours,
-  albums,
-  group,
-  groups,
-  onGroup,
-  onSelect,
-}: {
-  artist: Artist;
-  saved?: SavedArtist;
-  yours: ArtItem[];
-  albums: { items: ArtItem[]; loading: boolean; error: Error | null; hasMore: boolean; loadMore: () => void };
-  group: Group;
-  groups: { id: Group; label: string }[];
-  onGroup: (g: Group) => void;
-  onSelect: (it: ArtItem) => void;
-}) {
+export function ArtistXray({ artist: a, saved }: { artist: Artist; saved?: SavedArtist }) {
   // Spotify also sends type, uri and href; the app's Artist type doesn't list them.
   const artist = a as Artist & { type?: string; uri?: string; href?: string; genres?: string[] };
   const imgs = [...(artist.images ?? [])].sort((x, y) => (y.width ?? 0) - (x.width ?? 0));
@@ -239,10 +253,10 @@ export function ArtistPageXray({
           )}
           <div>
             <K k="collected" /><V v={!!saved} />
-            {saved && <>, <K k="addedAt" /><V v={saved.addedAt} /> <span className="xray-dim">{'// ' + new Date(saved.addedAt).toLocaleString(undefined, { month: 'short', day: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit' })}</span></>}
-            ,
+            {saved && <>, <K k="addedAt" /><V v={saved.addedAt} /> <span className="xray-dim">{'// ' + dateTime(saved.addedAt)}</span></>}
+            {saved ? ',' : ''}
           </div>
-          {saved && !saved.favTracks?.length && <div><K k="favTracks" />[],</div>}
+          {saved && !saved.favTracks?.length && <div><K k="favTracks" />[]</div>}
           {saved?.favTracks && saved.favTracks.length > 0 && (
             <>
               <div><K k="favTracks" />[</div>
@@ -254,58 +268,63 @@ export function ArtistPageXray({
                   </li>
                 ))}
               </ol>
-              <div>],</div>
+              <div>]</div>
             </>
           )}
-          <div><K k="yourRecords" />{yours.length ? '[' : '[],'}</div>
-          {yours.length > 0 && (
-            <>
-              <ol className="xa-tracks xa-releases">
-                {yours.map((it, i) => (
-                  <ReleaseLine key={it.key} it={it} last={i === yours.length - 1} onSelect={onSelect} />
-                ))}
-              </ol>
-              <div>],</div>
-            </>
-          )}
-          <div>
-            <K k="group" />
-            {groups.map((g, i) => (
-              <span key={g.id}>
-                {i > 0 && <span className="j-punc"> | </span>}
-                <button className={`xa-opt ${g.id === group ? 'is-on' : ''}`} onClick={() => onGroup(g.id)} aria-pressed={g.id === group}>
-                  {JSON.stringify(g.id)}
-                </button>
-              </span>
-            ))}
-            ,
-          </div>
-          <div><K k="discography" />[</div>
-          {albums.error ? (
-            <div className="xa-indent"><K k="error" /><V v={albums.error.message} /></div>
-          ) : albums.loading && !albums.items.length ? (
-            <div className="xa-indent xray-dim">loading…</div>
-          ) : (
-            <ol className="xa-tracks xa-releases">
-              {albums.items.map((it, i) => (
-                <ReleaseLine key={it.key} it={it} last={i === albums.items.length - 1 && !albums.hasMore} onSelect={onSelect} />
-              ))}
-              {albums.hasMore && (
-                <li>
-                  <button className="xa-link-plain" onClick={albums.loadMore} disabled={albums.loading}>
-                    {albums.loading ? '…loading' : '…load more'}
-                  </button>
-                </li>
-              )}
-            </ol>
-          )}
-          <div>]</div>
         </div>
         <div className="j-punc">{'}'}</div>
         <div className="xa-actions">
           <button onClick={() => savedArtists.toggle(a)}>{saved ? 'remove artist from collection' : 'collect artist'}</button>
         </div>
       </div>
+    </div>
+  );
+}
+
+/** A list of releases as one key (yourRecords, discography): one line each, click to open. */
+export function ReleasesXray({
+  name,
+  items,
+  loading = false,
+  error = null,
+  hasMore = false,
+  loadMore,
+  onSelect,
+}: {
+  name: string;
+  items: ArtItem[];
+  loading?: boolean;
+  error?: Error | null;
+  hasMore?: boolean;
+  loadMore?: () => void;
+  onSelect: (it: ArtItem) => void;
+}) {
+  return (
+    <div className="xray-list data-mono xray-section">
+      {error ? (
+        <div><K k={name} /><K k="error" /><V v={error.message} /></div>
+      ) : loading && !items.length ? (
+        <div><K k={name} /><span className="xray-dim">loading…</span></div>
+      ) : !items.length ? (
+        <div><K k={name} />[]</div>
+      ) : (
+        <>
+          <div><K k={name} />[</div>
+          <ol className="xa-tracks xa-releases">
+            {items.map((it, i) => (
+              <ReleaseLine key={it.key} it={it} last={i === items.length - 1 && !hasMore} onSelect={onSelect} />
+            ))}
+            {hasMore && loadMore && (
+              <li>
+                <button className="xa-link-plain" onClick={loadMore} disabled={loading}>
+                  {loading ? '…loading' : '…load more'}
+                </button>
+              </li>
+            )}
+          </ol>
+          <div>]</div>
+        </>
+      )}
     </div>
   );
 }
@@ -437,68 +456,63 @@ function UrlField({ k, u }: { k: string; u?: string }) {
   );
 }
 
-/** Search results in X-ray: one key per section, one line per result. */
-export function SearchXray({
-  sections,
+/** One search section (artists, albums or songs) in X-ray: one line per result. */
+export function SearchSectionXray({
+  name,
+  artists,
+  items,
+  loading,
   onSelect,
   onArtist,
 }: {
-  sections: { key: string; artists?: Artist[]; items?: ArtItem[]; loading: boolean }[];
+  name: string;
+  artists?: Artist[];
+  items?: ArtItem[];
+  loading: boolean;
   onSelect: (it: ArtItem) => void;
   onArtist: (a: Artist) => void;
 }) {
+  const n = artists?.length ?? items?.length ?? 0;
+  if (!n)
+    return (
+      <div className="xray-list data-mono xray-section">
+        <K k={name} />
+        {loading ? <span className="xray-dim">loading…</span> : '[]'}
+      </div>
+    );
   return (
-    <div className="xray-list data-mono search-xray">
-      <div className="j-punc">{'{'}</div>
-      <div className="xa-indent">
-        {sections.map((sec, si) => {
-          const n = sec.artists?.length ?? sec.items?.length ?? 0;
-          const end = si < sections.length - 1 ? ',' : '';
+    <div className="xray-list data-mono xray-section">
+      <div><K k={name} />[</div>
+      <ol className="xa-tracks xa-releases">
+        {artists?.map((a, i) => {
+          const imgs = [...(a.images ?? [])].sort((x, y) => (x.width ?? 0) - (y.width ?? 0));
+          const thumb = imgs.find((im) => (im.width ?? 0) >= 160)?.url ?? imgs[0]?.url;
           return (
-            <div key={sec.key}>
-              <div>
-                <K k={sec.key} />
-                {n ? '[' : sec.loading ? <span className="xray-dim">loading…</span> : `[]${end}`}
-              </div>
-              {n > 0 && (
-                <>
-                  <ol className="xa-tracks xa-releases">
-                    {sec.artists?.map((a, i) => {
-                      const imgs = [...(a.images ?? [])].sort((x, y) => (x.width ?? 0) - (y.width ?? 0));
-                      const thumb = imgs.find((im) => (im.width ?? 0) >= 160)?.url ?? imgs[0]?.url;
-                      return (
-                        <li key={a.id} className="is-playable xl-line" onClick={() => onArtist(a)}>
-                          <Thumb src={thumb} />
-                          <span>
-                            {'{ '}<K k="name" /><V v={a.name} />, <K k="id" /><V v={a.id} />
-                            <UrlField k="image" u={thumb} />
-                            {' }'}{i < n - 1 ? ',' : ''}
-                          </span>
-                        </li>
-                      );
-                    })}
-                    {sec.items?.map((it, i) => (
-                      <li key={it.key} className="is-playable xl-line" onClick={() => onSelect(it)}>
-                        <Thumb src={it.thumb} />
-                        <span>
-                          {'{ '}
-                          <K k="title" /><V v={it.title} />, <K k="artist" /><V v={it.subtitle} />
-                          {it.year && <>, <K k="year" /><V v={it.year} /></>}
-                          {it.details.length > 0 && <>, <K k="details" />[{it.details.map((d, j) => (<span key={d}>{j > 0 && ', '}<V v={d} /></span>))}]</>}
-                          <UrlField k="thumb" u={it.thumb} />
-                          {' }'}{i < n - 1 ? ',' : ''}
-                        </span>
-                      </li>
-                    ))}
-                  </ol>
-                  <div>]{end}</div>
-                </>
-              )}
-            </div>
+            <li key={a.id} className="is-playable xl-line" onClick={() => onArtist(a)}>
+              <Thumb src={thumb} />
+              <span>
+                {'{ '}<K k="name" /><V v={a.name} />, <K k="id" /><V v={a.id} />
+                <UrlField k="image" u={thumb} />
+                {' }'}{i < n - 1 ? ',' : ''}
+              </span>
+            </li>
           );
         })}
-      </div>
-      <div className="j-punc">{'}'}</div>
+        {items?.map((it, i) => (
+          <li key={it.key} className="is-playable xl-line" onClick={() => onSelect(it)}>
+            <Thumb src={it.thumb} />
+            <span>
+              {'{ '}
+              <K k="title" /><V v={it.title} />, <K k="artist" /><V v={it.subtitle} />
+              {it.year && <>, <K k="year" /><V v={it.year} /></>}
+              {it.details.length > 0 && <>, <K k="details" />[{it.details.map((d, j) => (<span key={d}>{j > 0 && ', '}<V v={d} /></span>))}]</>}
+              <UrlField k="thumb" u={it.thumb} />
+              {' }'}{i < n - 1 ? ',' : ''}
+            </span>
+          </li>
+        ))}
+      </ol>
+      <div>]</div>
     </div>
   );
 }

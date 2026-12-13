@@ -10,7 +10,7 @@ import { useDominantColor } from '../hooks/useDominantColor';
 import { useTilt } from '../hooks/useTilt';
 import type { ArtItem } from '../spotify/types';
 import { isPlayable } from '../spotify/api';
-import { AlbumXray, useXray } from './DataView';
+import { AlbumXray, XraySwitch, useXray } from './DataView';
 import { useInCollection } from '../collection/store';
 
 type Props = {
@@ -38,7 +38,7 @@ export function DetailOverlay({ item, onClose, onStep, onArtist }: Props) {
     listRef.current?.querySelector('.is-current')?.scrollIntoView({ block: 'nearest' });
   }, [tracklist]);
 
-  const [xray] = useXray();
+  const [xray] = useXray('album');
   const inCollection = useInCollection(item.record?.id);
 
   const color = useDominantColor(item.thumb);
@@ -232,6 +232,7 @@ export function DetailOverlay({ item, onClose, onStep, onArtist }: Props) {
       </div>
       )}
 
+      <XraySwitch section="album" className="overlay-xray" />
       <button className="overlay-close" onClick={onClose} aria-label="Close">
         ×
       </button>

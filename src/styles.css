@@ -1030,3 +1030,12 @@ img.np-link:hover { transform: scale(1.06); }
   .xray-art, .xray-artist-page .xray-art { width: 100%; position: static; }
   .xray-artist-page { flex-direction: column; }
 }
+
+/* X-ray per section: the switch sits at the right of each section's heading */
+.section-tools { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.search-section-head { align-items: center; }
+.xray-switch { font-size: 11px; padding: 4px 10px; }
+.xray-section { margin-bottom: 8px; }
+.artist-hero-xray { margin: 4px 0 56px; }
+.artist-hero-xray .xray-artist-page { margin-top: 0; }
+.overlay-xray { position: absolute; top: 26px; right: 76px; z-index: 2; }
