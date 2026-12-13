@@ -179,7 +179,7 @@ function ReleaseLine({ it, last, onSelect }: { it: ArtItem; last: boolean; onSel
         {'{ '}
         <K k="title" /><V v={it.title} />, <K k="year" /><V v={it.year} />
         {rec && <>, <K k="type" /><V v={rec.type} />, <K k="totalTracks" /><V v={rec.totalTracks} /></>}
-        {rec && inCol && <>, <K k="inCollection" /><V v={true} /></>}
+        {rec && <>, <K k="inCollection" /><V v={inCol} /></>}
         <UrlField k="thumb" u={it.thumb} />
         {' }'}
         {last ? '' : ','}
