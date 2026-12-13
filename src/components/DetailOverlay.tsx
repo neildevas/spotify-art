@@ -1,5 +1,5 @@
 import { motion } from 'framer-motion';
-import { isValidElement, useEffect, useRef } from 'react';
+import { isValidElement, useEffect, useRef, useState } from 'react';
 import { useAlbumTracks } from '../hooks/useAlbumTracks';
 import { PlayButton } from '../player/PlayButton';
 import { usePlayer } from '../player/PlayerContext';
@@ -10,7 +10,7 @@ import { useDominantColor } from '../hooks/useDominantColor';
 import { useTilt } from '../hooks/useTilt';
 import type { ArtItem } from '../spotify/types';
 import { isPlayable } from '../spotify/api';
-import { AlbumXray, XraySwitch, useXray } from './DataView';
+import { AlbumXray, XraySwitch } from './DataView';
 import { useInCollection } from '../collection/store';
 
 type Props = {
@@ -38,9 +38,9 @@ export function DetailOverlay({ item, onClose, onStep, onArtist }: Props) {
     listRef.current?.querySelector('.is-current')?.scrollIntoView({ block: 'nearest' });
   }, [tracklist]);
 
-  const [xray, setAlbumXray] = useXray('album');
-  // X-ray in the album view lasts while it's open; the next album opens styled.
-  useEffect(() => () => setAlbumXray(false), []); // eslint-disable-line react-hooks/exhaustive-deps
+  // X-ray here is the view's own state: it lasts while the view is open, and the next album opens styled.
+  // (Not the shared store: changing that as the overlay unmounts left its invisible layer over the page.)
+  const [xray, setXray] = useState(false);
   const inCollection = useInCollection(item.record?.id);
 
   const color = useDominantColor(item.thumb);
@@ -250,7 +250,7 @@ export function DetailOverlay({ item, onClose, onStep, onArtist }: Props) {
         )}
       </div>
 
-      <XraySwitch section="album" className="overlay-xray" />
+      <XraySwitch on={xray} onChange={setXray} className="overlay-xray" />
       <button className="overlay-close" onClick={onClose} aria-label="Close">
         ×
       </button>

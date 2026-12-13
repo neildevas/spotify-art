@@ -19,7 +19,7 @@ export type XraySection =
 
 const XRAY_KEY = 'sleeve.xray.sections';
 /** Sections whose switch is only for the moment: the album view starts styled each time it opens. */
-const UNSAVED = new Set<string>(['album']);
+const UNSAVED = new Set<string>(['album']); // the album view keeps its own state now; older saves may list it
 const listeners = new Set<() => void>();
 const xrayOn = new Set<string>(
   (() => {
@@ -56,8 +56,21 @@ export function useXray(section: XraySection): [boolean, (on: boolean) => void] 
 }
 
 /** The X-ray switch that sits at the right of a section's heading. */
-export function XraySwitch({ section, className = '' }: { section: XraySection; className?: string }) {
-  const [on, set] = useXray(section);
+export function XraySwitch({
+  section,
+  on: onProp,
+  onChange,
+  className = '',
+}: {
+  section?: XraySection;
+  /** Controlled instead: the switch for a view that keeps X-ray in its own state. */
+  on?: boolean;
+  onChange?: (on: boolean) => void;
+  className?: string;
+}) {
+  const [stored, setStored] = useXray(section ?? 'album');
+  const on = onProp ?? stored;
+  const set = onChange ?? setStored;
   return (
     <button
       className={`xray-switch ${on ? 'is-on' : ''} ${className}`}
