@@ -1079,3 +1079,4 @@ img.np-link:hover { transform: scale(1.06); }
 .xj-card .xj { flex: 1; }
 .xj-card-actions { position: sticky; bottom: -10px; margin: 8px -12px -10px; padding: 6px 12px 8px; background: var(--bg-raised); border-top: 1px solid rgba(255,255,255,0.06); font-family: ui-monospace, 'SF Mono', Menlo, monospace; font-size: 11px; }
 .xj-card-actions button { color: var(--fg); text-decoration: underline; text-underline-offset: 3px; }
+.xj-action .xa-link-plain { font: inherit; }

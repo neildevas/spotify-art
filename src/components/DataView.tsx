@@ -18,12 +18,14 @@ export type XraySection =
   | 'artists';
 
 const XRAY_KEY = 'sleeve.xray.sections';
+/** Sections whose switch is only for the moment: the album view starts styled each time it opens. */
+const UNSAVED = new Set<string>(['album']);
 const listeners = new Set<() => void>();
 const xrayOn = new Set<string>(
   (() => {
     try {
       const v = JSON.parse(localStorage.getItem(XRAY_KEY) ?? '[]');
-      return Array.isArray(v) ? (v as string[]) : [];
+      return Array.isArray(v) ? (v as string[]).filter((x) => !UNSAVED.has(x)) : [];
     } catch {
       return [];
     }
@@ -34,7 +36,7 @@ export function setXray(section: XraySection, on: boolean) {
   if (on) xrayOn.add(section);
   else xrayOn.delete(section);
   try {
-    localStorage.setItem(XRAY_KEY, JSON.stringify([...xrayOn]));
+    localStorage.setItem(XRAY_KEY, JSON.stringify([...xrayOn].filter((x) => !UNSAVED.has(x))));
   } catch {
     /* private mode: just don't remember it */
   }
@@ -82,6 +84,8 @@ type Opts = {
   node?: ReactNode;
   /** A last line inside an array (e.g. "…load more"). */
   more?: ReactNode;
+  /** A link at the end of an object's first line (e.g. favourite a track). */
+  action?: ReactNode;
   /** Object keys that open something when clicked. */
   keyClick?: Record<string, () => void>;
 };
@@ -194,7 +198,23 @@ function emit(v: unknown, depth: number, head: ReactNode, tail: string, out: Lin
   }
   if (!o.node && isObj(val) && entries(val).length) {
     const es = entries(val);
-    out.push({ depth, parts: <>{head}{'{'}</>, group: grp, sig: `${path}{` });
+    out.push({
+      depth,
+      parts: (
+        <>
+          {head}
+          {'{'}
+          {o.action && (
+            <span className="xj-action" onClick={(e) => e.stopPropagation()}>
+              {'  '}
+              {o.action}
+            </span>
+          )}
+        </>
+      ),
+      group: grp,
+      sig: `${path}{`,
+    });
     es.forEach(([k, x], i) => {
       const click = o.keyClick?.[k];
       const key = click ? (
@@ -303,6 +323,7 @@ export function AlbumXray({
   onPlay,
   onArtist,
   suggest,
+  fav,
 }: {
   item: ArtItem;
   tracks: TrackEntry[] | null;
@@ -313,6 +334,8 @@ export function AlbumXray({
   onArtist?: (a: { id: string; name: string }) => void;
   /** The "Suggest next" action, when the record view shows it. */
   suggest?: ReactNode;
+  /** Favourite tracks, when the record's artist is collected (the record view shows a heart on each track). */
+  fav?: { ids: Set<string>; toggle: (t: TrackEntry) => void };
 }) {
   const value = {
     rank: item.rank || undefined,
@@ -333,8 +356,17 @@ export function AlbumXray({
               highlighted: t.id && t.id === item.highlightTrackId ? true : undefined,
               liked: t.id && item.likedTrackIds?.includes(t.id) ? true : undefined,
               playing: t.id && t.id === playingId ? true : undefined,
+              favourite: fav && t.id ? fav.ids.has(t.id) : undefined,
             },
-            { onClick: playable ? () => onPlay(i) : undefined },
+            {
+              onClick: playable ? () => onPlay(i) : undefined,
+              action:
+                fav && t.id ? (
+                  <button className="xa-link-plain" onClick={() => fav.toggle(t)}>
+                    {fav.ids.has(t.id) ? '♥ unfavourite' : '♡ favourite'}
+                  </button>
+                ) : undefined,
+            },
           ),
         )
       : null,

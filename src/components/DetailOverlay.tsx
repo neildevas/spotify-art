@@ -38,7 +38,9 @@ export function DetailOverlay({ item, onClose, onStep, onArtist }: Props) {
     listRef.current?.querySelector('.is-current')?.scrollIntoView({ block: 'nearest' });
   }, [tracklist]);
 
-  const [xray] = useXray('album');
+  const [xray, setAlbumXray] = useXray('album');
+  // X-ray in the album view lasts while it's open; the next album opens styled.
+  useEffect(() => () => setAlbumXray(false), []); // eslint-disable-line react-hooks/exhaustive-deps
   const inCollection = useInCollection(item.record?.id);
 
   const color = useDominantColor(item.thumb);
@@ -112,6 +114,24 @@ export function DetailOverlay({ item, onClose, onStep, onArtist }: Props) {
             onPlay={(i) => player.playAlbum(item.albumId!, i)}
             onArtist={onArtist}
             suggest={isPlayable(item) && item.record ? <SuggestNextButton record={item.record} plain /> : undefined}
+            fav={
+              favArtist
+                ? {
+                    ids: favIds,
+                    toggle: (t) =>
+                      savedArtists.toggleFav(favArtist.id, {
+                        id: t.id!,
+                        title: t.title,
+                        duration: t.duration,
+                        url: t.url,
+                        albumId: item.albumId!,
+                        albumName: item.title,
+                        image: item.image,
+                        thumb: item.thumb,
+                      }),
+                  }
+                : undefined
+            }
           />
         ) : (
         <motion.div
