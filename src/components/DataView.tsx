@@ -339,8 +339,8 @@ export function AlbumXray({
   onArtist?: (a: { id: string; name: string }) => void;
   /** The "Suggest next" action, when the record view shows it. */
   suggest?: ReactNode;
-  /** Favourite tracks, when the record's artist is collected (the record view shows a heart on each track). */
-  fav?: { ids: Set<string>; toggle: (t: TrackEntry) => void };
+  /** Favourite track ids, when the record's artist is collected (the record view's hearts read these). */
+  fav?: { ids: Set<string> };
 }) {
   const value = {
     rank: item.rank || undefined,
@@ -363,15 +363,7 @@ export function AlbumXray({
               playing: t.id && t.id === playingId ? true : undefined,
               favourite: fav && t.id ? fav.ids.has(t.id) : undefined,
             },
-            {
-              onClick: playable ? () => onPlay(i) : undefined,
-              action:
-                fav && t.id ? (
-                  <button className="xa-link-plain" onClick={() => fav.toggle(t)}>
-                    {fav.ids.has(t.id) ? '♥ unfavourite' : '♡ favourite'}
-                  </button>
-                ) : undefined,
-            },
+            { onClick: playable ? () => onPlay(i) : undefined },
           ),
         )
       : null,

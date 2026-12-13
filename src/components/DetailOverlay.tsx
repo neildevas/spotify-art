@@ -80,7 +80,7 @@ export function DetailOverlay({ item, onClose, onStep, onArtist }: Props) {
         transition={{ duration: 1.2, ease }}
       />
 
-      <div className="overlay-stage" onClick={(e) => e.stopPropagation()}>
+      <div className={`overlay-stage${xray ? ' is-xray' : ''}`} onClick={(e) => e.stopPropagation()}>
         {/* Tilt lives on wrappers so it doesn't fight the shared-layout zoom on .overlay-art */}
         <div className="overlay-art-wrap" {...tilt.handlers}>
           <motion.div className="overlay-tilt" style={{ rotateX: tilt.rotateX, rotateY: tilt.rotateY }}>
@@ -114,24 +114,7 @@ export function DetailOverlay({ item, onClose, onStep, onArtist }: Props) {
             onPlay={(i) => player.playAlbum(item.albumId!, i)}
             onArtist={onArtist}
             suggest={isPlayable(item) && item.record ? <SuggestNextButton record={item.record} plain /> : undefined}
-            fav={
-              favArtist
-                ? {
-                    ids: favIds,
-                    toggle: (t) =>
-                      savedArtists.toggleFav(favArtist.id, {
-                        id: t.id!,
-                        title: t.title,
-                        duration: t.duration,
-                        url: t.url,
-                        albumId: item.albumId!,
-                        albumName: item.title,
-                        image: item.image,
-                        thumb: item.thumb,
-                      }),
-                  }
-                : undefined
-            }
+            fav={favArtist ? { ids: favIds } : undefined}
           />
         )}
         <motion.div
