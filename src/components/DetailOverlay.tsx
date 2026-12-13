@@ -10,7 +10,7 @@ import { useDominantColor } from '../hooks/useDominantColor';
 import { useTilt } from '../hooks/useTilt';
 import type { ArtItem } from '../spotify/types';
 import { isPlayable } from '../spotify/api';
-import { AlbumXray, Bind, Wiring, XraySwitch, useXrayMode } from './DataView';
+import { AlbumXray, Bind, Control, Wiring, XraySwitch, usePreview, useXrayMode } from './DataView';
 import { useInCollection } from '../collection/store';
 
 /** Where each line of item.details comes from, for the Wiring view */
@@ -42,6 +42,10 @@ export function DetailOverlay({ item, onClose, onStep, onArtist }: Props) {
   // Songs can be hearted on albums by an artist you've collected.
   const favArtist = useSavedArtist(item.albumId ? item.artists?.[0]?.id : undefined);
   const favIds = new Set((favArtist?.favTracks ?? []).map((t) => t.id));
+  // Wiring: preview a heart or the add button either way, without changing anything
+  const [favPick, setFavPick] = usePreview<Record<string, boolean | undefined>>();
+  const isFav = (id: string) => favPick?.[id] ?? favIds.has(id);
+  const [collectPick, setCollectPick] = usePreview<boolean>();
   useEffect(() => {
     listRef.current?.querySelector('.is-current')?.scrollIntoView({ block: 'nearest' });
   }, [tracklist]);
@@ -211,10 +215,10 @@ export function DetailOverlay({ item, onClose, onStep, onArtist }: Props) {
                     <span className="tl-dur"><Bind path="t.duration" from="track.duration_ms, as m:ss">{t.duration}</Bind></span>
                     {favArtist && t.id && (
                       <button
-                        className={`tl-fav ${favIds.has(t.id) ? 'is-fav' : ''}`}
-                        aria-pressed={favIds.has(t.id)}
-                        aria-label={favIds.has(t.id) ? `Remove ${t.title} from favourites` : `Favourite ${t.title}`}
-                        title={favIds.has(t.id) ? 'Remove from favourite tracks' : `Favourite (shows on ${favArtist.name}’s page)`}
+                        className={`tl-fav ${isFav(t.id) ? 'is-fav' : ''}`}
+                        aria-pressed={isFav(t.id)}
+                        aria-label={isFav(t.id) ? `Remove ${t.title} from favourites` : `Favourite ${t.title}`}
+                        title={isFav(t.id) ? 'Remove from favourite tracks' : `Favourite (shows on ${favArtist.name}’s page)`}
                         onClick={(e) => {
                           e.stopPropagation();
                           savedArtists.toggleFav(favArtist.id, {
@@ -229,8 +233,17 @@ export function DetailOverlay({ item, onClose, onStep, onArtist }: Props) {
                           });
                         }}
                       >
-                        <HeartIcon filled={favIds.has(t.id)} />
+                        <HeartIcon filled={isFav(t.id)} />
                       </button>
+                    )}
+                    {favArtist && t.id && (
+                      <Control
+                        name={i === 0 ? 'favIds.has(t.id)' : ''}
+                        options={[false, true] as const}
+                        value={isFav(t.id)}
+                        live={favIds.has(t.id)}
+                        onPick={(v) => setFavPick({ ...favPick, [t.id!]: v })}
+                      />
                     )}
                   </li>
                 ))}
@@ -245,14 +258,28 @@ export function DetailOverlay({ item, onClose, onStep, onArtist }: Props) {
               {isPlayable(item) && item.record && <SuggestNextButton record={item.record} />}
               {item.record && (
                 <Bind path="inCollection" from="collection.has(record.id)" kind="slot">
-                  <CollectButton record={item.record} isSong={!!item.highlightTrackId} />
+                  <CollectButton record={item.record} isSong={!!item.highlightTrackId} preview={collectPick} />
                 </Bind>
               )}
+
               <Bind path="item.url" from={`${src}.external_urls.spotify`} kind="slot">
                 <a className="btn-ghost" href={item.url} target="_blank" rel="noreferrer">
                   Open in Spotify ↗
                 </a>
               </Bind>
+              {item.record && mode === 'wiring' && (
+                // Local state behind the buttons, on its own line under them
+                <div className="wire-controls">
+                  <Control
+                    name="inCollection"
+                    options={[false, true] as const}
+                    value={collectPick ?? !!inCollection}
+                    live={!!inCollection}
+                    onPick={setCollectPick}
+                    note="→ the add button's label"
+                  />
+                </div>
+              )}
             </div>,
           ]
             .filter(Boolean)

@@ -4,8 +4,9 @@ import { collection, useInCollection } from '../collection/store';
 import type { RecordInfo } from '../spotify/types';
 
 /** Add / remove a record from the local collection, with a little "pressed into the crate" moment. */
-export function CollectButton({ record, isSong }: { record: RecordInfo; isSong?: boolean }) {
-  const inCollection = useInCollection(record.id);
+export function CollectButton({ record, isSong, preview }: { record: RecordInfo; isSong?: boolean; /** Wiring: show this state instead of the real one */ preview?: boolean }) {
+  const live = useInCollection(record.id);
+  const inCollection = preview ?? live;
   // Right after adding, the cursor is still on the button — don't flip straight to "Remove".
   const [fresh, setFresh] = useState(false);
   const addLabel = isSong ? 'Add this record' : 'Add record';

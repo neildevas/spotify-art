@@ -8,7 +8,7 @@ import { Segmented } from './Header';
 import { useCollection, useSavedArtist } from '../collection/store';
 import { SaveArtistButton } from './SaveArtistButton';
 import { FavTracks } from './FavTracks';
-import { ArtistXray, Bind, SearchSectionXray, Wiring, useXrayMode } from './DataView';
+import { ArtistXray, Bind, Control, SearchSectionXray, StoryTabs, Wiring, usePreview, useXrayMode } from './DataView';
 
 const ease = [0.22, 1, 0.36, 1] as const;
 
@@ -308,6 +308,12 @@ function ArtistPage({
   const xArtist = mArtist === 'data';
   const xYours = mYours === 'data';
   const xDisco = mDisco === 'data';
+  // Wiring: preview the add-artist button either way, and the branches of Your records
+  const [savedPick, setSavedPick] = usePreview<boolean>();
+  const isSaved = savedPick ?? !!saved;
+  const yoursLive = owned > 0 ? 'owned' : saved ? 'none' : 'hidden';
+  const [yoursPick, setYoursPick] = usePreview<string>();
+  const yoursStory = yoursPick ?? yoursLive;
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -377,9 +383,10 @@ function ArtistPage({
           </span>
           <div className="artist-save">
             <Bind path="saved" from="your collected artists, by artist.id" kind="slot">
-              <SaveArtistButton artist={artist} />
+              <SaveArtistButton artist={artist} preview={savedPick} />
             </Bind>
-            {!saved && <span className="liner-hint">Add them to keep their card in your collection and heart favourite tracks.</span>}
+            <Control name="!!saved" options={[false, true] as const} value={isSaved} live={!!saved} onPick={setSavedPick} />
+            {!isSaved && <span className="liner-hint">Add them to keep their card in your collection and heart favourite tracks.</span>}
           </div>
           {saved && (
             <FavTracks artist={saved} onOpenRecord={onOpenAlbum} />
@@ -390,14 +397,25 @@ function ArtistPage({
 
       {/*{saved && <LinerNotes artist={saved} />}*/}
 
-      {(saved || owned > 0) && (
+      <StoryTabs
+        component="YourRecords"
+        stories={[
+          { id: 'owned', label: 'Owned', when: 'owned > 0' },
+          { id: 'none', label: 'None yet', when: 'saved && owned === 0' },
+          { id: 'hidden', label: 'Hidden', when: '!saved && owned === 0' },
+        ]}
+        live={yoursLive}
+        active={yoursStory}
+        onPick={setYoursPick}
+      />
+      {yoursStory !== 'hidden' && (
         <section className="your-records">
           <div className="section-head">
             <h2>
               Your records {owned > 0 && <span className="count">{owned} in your collection</span>}
             </h2>
           </div>
-          {owned ? (
+          {yoursStory === 'owned' ? (
             <Wiring on={mYours === 'wiring'}>
               <ArtGrid items={yours} loading={false} tileSize={tileSize} onSelect={onSelect} xray={xYours} />
             </Wiring>
