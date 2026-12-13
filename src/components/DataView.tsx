@@ -1,7 +1,7 @@
 import { createContext, Fragment, useContext, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
 import { pickImageSet } from '../spotify/api';
 import type { Artist, ArtItem, TrackEntry } from '../spotify/types';
-import { collection, useCollection, type SavedArtist } from '../collection/store';
+import { collection, savedArtists, useCollection, type SavedArtist } from '../collection/store';
 
 /* ---------- X-ray: each section of the app has its own switch that shows the data behind it ---------- */
 
@@ -496,7 +496,35 @@ export function ArtistXray({ artist: a, saved }: { artist: Artist; saved?: Saved
   return (
     <div className="xray-section data-mono">
       <Json value={value} />
+      <div className="xa-actions">
+        <ArtistToggle artist={a} saved={saved} />
+      </div>
     </div>
+  );
+}
+
+/** Add or remove the artist, like the page's Add artist button (and, like it, asks before losing liner notes). */
+function ArtistToggle({ artist, saved }: { artist: Artist; saved?: SavedArtist }) {
+  const [confirming, setConfirming] = useState(false);
+  if (confirming && saved)
+    return (
+      <>
+        <span className="xray-dim">your liner notes go too.</span>
+        <button
+          onClick={() => {
+            setConfirming(false);
+            savedArtists.toggle(artist);
+          }}
+        >
+          remove artist
+        </button>
+        <button onClick={() => setConfirming(false)}>keep</button>
+      </>
+    );
+  return (
+    <button onClick={() => (saved?.note ? setConfirming(true) : savedArtists.toggle(artist))}>
+      {saved ? 'remove artist' : 'add artist'}
+    </button>
   );
 }
 
