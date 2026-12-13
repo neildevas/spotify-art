@@ -67,7 +67,6 @@ export function AlbumXray({
   onArtist?: (a: { id: string; name: string }) => void;
   onClose: () => void;
 }) {
-  const [, setXray] = useXray();
   const artists = item.artists?.length ? item.artists : null;
   return (
     <div className="overlay-stage xray-stage data-mono" onClick={(e) => e.stopPropagation()}>
@@ -139,7 +138,6 @@ export function AlbumXray({
           {item.record && (
             <button onClick={() => collection.toggle(item.record!)}>{inCollection ? 'remove from collection' : 'add to collection'}</button>
           )}
-          <button onClick={() => setXray(false)}>x-ray off</button>
           <button onClick={onClose}>close</button>
         </div>
       </div>
@@ -435,5 +433,71 @@ function UrlField({ k, u }: { k: string; u?: string }) {
         {JSON.stringify(u)}
       </a>
     </>
+  );
+}
+
+/** Search results in X-ray: one key per section, one line per result. */
+export function SearchXray({
+  sections,
+  onSelect,
+  onArtist,
+}: {
+  sections: { key: string; artists?: Artist[]; items?: ArtItem[]; loading: boolean }[];
+  onSelect: (it: ArtItem) => void;
+  onArtist: (a: Artist) => void;
+}) {
+  return (
+    <div className="xray-list data-mono search-xray">
+      <div className="j-punc">{'{'}</div>
+      <div className="xa-indent">
+        {sections.map((sec, si) => {
+          const n = sec.artists?.length ?? sec.items?.length ?? 0;
+          const end = si < sections.length - 1 ? ',' : '';
+          return (
+            <div key={sec.key}>
+              <div>
+                <K k={sec.key} />
+                {n ? '[' : sec.loading ? <span className="xray-dim">loading…</span> : `[]${end}`}
+              </div>
+              {n > 0 && (
+                <>
+                  <ol className="xa-tracks xa-releases">
+                    {sec.artists?.map((a, i) => {
+                      const imgs = [...(a.images ?? [])].sort((x, y) => (x.width ?? 0) - (y.width ?? 0));
+                      const thumb = imgs.find((im) => (im.width ?? 0) >= 160)?.url ?? imgs[0]?.url;
+                      return (
+                        <li key={a.id} className="is-playable xl-line" onClick={() => onArtist(a)}>
+                          <Thumb src={thumb} />
+                          <span>
+                            {'{ '}<K k="name" /><V v={a.name} />, <K k="id" /><V v={a.id} />
+                            <UrlField k="image" u={thumb} />
+                            {' }'}{i < n - 1 ? ',' : ''}
+                          </span>
+                        </li>
+                      );
+                    })}
+                    {sec.items?.map((it, i) => (
+                      <li key={it.key} className="is-playable xl-line" onClick={() => onSelect(it)}>
+                        <Thumb src={it.thumb} />
+                        <span>
+                          {'{ '}
+                          <K k="title" /><V v={it.title} />, <K k="artist" /><V v={it.subtitle} />
+                          {it.year && <>, <K k="year" /><V v={it.year} /></>}
+                          {it.details.length > 0 && <>, <K k="details" />[{it.details.map((d, j) => (<span key={d}>{j > 0 && ', '}<V v={d} /></span>))}]</>}
+                          <UrlField k="thumb" u={it.thumb} />
+                          {' }'}{i < n - 1 ? ',' : ''}
+                        </span>
+                      </li>
+                    ))}
+                  </ol>
+                  <div>]{end}</div>
+                </>
+              )}
+            </div>
+          );
+        })}
+      </div>
+      <div className="j-punc">{'}'}</div>
+    </div>
   );
 }

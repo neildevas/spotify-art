@@ -8,7 +8,7 @@ import { Segmented } from './Header';
 import { useCollection, useSavedArtist } from '../collection/store';
 import { SaveArtistButton } from './SaveArtistButton';
 import { FavTracks } from './FavTracks';
-import { ArtistPageXray, useXray } from './DataView';
+import { ArtistPageXray, SearchXray, useXray } from './DataView';
 
 const ease = [0.22, 1, 0.36, 1] as const;
 
@@ -76,6 +76,7 @@ function SearchResults({
   const hasQuery = !!query.trim();
   const empty = !results.artists.length && !albumItems.length && !songItems.length;
   const show = (f: SearchFilter) => filter === 'all' || filter === f;
+  const [xray] = useXray();
 
   return (
     <div className="search">
@@ -105,7 +106,19 @@ function SearchResults({
       {!hasQuery && <p className="search-hint">Type a name, then pick something to dive in.</p>}
       {results.error && <p className="error">{results.error.message}</p>}
 
-      {show('artist') && (hasQuery || results.artists.length > 0) && (
+      {xray && (hasQuery || results.artists.length > 0) && (
+        <SearchXray
+          sections={[
+            ...(show('artist') ? [{ key: 'artists', artists: results.artists, loading: results.loading }] : []),
+            ...(show('album') && hasQuery ? [{ key: 'albums', items: albumItems, loading: results.loading }] : []),
+            ...(show('track') && hasQuery ? [{ key: 'songs', items: songItems, loading: results.loading }] : []),
+          ]}
+          onSelect={onSelect}
+          onArtist={onArtist}
+        />
+      )}
+
+      {!xray && show('artist') && (hasQuery || results.artists.length > 0) && (
         <Section title="Artists" count={results.artists.length} onMore={filter === 'all' ? () => onFilter('artist') : undefined}>
           {/* Type only, no photos: names set like an index, the hovered one stays bright */}
           <ul className={filter === 'all' ? 'artist-index' : 'artist-list'}>
@@ -138,7 +151,7 @@ function SearchResults({
         </Section>
       )}
 
-      {show('album') && hasQuery && (
+      {!xray && show('album') && hasQuery && (
         <Section title="Albums" count={albumItems.length} onMore={filter === 'all' ? () => onFilter('album') : undefined}>
           <ArtGrid
             items={albumItems}
@@ -151,7 +164,7 @@ function SearchResults({
         </Section>
       )}
 
-      {show('track') && hasQuery && (
+      {!xray && show('track') && hasQuery && (
         <Section title="Songs" count={songItems.length} onMore={filter === 'all' ? () => onFilter('track') : undefined}>
           <ArtGrid
             items={songItems}

@@ -38,7 +38,7 @@ export function DetailOverlay({ item, onClose, onStep, onArtist }: Props) {
     listRef.current?.querySelector('.is-current')?.scrollIntoView({ block: 'nearest' });
   }, [tracklist]);
 
-  const [xray, setXray] = useXray();
+  const [xray] = useXray();
   const inCollection = useInCollection(item.record?.id);
 
   const color = useDominantColor(item.thumb);
@@ -214,9 +214,6 @@ export function DetailOverlay({ item, onClose, onStep, onArtist }: Props) {
               <a className="btn-ghost" href={item.url} target="_blank" rel="noreferrer">
                 Open in Spotify ↗
               </a>
-              <button className={`btn-ghost xray-toggle ${xray ? 'is-on' : ''}`} aria-pressed={xray} onClick={() => setXray(!xray)}>
-                X-ray
-              </button>
             </div>,
           ]
             .filter(Boolean)
