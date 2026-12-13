@@ -205,8 +205,7 @@ function ReleaseLine({ it, last, onSelect }: { it: ArtItem; last: boolean; onSel
   const inCol = useInCollection(it.record?.id);
   const rec = it.record;
   return (
-    <li className="is-playable xl-line" onClick={() => onSelect(it)}>
-      <Thumb src={it.thumb} />
+    <li className="is-playable xl-line xl-nothumb" onClick={() => onSelect(it)}>
       <span>
         {'{ '}
         <K k="title" /><V v={it.title} />, <K k="year" /><V v={it.year} />
