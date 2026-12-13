@@ -175,13 +175,17 @@ function ReleaseLine({ it, last, onSelect }: { it: ArtItem; last: boolean; onSel
   const inCol = useInCollection(it.record?.id);
   const rec = it.record;
   return (
-    <li className="is-playable" onClick={() => onSelect(it)}>
-      {'{ '}
-      <K k="title" /><V v={it.title} />, <K k="year" /><V v={it.year} />
-      {rec && <>, <K k="type" /><V v={rec.type} />, <K k="totalTracks" /><V v={rec.totalTracks} /></>}
-      {rec && inCol && <>, <K k="inCollection" /><V v={true} /></>}
-      {' }'}
-      {last ? '' : ','}
+    <li className="is-playable xl-line" onClick={() => onSelect(it)}>
+      <Thumb src={it.thumb} />
+      <span>
+        {'{ '}
+        <K k="title" /><V v={it.title} />, <K k="year" /><V v={it.year} />
+        {rec && <>, <K k="type" /><V v={rec.type} />, <K k="totalTracks" /><V v={rec.totalTracks} /></>}
+        {rec && inCol && <>, <K k="inCollection" /><V v={true} /></>}
+        <UrlField k="thumb" u={it.thumb} />
+        {' }'}
+        {last ? '' : ','}
+      </span>
     </li>
   );
 }
@@ -313,13 +317,17 @@ const dateTime = (ms: number) =>
 /** One collected record as a line: what its tile shows (cover aside), plus when you added it. */
 function RecordLine({ it, addedAt, last, onSelect }: { it: ArtItem; addedAt?: number; last: boolean; onSelect: (it: ArtItem) => void }) {
   return (
-    <li className="is-playable" onClick={() => onSelect(it)}>
-      {'{ '}
-      <K k="title" /><V v={it.title} />, <K k="artist" /><V v={it.subtitle} />, <K k="year" /><V v={it.year} />
-      {it.record && <>, <K k="type" /><V v={it.record.type} /></>}
-      {addedAt !== undefined && <>, <K k="addedAt" /><V v={addedAt} /> <span className="xray-dim">{'// ' + dateTime(addedAt)}</span></>}
-      {' }'}
-      {last ? '' : ','}
+    <li className="is-playable xl-line" onClick={() => onSelect(it)}>
+      <Thumb src={it.thumb} />
+      <span>
+        {'{ '}
+        <K k="title" /><V v={it.title} />, <K k="artist" /><V v={it.subtitle} />, <K k="year" /><V v={it.year} />
+        {it.record && <>, <K k="type" /><V v={it.record.type} /></>}
+        {addedAt !== undefined && <>, <K k="addedAt" /><V v={addedAt} /> <span className="xray-dim">{'// ' + dateTime(addedAt)}</span></>}
+        <UrlField k="thumb" u={it.thumb} />
+        {' }'}
+        {last ? '' : ','}
+      </span>
     </li>
   );
 }
@@ -395,17 +403,37 @@ export function ArtistsXray({ artists, onOpenArtist }: { artists: SavedArtist[];
       <div><K k="artists" />[</div>
       <ol className="xa-tracks xa-releases">
         {artists.map((a, i) => (
-          <li key={a.id} className="is-playable" onClick={() => onOpenArtist(a)}>
-            {'{ '}
-            <K k="name" /><V v={a.name} />, <K k="id" /><V v={a.id} />
-            {a.favTracks && a.favTracks.length > 0 && <>, <K k="favTracks" /><V v={a.favTracks.length} /></>}
-            , <K k="addedAt" /><V v={a.addedAt} /> <span className="xray-dim">{'// ' + dateTime(a.addedAt)}</span>
-            {' }'}
-            {i < artists.length - 1 ? ',' : ''}
+          <li key={a.id} className="is-playable xl-line" onClick={() => onOpenArtist(a)}>
+            <Thumb src={a.image} />
+            <span>
+              {'{ '}
+              <K k="name" /><V v={a.name} />, <K k="id" /><V v={a.id} />
+              {a.favTracks && a.favTracks.length > 0 && <>, <K k="favTracks" /><V v={a.favTracks.length} /></>}
+              , <K k="addedAt" /><V v={a.addedAt} /> <span className="xray-dim">{'// ' + dateTime(a.addedAt)}</span>
+              <UrlField k="image" u={a.image} />
+              {' }'}
+              {i < artists.length - 1 ? ',' : ''}
+            </span>
           </li>
         ))}
       </ol>
       <div>]</div>
     </div>
+  );
+}
+
+/** A small picture at the start of a line, and its URL as the line's last field. */
+function Thumb({ src }: { src?: string }) {
+  return <span className="xl-thumb">{src ? <img src={src} alt="" loading="lazy" draggable={false} /> : null}</span>;
+}
+function UrlField({ k, u }: { k: string; u?: string }) {
+  if (!u) return null;
+  return (
+    <>
+      , <K k={k} />
+      <a className="j-str xl-url" href={u} target="_blank" rel="noreferrer" onClick={(e) => e.stopPropagation()}>
+        {JSON.stringify(u)}
+      </a>
+    </>
   );
 }
