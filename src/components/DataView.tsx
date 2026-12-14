@@ -1,4 +1,4 @@
-import { createContext, Fragment, useContext, useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
+import { createContext, Fragment, useContext, useEffect, useRef, useState, useSyncExternalStore, type KeyboardEvent, type MouseEvent, type ReactNode } from 'react';
 import { pickImageSet } from '../spotify/api';
 import type { Artist, ArtItem, TrackEntry } from '../spotify/types';
 import { collection, savedArtists, useCollection, type SavedArtist } from '../collection/store';
@@ -15,7 +15,49 @@ let current: XrayMode = 'ui';
 export function setXrayMode(mode: XrayMode) {
   if (current === mode) return;
   current = mode;
+  // Wiring always opens as a template
+  filled = false;
   listeners.forEach((l) => l());
+}
+
+/** Wiring: show the bound values in place of their bindings (everywhere). Memory only. */
+let filled = false;
+
+export function setWireFilled(on: boolean) {
+  if (filled === on) return;
+  filled = on;
+  listeners.forEach((l) => l());
+}
+
+export function useWireFilled(): [boolean, (on: boolean) => void] {
+  const on = useSyncExternalStore(
+    (l) => {
+      listeners.add(l);
+      return () => listeners.delete(l);
+    },
+    () => filled,
+  );
+  return [on, setWireFilled];
+}
+
+/**
+ * One binding's own flip: a click shows its value (or its binding again when all values are filled in).
+ * It resets whenever the global Template / Values switch moves.
+ */
+function useFlip() {
+  const [all] = useWireFilled();
+  const [flipped, setFlipped] = useState(false);
+  useEffect(() => setFlipped(false), [all]);
+  const toggle = (e: { stopPropagation: () => void; preventDefault: () => void }) => {
+    // Bindings sit inside tiles and links: flip, don't open
+    e.stopPropagation();
+    e.preventDefault();
+    setFlipped((f) => !f);
+  };
+  const onKey = (e: { key: string; stopPropagation: () => void; preventDefault: () => void }) => {
+    if (e.key === 'Enter' || e.key === ' ') toggle(e);
+  };
+  return { shown: all !== flipped, toggle, onKey };
 }
 
 /** The app-wide mode: 'ui', 'wiring' or 'data'. */
@@ -46,7 +88,23 @@ export function XraySwitch({ className = '' }: { className?: string }) {
           {m.label}
         </button>
       ))}
+      {mode === 'wiring' && <FillSwitch />}
     </div>
+  );
+}
+
+/** Wiring only: the template with its bindings, `{a.name}`, or with the values filled in. */
+function FillSwitch() {
+  const [on, set] = useWireFilled();
+  return (
+    <span className="xray-fill" role="group" aria-label="Wiring shows">
+      <button className={!on ? 'is-active' : ''} aria-pressed={!on} title="Show each binding, {a.name}" onClick={() => set(false)}>
+        {'{ }'}
+      </button>
+      <button className={on ? 'is-active' : ''} aria-pressed={on} title="Fill in every value" onClick={() => set(true)}>
+        abc
+      </button>
+    </span>
   );
 }
 
@@ -117,13 +175,25 @@ export function Bind({
   children: ReactNode;
 }) {
   const on = useContext(WiringCtx);
+  const { shown, toggle, onKey } = useFlip();
   const k = kind ?? (block ? 'slot' : 'text');
   const El = block || k === 'image' ? 'div' : 'span';
+  // Filled in: the real value, marked as bound; click to see the binding again
+  const fill = on && shown && k !== 'slot';
+  const hint = on && k !== 'slot' ? `${path}${from ? ` ← ${from}` : ''} · click to ${shown ? 'show the binding' : 'fill in the value'}` : undefined;
   return (
-    <El className={on ? `wire wire-k-${k} ${className}` : 'wire-off'} title={on && from ? `${path} ← ${from}` : undefined}>
-      <span className={on && k !== 'slot' ? 'wire-value-hidden' : 'wire-value'}>{children}</span>
-      {on && k === 'text' && <span className="wire-text">{`{${path}}`}</span>}
-      {on && k === 'image' && <Placeholder path={path} from={from} />}
+    <El className={on ? `wire wire-k-${k}${fill ? ' wire-filled' : ''} ${className}` : 'wire-off'} title={on && from && k === 'slot' ? `${path} ← ${from}` : undefined}>
+      {fill && k === 'text' ? (
+        <span className="wire-fill-text" role="button" tabIndex={0} title={hint} onClick={toggle} onKeyDown={onKey}>
+          {children}
+        </span>
+      ) : (
+        <span className={on && k !== 'slot' && !fill ? 'wire-value-hidden' : 'wire-value'}>{children}</span>
+      )}
+      {on && k === 'text' && !fill && (
+        <span className="wire-text wire-flip" role="button" tabIndex={0} title={hint} onClick={toggle} onKeyDown={onKey}>{`{${path}}`}</span>
+      )}
+      {on && k === 'image' && (fill ? <FillTag path={path} title={hint} onClick={toggle} onKey={onKey} /> : <Placeholder path={path} from={from} title={hint} onClick={toggle} onKey={onKey} />)}
       {on && k === 'slot' && (
         <span className="wire-tag" aria-hidden>
           {path}
@@ -134,10 +204,22 @@ export function Bind({
   );
 }
 
-function Placeholder({ path, from }: { path: string; from?: string }) {
+type FlipProps = { title?: string; onClick?: (e: MouseEvent) => void; onKey?: (e: KeyboardEvent) => void };
+
+/** A filled-in picture keeps a small tag with its binding; click it to cover the picture again. */
+function FillTag({ path, title, onClick, onKey }: { path: string } & FlipProps) {
   return (
-    <span className="wire-placeholder" aria-hidden>
-      <span className="wire-ph-path">{`{${path}}`}</span>
+    <span className="wire-fill-tag wire-flip" role="button" tabIndex={0} title={title} onClick={onClick} onKeyDown={onKey}>
+      {`{${path}}`}
+    </span>
+  );
+}
+
+function Placeholder({ path, from, title, onClick, onKey }: { path: string; from?: string } & FlipProps) {
+  return (
+    <span className="wire-placeholder" aria-hidden={!onClick}>
+      {/* Only the binding is clickable, so the rest of a tile still opens it */}
+      <span className={`wire-ph-path${onClick ? ' wire-flip' : ''}`} role={onClick ? 'button' : undefined} tabIndex={onClick ? 0 : undefined} title={title} onClick={onClick} onKeyDown={onKey}>{`{${path}}`}</span>
       {from && <span className="wire-ph-from">← {from}</span>}
     </span>
   );
@@ -149,8 +231,14 @@ function Placeholder({ path, from }: { path: string; from?: string }) {
  */
 export function WireOverlay({ path, from }: { path: string; from?: string }) {
   const on = useContext(WiringCtx);
+  const { shown, toggle, onKey } = useFlip();
   if (!on) return null;
-  return <Placeholder path={path} from={from} />;
+  const hint = `${path}${from ? ` ← ${from}` : ''} · click to ${shown ? 'show the binding' : 'fill in the value'}`;
+  return shown ? (
+    <FillTag path={path} title={hint} onClick={toggle} onKey={onKey} />
+  ) : (
+    <Placeholder path={path} from={from} title={hint} onClick={toggle} onKey={onKey} />
+  );
 }
 
 /* ---------- A small JSON printer: real indentation and line breaks, so it reads (and copies) as clean JSON ---------- */
