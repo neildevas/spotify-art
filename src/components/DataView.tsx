@@ -98,11 +98,11 @@ function FillSwitch() {
   const [on, set] = useWireFilled();
   return (
     <span className="xray-fill" role="group" aria-label="Wiring shows">
-      <button className={!on ? 'is-active' : ''} aria-pressed={!on} title="Show each binding, {a.name}" onClick={() => set(false)}>
-        {'{ }'}
-      </button>
       <button className={on ? 'is-active' : ''} aria-pressed={on} title="Fill in every value" onClick={() => set(true)}>
         abc
+      </button>
+      <button className={!on ? 'is-active' : ''} aria-pressed={!on} title="Show each binding, {a.name}" onClick={() => set(false)}>
+        {'{ }'}
       </button>
     </span>
   );
