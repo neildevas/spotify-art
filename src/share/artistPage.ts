@@ -1,9 +1,9 @@
-import type { SavedArtist } from '../collection/store';
+import { collection, savedArtists, type SavedArtist } from '../collection/store';
 import { formatDuration, getAlbumItem, getArtist, getTrack, pickImageSet } from '../spotify/api';
 import type { Artist, ArtItem, CollectedRecord, FavTrack } from '../spotify/types';
 
 /**
- * Your artist page, packaged: only what's yours, as Spotify ids. Everything else (names, covers,
+ * A fan page, packaged to give to someone: only what's yours, as Spotify ids. Everything else (names, covers,
  * durations) is fetched again from Spotify when someone opens it, so the file never carries the
  * artwork or metadata itself.
  */
@@ -16,12 +16,19 @@ export type ArtistPageConfig = {
   records: string[];
   /** Songs you hearted (Spotify track ids), in the order you added them. */
   favTracks: string[];
-  /** Your liner notes, if you wrote any. */
+  /** A note to whoever you give it to. */
   note?: string;
+  /** Who it's from. */
+  from?: string;
 };
 
-/** The config for an artist page, from what you've kept. */
-export function buildConfig(artistId: string, saved: SavedArtist | undefined, records: CollectedRecord[]): ArtistPageConfig {
+/** The config for an artist page, from what you've kept, with a note for whoever gets it. */
+export function buildConfig(
+  artistId: string,
+  saved: SavedArtist | undefined,
+  records: CollectedRecord[],
+  gift: { note?: string; from?: string } = {},
+): ArtistPageConfig {
   const yours = records
     .filter((r) => r.artists.some((a) => a.id === artistId))
     .sort((x, y) => x.year.localeCompare(y.year));
@@ -32,22 +39,9 @@ export function buildConfig(artistId: string, saved: SavedArtist | undefined, re
     records: yours.map((r) => r.id),
     favTracks: (saved?.favTracks ?? []).map((t) => t.id),
   };
-  if (saved?.note?.trim()) config.note = saved.note.trim();
+  if (gift.note?.trim()) config.note = gift.note.trim();
+  if (gift.from?.trim()) config.from = gift.from.trim();
   return config;
-}
-
-/** Save the config as a .sleeve.json file. */
-export function downloadConfig(config: ArtistPageConfig, artistName: string) {
-  const slug = artistName.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'artist';
-  const blob = new Blob([JSON.stringify(config, null, 2) + '\n'], { type: 'application/json' });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement('a');
-  a.href = url;
-  a.download = `${slug}.sleeve.json`;
-  document.body.appendChild(a);
-  a.click();
-  a.remove();
-  setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
 const SPOTIFY_ID = /^[0-9A-Za-z]{22}$/;
@@ -72,9 +66,10 @@ export function parseConfig(text: string): ArtistPageConfig {
     return [...new Set(v as string[])];
   };
   const config: ArtistPageConfig = { sleeve: 'artist-page', v: 1, artist: o.artist, records: ids('records'), favTracks: ids('favTracks') };
-  if (o.note !== undefined) {
-    if (typeof o.note !== 'string') throw new Error('"note" should be text.');
-    if (o.note.trim()) config.note = o.note.trim();
+  for (const k of ['note', 'from'] as const) {
+    if (o[k] === undefined) continue;
+    if (typeof o[k] !== 'string') throw new Error(`"${k}" should be text.`);
+    if ((o[k] as string).trim()) config[k] = (o[k] as string).trim();
   }
   return config;
 }
@@ -112,4 +107,16 @@ export async function hydrate(config: ArtistPageConfig): Promise<HydratedPage> {
     });
   });
   return { artist, records: okRecords, favTracks, missing };
+}
+
+/**
+ * Make an imported page yours: collect the artist, add their records to your collection and their
+ * songs to your favourites (keeping any you had), and keep the note on the artist's page.
+ */
+export function saveImported(page: HydratedPage, config: ArtistPageConfig) {
+  savedArtists.add(page.artist);
+  for (const item of page.records) if (item.record) collection.add(item.record);
+  savedArtists.importFavs(page.artist.id, page.favTracks);
+  if (config.note || config.from)
+    savedArtists.update(page.artist.id, { gift: { note: config.note ?? '', from: config.from, receivedAt: Date.now() } });
 }

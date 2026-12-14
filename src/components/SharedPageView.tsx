@@ -1,6 +1,7 @@
 import { motion } from 'framer-motion';
-import { useEffect, useRef, useState } from 'react';
-import { type ArtistPageConfig, type HydratedPage, hydrate, parseConfig } from '../share/artistPage';
+import { useEffect, useState } from 'react';
+import { type ArtistPageConfig, type HydratedPage, hydrate, parseConfig, saveImported } from '../share/artistPage';
+import { type SavedArtist, useSavedArtist } from '../collection/store';
 import type { ArtItem } from '../spotify/types';
 import { ArtGrid } from './ArtGrid';
 import { ArtistPhoto } from './SearchView';
@@ -14,15 +15,18 @@ type Props = {
   onOpenAlbum: (albumId: string, trackId: string | null) => void;
   /** The records shown, so the album view can step through them. */
   onItems: (items: ArtItem[]) => void;
+  /** After saving: open the artist's page in your collection. */
+  onOpenArtist: (a: SavedArtist) => void;
 };
 
 type Load = { status: 'idle' } | { status: 'loading' } | { status: 'ready'; page: HydratedPage } | { status: 'error'; message: string };
 
 /**
- * Opens an artist page someone exported: a small file of Spotify ids. The page is rebuilt here from
- * Spotify, in three steps: read the config, fetch what its ids point at, render.
+ * Import a fan page someone gave you: paste its JSON (Spotify ids and a note). The page is rebuilt
+ * here from Spotify in three steps (read the config, fetch what its ids point at, render), and you
+ * can save it as yours.
  */
-export function SharedPageView({ tileSize, backLabel, onBack, onSelect, onOpenAlbum, onItems }: Props) {
+export function SharedPageView({ tileSize, backLabel, onBack, onSelect, onOpenAlbum, onItems, onOpenArtist }: Props) {
   const [config, setConfig] = useState<ArtistPageConfig | null>(null);
   const [load, setLoad] = useState<Load>({ status: 'idle' });
   const [mode] = useXrayMode();
@@ -50,7 +54,7 @@ export function SharedPageView({ tileSize, backLabel, onBack, onSelect, onOpenAl
         </motion.button>
         {config && (
           <button className="shared-other" onClick={() => setConfig(null)}>
-            Open another file
+            Paste another
           </button>
         )}
       </div>
@@ -62,6 +66,7 @@ export function SharedPageView({ tileSize, backLabel, onBack, onSelect, onOpenAl
           <Pipeline config={config} load={load} />
           {load.status === 'error' && <p className="error">Couldn’t load from Spotify: {load.message}</p>}
           {load.status === 'loading' && <p className="liner-hint">Fetching from Spotify…</p>}
+          {page && <SaveBar page={page} config={config} onOpenArtist={onOpenArtist} />}
           {mode === 'data' ? (
             <div className="shared-data data-mono">
               <div className="shared-data-col">
@@ -151,7 +156,9 @@ function Rendered({
           <ArtistPhoto artist={artist} />
         </Bind>
         <div className="artist-hero-text">
-          <span className="eyebrow artist-since">Someone’s page</span>
+          <span className="eyebrow artist-since">
+            A fan page{config.from ? <> from <Bind path="config.from" from="written by them, in the JSON">{config.from}</Bind></> : null}
+          </span>
           <h1 className="view-title artist-title">
             <Bind path="artist.name" from="config.artist → GET /artists/{id}">{artist.name}</Bind>
           </h1>
@@ -161,8 +168,13 @@ function Rendered({
           </span>
           <StateNote className="sn-block" code="config.note && <blockquote>" shows={config.note ? '<blockquote>' : 'nothing'} />
           {config.note && (
-            <blockquote className="shared-note">
-              <Bind path="config.note" from="written by them, in the file">{config.note}</Bind>
+            <blockquote className="gift-note">
+              <Bind path="config.note" from="written by them, in the JSON">{config.note}</Bind>
+              {config.from && (
+                <cite>
+                  from <Bind path="config.from" from="written by them, in the JSON">{config.from}</Bind>
+                </cite>
+              )}
             </blockquote>
           )}
           <div className="fav-setlist">
@@ -194,7 +206,7 @@ function Rendered({
       <section className="your-records">
         <div className="section-head">
           <h2>
-            Their records <span className="count">fetched from Spotify by id</span>
+            Records <span className="count">fetched from Spotify by id</span>
           </h2>
         </div>
         <StateNote className="sn-block" code={'records.length ? <ArtGrid /> : "No records"'} shows={records.length ? '<ArtGrid />' : '"No records"'} />
@@ -208,61 +220,77 @@ function Rendered({
   );
 }
 
-/** Drop a .sleeve.json, pick one, or paste its text. */
+/** Paste a fan page's JSON. */
 function Uploader({ onConfig }: { onConfig: (c: ArtistPageConfig) => void }) {
   const [error, setError] = useState<string | null>(null);
   const [text, setText] = useState('');
-  const [over, setOver] = useState(false);
-  const input = useRef<HTMLInputElement>(null);
 
-  const read = (t: string) => {
+  const read = () => {
     try {
-      onConfig(parseConfig(t));
+      onConfig(parseConfig(text));
       setError(null);
     } catch (e) {
       setError((e as Error).message);
     }
   };
-  const readFile = (f: File | undefined) => f && f.text().then(read);
 
   return (
     <div className="shared-upload">
-      <h1 className="view-title">Open a page</h1>
+      <h1 className="view-title">Import a fan page</h1>
       <p className="liner-hint">
-        A page file holds only Spotify ids: the artist, their records and the songs someone hearted. Opening it fetches
-        everything else from Spotify and builds the page.
+        Paste the JSON someone gave you. It holds only Spotify ids and their note; the page is rebuilt from Spotify,
+        and you can save it to your collection.
       </p>
-      <div
-        className={`shared-drop${over ? ' is-over' : ''}`}
-        onDragOver={(e) => (e.preventDefault(), setOver(true))}
-        onDragLeave={() => setOver(false)}
-        onDrop={(e) => {
-          e.preventDefault();
-          setOver(false);
-          readFile(e.dataTransfer.files[0]);
-        }}
-        onClick={() => input.current?.click()}
-        role="button"
-        tabIndex={0}
-        onKeyDown={(e) => e.key === 'Enter' && input.current?.click()}
-      >
-        <span>Drop a .sleeve.json file here, or click to choose one</span>
-        <input ref={input} type="file" accept=".json,application/json" hidden onChange={(e) => readFile(e.target.files?.[0])} />
-      </div>
       <div className="shared-paste">
         <textarea
           className="data-mono"
-          placeholder='…or paste it: { "sleeve": "artist-page", "v": 1, … }'
+          placeholder={'{ "sleeve": "artist-page", "v": 1, "artist": "…", … }'}
           value={text}
           onChange={(e) => setText(e.target.value)}
+          onKeyDown={(e) => e.key === 'Enter' && (e.metaKey || e.ctrlKey) && text.trim() && read()}
           spellCheck={false}
-          rows={6}
+          rows={10}
+          autoFocus
         />
-        <button className="shared-open" disabled={!text.trim()} onClick={() => read(text)}>
-          Open
+        <button className="shared-open" disabled={!text.trim()} onClick={read}>
+          Import
         </button>
       </div>
       {error && <p className="error">{error}</p>}
+    </div>
+  );
+}
+
+/** Keep the page: collect the artist, add the records and songs, keep the note. */
+function SaveBar({ page, config, onOpenArtist }: { page: HydratedPage; config: ArtistPageConfig; onOpenArtist: (a: SavedArtist) => void }) {
+  const saved = useSavedArtist(page.artist.id);
+  const [done, setDone] = useState(false);
+  const n = page.records.length;
+  const m = page.favTracks.length;
+  return (
+    <div className="save-bar">
+      <span className="save-bar-what">
+        {done
+          ? `Saved. ${page.artist.name} is in your collection.`
+          : saved
+            ? `You already collect ${page.artist.name}. Saving adds what's new to your page.`
+            : `Save ${page.artist.name} to your collection, with ${n} record${n === 1 ? '' : 's'} and ${m} favourite song${m === 1 ? '' : 's'}.`}
+      </span>
+      {done && saved ? (
+        <button className="shared-open" onClick={() => onOpenArtist(saved)}>
+          Open their page →
+        </button>
+      ) : (
+        <button
+          className="shared-open"
+          onClick={() => {
+            saveImported(page, config);
+            setDone(true);
+          }}
+        >
+          {saved ? 'Add to my page' : 'Save to my collection'}
+        </button>
+      )}
     </div>
   );
 }

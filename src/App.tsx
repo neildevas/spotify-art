@@ -172,8 +172,7 @@ function Wall({ onSignOut }: { onSignOut: () => void }) {
   }, [likes.likes, likes.albums]);
   const likedItems = useMemo(() => likeRows.map((r) => r.item), [likeRows]);
 
-  // An opened page file: where to go back to, and its records (for the album view's ← →).
-  const [sharedBackTo, setSharedBackTo] = useState<View>('collection');
+  // Importing a fan page (from Collection → Artists): its records, for the album view's ← →.
   const showShared = view === 'shared' && !artist;
   const [sharedItems, setSharedItems] = useState<ArtItem[]>([]);
 
@@ -319,13 +318,6 @@ function Wall({ onSignOut }: { onSignOut: () => void }) {
             setView('likes');
             window.scrollTo({ top: 0 });
           }}
-          onOpenPage={() => {
-            setSelected(null);
-            setArtist(null);
-            if (view !== 'shared' && view !== 'likes') setSharedBackTo(view);
-            setView('shared');
-            window.scrollTo({ top: 0 });
-          }}
         />
 
         <main className="main" style={{ '--tile': `${tileSize}px` } as React.CSSProperties}>
@@ -369,6 +361,11 @@ function Wall({ onSignOut }: { onSignOut: () => void }) {
               onBrowse={() => setView('search')}
               onBrowseLikes={() => setView('likes')}
               onArrange={setCollectionOrder}
+              onImport={() => {
+                setSelected(null);
+                setView('shared');
+                window.scrollTo({ top: 0 });
+              }}
             />
           ) : showLikes ? (
             <LikesView
@@ -385,8 +382,9 @@ function Wall({ onSignOut }: { onSignOut: () => void }) {
           ) : showShared ? (
             <SharedPageView
               tileSize={tileSize}
-              backLabel={sharedBackTo === 'search' ? 'Search' : sharedBackTo === 'tracks' ? 'On repeat' : 'Collection'}
-              onBack={() => setView(sharedBackTo)}
+              backLabel="Collection"
+              onBack={() => setView('collection')}
+              onOpenArtist={openSavedArtistFresh}
               onSelect={setSelected}
               onOpenAlbum={openAlbum}
               onItems={setSharedItems}

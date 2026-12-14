@@ -23,6 +23,8 @@ export type SavedArtist = {
   pinned?: RecordInfo[];
   /** Songs you hearted from their albums, in the order you added them. */
   favTracks?: FavTrack[];
+  /** The note that came with this page, if someone gave it to you. */
+  gift?: { note: string; from?: string; receivedAt: number };
 };
 
 const ARTISTS_KEY = 'sleeve.artists.v1';
@@ -125,8 +127,16 @@ export const savedArtists = {
     if (cur.name === a.name && cur.image === image) return;
     commitArtists(artists.map((x) => (x.id === a.id ? { ...x, name: a.name, image } : x)));
   },
-  update(id: string, patch: Partial<Pick<SavedArtist, 'note' | 'pinned' | 'favTracks'>>) {
+  update(id: string, patch: Partial<Pick<SavedArtist, 'note' | 'pinned' | 'favTracks' | 'gift'>>) {
     commitArtists(artists.map((a) => (a.id === id ? { ...a, ...patch } : a)));
+  },
+  /** Add songs to an artist's favourites, after the ones already there (no repeats). */
+  importFavs(id: string, tracks: FavTrack[]) {
+    const a = artists.find((x) => x.id === id);
+    if (!a) return;
+    const favs = a.favTracks ?? [];
+    const have = new Set(favs.map((t) => t.id));
+    this.update(id, { favTracks: [...favs, ...tracks.filter((t) => !have.has(t.id))] });
   },
   toggleFav(id: string, track: FavTrack) {
     const a = artists.find((x) => x.id === id);

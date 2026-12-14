@@ -8,7 +8,7 @@ import { Segmented } from './Header';
 import { useCollection, useSavedArtist } from '../collection/store';
 import { SaveArtistButton } from './SaveArtistButton';
 import { FavTracks } from './FavTracks';
-import { buildConfig, downloadConfig } from '../share/artistPage';
+import { GiftPanel } from './GiftPanel';
 import { ArtistXray, Bind, SearchArtistsXray, StateNote, Wiring, useXrayMode } from './DataView';
 
 const ease = [0.22, 1, 0.36, 1] as const;
@@ -309,6 +309,9 @@ function ArtistPage({
   const xArtist = mArtist === 'data';
   const xYours = mYours === 'data';
   const xDisco = mDisco === 'data';
+  // The gift panel (note + JSON to send) is open; closes when you leave the page.
+  const [gifting, setGifting] = useState(false);
+  useEffect(() => setGifting(false), [artist.id]);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -334,15 +337,14 @@ function ArtistPage({
           ← {backLabel}
         </motion.button>
         {(saved || owned > 0) && (
-          <button
-            className="artist-export"
-            title="Save this page as a small file of Spotify ids that someone else can open"
-            onClick={() => downloadConfig(buildConfig(artist.id, saved, records), artist.name)}
-          >
-            Export page ↓
+          <button className={`artist-export${gifting ? ' is-active' : ''}`} onClick={() => setGifting((g) => !g)}>
+            Gift this page
           </button>
         )}
       </div>
+      {gifting && (saved || owned > 0) && (
+        <GiftPanel artist={artist} saved={saved} records={records} onClose={() => setGifting(false)} />
+      )}
 
       {/* Big portrait on the left; name and actions line up with its bottom edge.
           In X-ray the portrait shrinks (animated) and the text beside it becomes the data behind it.
@@ -392,6 +394,16 @@ function ArtistPage({
             <StateNote code={'saved ? "✓ In your collection" : "+ Add artist"'} shows={saved ? '"✓ In your collection"' : '"+ Add artist"'} />
             {!saved && <span className="liner-hint">Add them to keep their card in your collection and heart favourite tracks.</span>}
           </div>
+          {saved?.gift && (
+            <blockquote className="gift-note">
+              <Bind path="saved.gift.note" from="the note in the page you imported">{saved.gift.note}</Bind>
+              {saved.gift.from && (
+                <cite>
+                  from <Bind path="saved.gift.from" from="who gave you this page">{saved.gift.from}</Bind>
+                </cite>
+              )}
+            </blockquote>
+          )}
           {saved && (
             <FavTracks artist={saved} onOpenRecord={onOpenAlbum} />
           )}

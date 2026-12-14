@@ -44,6 +44,8 @@ type Props = {
   onBrowseLikes: () => void;
   /** "Your order": save a new arrangement (record album ids, first to last). */
   onArrange: (albumIds: string[]) => void;
+  /** Import a fan page someone gave you (pasted JSON). */
+  onImport: () => void;
 };
 
 /**
@@ -70,6 +72,7 @@ export function CollectionView({
   onBrowse,
   onBrowseLikes,
   onArrange,
+  onImport,
 }: Props) {
   const [mRecords] = useXrayMode();
   const [mArtists] = useXrayMode();
@@ -102,6 +105,9 @@ export function CollectionView({
               <>
                 <StateNote code="artistsSort" value={artistsSort} />
                 <Segmented small groupId="artistsSort" value={artistsSort} options={ARTIST_SORTS} onChange={onArtistsSort} />
+                <button className="artist-export" onClick={onImport}>
+                  Import
+                </button>
               </>
             ) : (
               <>
@@ -151,6 +157,9 @@ export function CollectionView({
             </button>
             <button className="btn-ghost" onClick={onBrowseLikes}>
               Start from your liked songs
+            </button>
+            <button className="btn-ghost" onClick={onImport}>
+              Import a fan page
             </button>
           </div>
         </motion.div>

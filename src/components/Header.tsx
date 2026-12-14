@@ -14,8 +14,6 @@ type Props = {
   onLogout: () => void;
   /** Open Liked songs (a Spotify extra, kept out of the main tabs). */
   onLikedSongs: () => void;
-  /** Open an exported artist page file. */
-  onOpenPage: () => void;
 };
 
 const TABS: { id: View; label: string }[] = [
@@ -23,13 +21,13 @@ const TABS: { id: View; label: string }[] = [
   { id: 'search', label: 'Search' },
 ];
 
-export function Header({ view, onView, tileSize, onTileSize, user, onLogout, onLikedSongs, onOpenPage }: Props) {
+export function Header({ view, onView, tileSize, onTileSize, user, onLogout, onLikedSongs }: Props) {
   return (
     <header className="header">
       <span className="wordmark wordmark-sm">Sleeve</span>
 
       <div className="header-center">
-        <Segmented value={view} options={TABS} onChange={onView} groupId="view" />
+        <Segmented value={view === 'shared' ? 'collection' : view} options={TABS} onChange={onView} groupId="view" />
         <StateNote code="view" value={view} className="header-state" />
       </div>
 
@@ -45,24 +43,14 @@ export function Header({ view, onView, tileSize, onTileSize, user, onLogout, onL
               aria-label="Size"
             />
           </label>
-        {user && <ProfileMenu user={user} onLikedSongs={onLikedSongs} onOpenPage={onOpenPage} onLogout={onLogout} />}
+        {user && <ProfileMenu user={user} onLikedSongs={onLikedSongs} onLogout={onLogout} />}
       </div>
     </header>
   );
 }
 
 /** Avatar button with a small menu: the extras that don't need a place in the main tabs. */
-function ProfileMenu({
-  user,
-  onLikedSongs,
-  onOpenPage,
-  onLogout,
-}: {
-  user: User;
-  onLikedSongs: () => void;
-  onOpenPage: () => void;
-  onLogout: () => void;
-}) {
+function ProfileMenu({ user, onLikedSongs, onLogout }: { user: User; onLikedSongs: () => void; onLogout: () => void }) {
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
 
@@ -102,9 +90,6 @@ function ProfileMenu({
             <span className="profile-name">{name}</span>
             <button role="menuitem" onClick={pick(onLikedSongs)}>
               Liked songs
-            </button>
-            <button role="menuitem" onClick={pick(onOpenPage)}>
-              Open a page file
             </button>
             <button role="menuitem" onClick={pick(onLogout)}>
               Sign out
