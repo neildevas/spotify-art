@@ -330,7 +330,7 @@ function emit(v: unknown, depth: number, head: ReactNode, tail: string, out: Lin
 }
 
 /** Print a value as indented JSON. With `name`, it prints as `name: value`. */
-function Json({ value, name, className = '' }: { value: unknown; name?: string; className?: string }) {
+export function Json({ value, name, className = '' }: { value: unknown; name?: string; className?: string }) {
   const lines: Line[] = [];
   const g: Groups = { next: 0, click: new Map() };
   emit(value, 0, name ? <K k={name} /> : null, '', lines, g);

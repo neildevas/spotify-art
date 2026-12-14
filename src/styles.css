@@ -1181,3 +1181,15 @@ span.wire-k-slot { display: inline-block; }
 /* Slot labels sit below their piece, so give them room */
 .overlay-stage.is-wiring .overlay-actions { row-gap: 40px; padding-bottom: 28px; }
 .artist-hero.is-wiring .artist-save { margin-bottom: 26px; }
+
+/* ---------- Your profile: everything Sleeve keeps about you, as one JSON object ---------- */
+.profile-page { max-width: 980px; }
+.profile-page .view-title { margin-bottom: 10px; }
+.profile-hint { margin: 0 0 18px; max-width: 620px; }
+.profile-actions { display: flex; gap: 8px; }
+.profile-actions button { font-size: 13px; color: var(--fg-dim); border: 1px solid var(--line); border-radius: 999px; padding: 6px 14px; transition: color 0.2s, border-color 0.2s; }
+.profile-actions button:hover { color: var(--fg); border-color: rgba(255,255,255,0.4); }
+.profile-sources { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 6px 24px; margin: 0 0 24px; padding: 12px 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); font-size: 12px; }
+.profile-sources div { display: flex; gap: 10px; min-width: 0; }
+.profile-sources dt { color: var(--fg); }
+.profile-sources dd { margin: 0; color: var(--fg-faint); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }

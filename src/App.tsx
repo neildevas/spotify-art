@@ -11,6 +11,7 @@ import { AfterRecordProvider } from './player/AfterRecord';
 import { Login } from './components/Login';
 import { SearchView } from './components/SearchView';
 import { type LikeRow, LikesView } from './components/LikesView';
+import { ProfileView } from './components/ProfileView';
 import { clearLikes, useLikes } from './hooks/useLikes';
 import {
   type SearchFilter,
@@ -171,6 +172,10 @@ function Wall({ onSignOut }: { onSignOut: () => void }) {
   }, [likes.likes, likes.albums]);
   const likedItems = useMemo(() => likeRows.map((r) => r.item), [likeRows]);
 
+  // Your profile as JSON (from the profile menu). Back returns to the tab you came from.
+  const [profileBackTo, setProfileBackTo] = useState<View>('collection');
+  const showProfile = view === 'profile' && !artist;
+
 
 
 
@@ -311,6 +316,13 @@ function Wall({ onSignOut }: { onSignOut: () => void }) {
             setView('likes');
             window.scrollTo({ top: 0 });
           }}
+          onProfile={() => {
+            setSelected(null);
+            setArtist(null);
+            if (view !== 'profile') setProfileBackTo(view);
+            setView('profile');
+            window.scrollTo({ top: 0 });
+          }}
         />
 
         <main className="main" style={{ '--tile': `${tileSize}px` } as React.CSSProperties}>
@@ -367,7 +379,13 @@ function Wall({ onSignOut }: { onSignOut: () => void }) {
               onOpenRecord={setSelected}
               onRefresh={likes.refresh}
             />
-          ) : view === 'search' || view === 'likes' ? (
+          ) : showProfile ? (
+            <ProfileView
+              user={user}
+              backLabel={profileBackTo === 'search' ? 'Search' : profileBackTo === 'tracks' ? 'On repeat' : profileBackTo === 'likes' ? 'Liked songs' : 'Collection'}
+              onBack={() => setView(profileBackTo)}
+            />
+          ) : view === 'search' || view === 'likes' || view === 'profile' ? (
             <SearchView
               query={query}
               onQuery={setQuery}
