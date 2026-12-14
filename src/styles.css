@@ -1079,9 +1079,11 @@ img.np-link:hover { transform: scale(1.06); }
 /* Album view X-ray: the cover folds away (still mounted, so the close animation works) and the JSON
    takes the stage. The image URLs are in the JSON, so the picture would only repeat them. */
 .overlay-stage { transition: gap 0.4s var(--ease); }
-.overlay-art { transition: width 0.4s var(--ease), opacity 0.3s var(--ease); }
+/* Fold the wrapper, never the cover itself: the cover is a shared-layout, 3D-tilted element, and
+   resizing or fading it made it come back blank when you returned to UI. */
+.overlay-art-wrap { max-width: 100vw; transition: max-width 0.4s var(--ease), opacity 0.3s var(--ease); }
 .overlay-stage.is-xray { max-width: 980px; gap: 0; }
-.overlay-stage.is-xray .overlay-art { width: 0; opacity: 0; }
+.overlay-stage.is-xray .overlay-art-wrap { max-width: 0; opacity: 0; overflow: hidden; pointer-events: none; }
 .overlay-stage.is-xray .xray-album-info { flex: 1; min-width: 0; }
 .overlay-stage.is-xray .xray-album-info .xj { font-size: 14px; max-height: 76vh; }
 /* Artist header X-ray: the portrait folds away and the JSON code block takes the full width */
