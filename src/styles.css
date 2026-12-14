@@ -1193,3 +1193,33 @@ span.wire-k-slot { display: inline-block; }
 .profile-sources div { display: flex; gap: 10px; min-width: 0; }
 .profile-sources dt { color: var(--fg); }
 .profile-sources dd { margin: 0; color: var(--fg-faint); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* Profile JSON in a dark code block */
+.profile-code .xj {
+  background: rgba(11, 11, 12, 0.88); border: 1px solid rgba(255,255,255,0.08); border-radius: 8px;
+  padding: 16px 18px; font-size: 13px; overflow-x: auto;
+}
+.profile-data-head { margin-top: 48px; }
+/* Sleeve summary: a small "wrapped" for the collection, built from the profile */
+.sleeve-summary { max-width: 720px; padding: 28px; border: 1px solid var(--line); border-radius: 12px; background: var(--bg-raised); }
+.sleeve-summary-data { max-width: 720px; }
+.ss-head .eyebrow { margin-bottom: 8px; }
+.ss-title { font-family: var(--serif); font-weight: 400; font-size: 44px; line-height: 1.05; margin: 0 0 24px; }
+.ss-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; padding: 18px 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); margin-bottom: 24px; }
+.ss-stats > div { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.ss-num { font-family: var(--serif); font-size: 48px; line-height: 1; font-variant-numeric: tabular-nums; }
+.ss-label { font-size: 12px; color: var(--fg-dim); }
+.ss-covers { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; margin-bottom: 28px; }
+.ss-cover, .ss-cover-wire { display: block; width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 4px; }
+.ss-top .eyebrow { display: block; margin-bottom: 10px; }
+.ss-artists { list-style: none; margin: 0; padding: 0; }
+.ss-artists li { display: grid; grid-template-columns: 20px 40px minmax(0, 1fr) auto; align-items: center; gap: 12px; padding: 8px 0; border-top: 1px solid var(--line); }
+.ss-rank { font-size: 12px; color: var(--fg-faint); font-variant-numeric: tabular-nums; }
+.ss-avatar, .ss-avatar-wire { width: 40px; height: 40px; border-radius: 50%; object-fit: cover; display: block; }
+.ss-avatar-empty { display: grid; place-items: center; background: rgba(255,255,255,0.06); font-family: var(--serif); font-size: 20px; color: var(--fg-faint); }
+.ss-artist-name { font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ss-artist-count { font-size: 12px; color: var(--fg-dim); font-variant-numeric: tabular-nums; }
+@media (max-width: 640px) { .ss-covers { grid-template-columns: repeat(3, minmax(0, 1fr)); } .ss-num { font-size: 36px; } }
+.sleeve-summary.is-wiring .ss-num .wire-text { font-size: 15px; vertical-align: middle; }
+.sleeve-summary.is-wiring .ss-num { line-height: 48px; }
+.ss-avatar-wire .wire-ph-from { display: none; }
+.ss-avatar-wire .wire-ph-path { font-size: 8px; }

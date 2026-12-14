@@ -176,7 +176,7 @@ class Ann {
   ) {}
 }
 /** Attach display options to a value. */
-const ann = (value: unknown, o: Opts) => new Ann(value, o);
+export const ann = (value: unknown, o: Opts) => new Ann(value, o);
 const unwrap = (v: unknown): [unknown, Opts] => (v instanceof Ann ? [v.value, v.o] : [v, {}]);
 const isObj = (v: unknown): v is Record<string, unknown> => !!v && typeof v === 'object' && !Array.isArray(v);
 const isScalar = (v: unknown) => !isObj(unwrap(v)[0]) && !Array.isArray(unwrap(v)[0]);
