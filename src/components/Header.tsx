@@ -1,7 +1,7 @@
 import { AnimatePresence, motion } from 'framer-motion';
 import { useEffect, useRef, useState } from 'react';
 import type { User } from '../spotify/types';
-import { XraySwitch } from './DataView';
+import { StateNote, XraySwitch } from './DataView';
 
 export type View = 'collection' | 'likes' | 'artists' | 'albums' | 'tracks' | 'search';
 
@@ -26,7 +26,10 @@ export function Header({ view, onView, tileSize, onTileSize, user, onLogout, onL
     <header className="header">
       <span className="wordmark wordmark-sm">Sleeve</span>
 
-      <Segmented value={view} options={TABS} onChange={onView} groupId="view" />
+      <div className="header-center">
+        <Segmented value={view} options={TABS} onChange={onView} groupId="view" />
+        <StateNote code="view" value={view} className="header-state" />
+      </div>
 
       <div className="header-right">
         <XraySwitch />

@@ -677,6 +677,33 @@ export function SearchSectionXray({
   return <Json name={name} value={value} className="xray-section xj-block" />;
 }
 
+/** Search artists as data, laid out like the UI's list: one row per artist, its data on one line. */
+export function SearchArtistsXray({
+  artists,
+  loading: isLoading,
+  onArtist,
+}: {
+  artists: Artist[];
+  loading: boolean;
+  onArtist: (a: Artist) => void;
+}) {
+  if (!artists.length) return <Json name="artists" value={isLoading ? loading : []} className="xray-section xj-block" />;
+  return (
+    <ul className="artist-list xj-rows data-mono">
+      {artists.map((a) => (
+        <li key={a.id}>
+          <button className="artist-link-row" onClick={() => onArtist(a)}>
+            <span className="xj">{inline({ name: a.name, id: a.id })}</span>
+            <span className="artist-arrow" aria-hidden>
+              →
+            </span>
+          </button>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
 /* ---------- X-ray as cards: each tile's UI replaced by its data, at the same size ---------- */
 
 /** A block the size of the tile it replaces, holding that tile's data. */

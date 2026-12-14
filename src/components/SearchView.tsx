@@ -8,7 +8,7 @@ import { Segmented } from './Header';
 import { useCollection, useSavedArtist } from '../collection/store';
 import { SaveArtistButton } from './SaveArtistButton';
 import { FavTracks } from './FavTracks';
-import { ArtistXray, Bind, SearchSectionXray, StateNote, Wiring, useXrayMode } from './DataView';
+import { ArtistXray, Bind, SearchArtistsXray, StateNote, Wiring, useXrayMode } from './DataView';
 
 const ease = [0.22, 1, 0.36, 1] as const;
 
@@ -114,7 +114,7 @@ function SearchResults({
       {show('artist') && (hasQuery || results.artists.length > 0) && (
         <Section title="Artists" count={results.artists.length} onMore={filter === 'all' ? () => onFilter('artist') : undefined}>
           {xArtists ? (
-            <SearchSectionXray name="artists" artists={results.artists} loading={results.loading} onSelect={onSelect} onArtist={onArtist} />
+            <SearchArtistsXray artists={results.artists} loading={results.loading} onArtist={onArtist} />
           ) : (
           // Type only, no photos: names set like an index, the hovered one stays bright
           <ul className={filter === 'all' ? 'artist-index' : 'artist-list'}>

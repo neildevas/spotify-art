@@ -82,6 +82,9 @@ code { font-size: 0.9em; background: rgba(255,255,255,0.08); padding: 1px 5px; b
   backdrop-filter: blur(18px) saturate(1.4);
   border-bottom: 1px solid var(--line);
 }
+.header-center { position: relative; }
+/* Wiring: the tab state sits beside the tabs without pushing them off centre */
+.header-state { position: absolute; left: calc(100% + 10px); top: 50%; transform: translateY(-50%); white-space: nowrap; }
 .header-right { display: flex; justify-content: flex-end; align-items: center; gap: 16px; }
 .density { display: flex; align-items: center; gap: 8px; color: var(--fg-faint); }
 .density input { width: 110px; accent-color: var(--fg); }
@@ -1096,6 +1099,9 @@ img.np-link:hover { transform: scale(1.06); }
   background: var(--bg-raised); border: 1px solid rgba(255,255,255,0.08); border-radius: 8px;
   padding: 16px 18px; font-size: 14px; box-shadow: 0 24px 60px -24px rgba(0,0,0,0.8);
 }
+/* Search artists in Data: the list's rows, each holding that artist's data */
+.xj-rows .artist-link-row { align-items: center; padding: 14px 4px; }
+.xj-rows .xj { font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 /* A JSON code block on the page (search artists) */
 .xj.xj-block { background: var(--bg-raised); border: 1px solid rgba(255,255,255,0.08); border-radius: 8px; padding: 16px 18px; font-size: 14px; }
 
