@@ -1,6 +1,6 @@
 import { motion } from 'framer-motion';
 import { type SavedArtist, useCollection } from '../collection/store';
-import { ArtistCard } from './DataView';
+import { ArtistCard, Bind, WireOverlay } from './DataView';
 
 const ease = [0.22, 1, 0.36, 1] as const;
 
@@ -20,12 +20,8 @@ export function ArtistCards({
   const ownedBy = new Map<string, number>();
   records.forEach((r) => r.artists.forEach((x) => ownedBy.set(x.id, (ownedBy.get(x.id) ?? 0) + 1)));
 
-  const metaFor = (a: SavedArtist) => {
-    const owned = ownedBy.get(a.id) ?? 0;
-    return owned
-      ? `${owned} record${owned === 1 ? '' : 's'}`
-      : `Since ${new Date(a.addedAt).toLocaleDateString(undefined, { month: 'short', year: 'numeric' })}`;
-  };
+  const since = (addedAt: string | number) =>
+    new Date(addedAt).toLocaleDateString(undefined, { month: 'short', year: 'numeric' });
 
   return (
     <ul className="artists-grid">
@@ -48,8 +44,9 @@ export function ArtistCards({
                 <span className="artists-initial">{a.name[0]}</span>
               )}
               <span className="artists-num" aria-hidden>
-                {String(i + 1).padStart(2, '0')}
+                <Bind path="i + 1" from="position in the list">{String(i + 1).padStart(2, '0')}</Bind>
               </span>
+              <WireOverlay path="a.image" from="artist.images: largest" />
             </span>
             <span className="artists-label">
               <motion.span
@@ -57,9 +54,20 @@ export function ArtistCards({
                 layoutId={`artist-${a.id}`}
                 transition={{ type: 'spring', stiffness: 300, damping: 32 }}
               >
-                {a.name}
+                <Bind path="a.name" from="artist.name">{a.name}</Bind>
               </motion.span>
-              <span className="artists-meta">{metaFor(a)}</span>
+              <span className="artists-meta">
+                {ownedBy.get(a.id) ? (
+                  <>
+                    <Bind path="ownedBy.get(a.id)" from="your records by them">{ownedBy.get(a.id)}</Bind>
+                    {ownedBy.get(a.id) === 1 ? ' record' : ' records'}
+                  </>
+                ) : (
+                  <>
+                    Since <Bind path="a.addedAt" from="when you added them">{since(a.addedAt)}</Bind>
+                  </>
+                )}
+              </span>
             </span>
           </button>
           )}

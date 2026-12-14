@@ -5,7 +5,7 @@ import { useTilt } from '../hooks/useTilt';
 import { PlayButton } from '../player/PlayButton';
 import type { ArtItem } from '../spotify/types';
 import { isPlayable } from '../spotify/api';
-import { RecordCard } from './DataView';
+import { Bind, RecordCard, WireOverlay, useWireFilled, useWiring } from './DataView';
 
 type Props = {
   item: ArtItem;
@@ -69,6 +69,10 @@ export const ArtTile = memo(function ArtTile({
   }, [canReorder, item.key]);
 
   const { rotateX, rotateY, glare, handlers, reset } = useTilt(9);
+  const wiring = useWiring();
+  const [filled] = useWireFilled();
+  // Songs carry their album's art; records their own.
+  const src = item.details[0]?.startsWith('From ') ? 'track.album' : 'album';
 
   const collected = useInCollection(item.record?.id);
   // Inside the Collection view every tile is collected, so the mark would just be noise there.
@@ -97,7 +101,7 @@ export const ArtTile = memo(function ArtTile({
     <motion.li
       ref={liRef}
       draggable={canReorder || undefined}
-      className={`tile${featured ? ' tile-featured' : ''}${isPlayable(item) ? ' tile-playable' : ''}${dragging ? ' tile-dragging' : ''}`}
+      className={`tile${featured ? ' tile-featured' : ''}${isPlayable(item) ? ' tile-playable' : ''}${dragging ? ' tile-dragging' : ''}${wiring ? ' wiring-on' : ''}`}
       layout="position"
       initial={{ opacity: 0, y: 18, scale: 0.94 }}
       animate={{ opacity: 1, y: 0, scale: 1 }}
@@ -141,11 +145,18 @@ export const ArtTile = memo(function ArtTile({
             className={loaded ? 'is-loaded' : ''}
           />
           <motion.span className="tile-glare" style={{ background: glare }} />
+          <WireOverlay path="item.thumb" from={`${src}.images: ≤320px`} />
         </motion.div>
 
-        {item.rank && <span className="tile-rank">{item.rank}</span>}
+        {item.rank && <span className="tile-rank"><Bind path="item.rank" from="your top tracks (index + 1)">{item.rank}</Bind></span>}
         {item.tracks && item.tracks.length > 1 && <span className="tile-count">{item.tracks.length} tracks</span>}
-        {showMark && <span className="tile-collected" title="In your collection" aria-label="In your collection" />}
+        {showMark &&
+          (wiring && !filled ? (
+            // Template: the disc stands for this binding (values filled in: the disc itself)
+            <span className="tile-collected-wire wire-text" title="collected ← useInCollection(item.record.id)">{'{collected}'}</span>
+          ) : (
+            <span className="tile-collected" title="In your collection" aria-label="In your collection" />
+          ))}
         {onCollectArtist && item.artists?.[0] && (
           // A single record can grow into the whole artist
           <span
@@ -196,8 +207,8 @@ export const ArtTile = memo(function ArtTile({
         {isPlayable(item) && <PlayButton albumId={item.albumId!} />}
 
         <span className="tile-caption">
-          <span className="tile-title">{item.title}</span>
-          <span className="tile-sub">{item.subtitle}</span>
+          <span className="tile-title"><Bind path="item.title" from={`${src === 'track.album' ? 'track' : 'album'}.name`}>{item.title}</Bind></span>
+          <span className="tile-sub"><Bind path="item.subtitle" from={`${src}.artists[].name, joined`}>{item.subtitle}</Bind></span>
         </span>
       </motion.button>
     </motion.li>

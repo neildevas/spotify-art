@@ -2,7 +2,7 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { useEffect, useMemo, useState } from 'react';
 import type { ArtItem } from '../spotify/types';
 import { ArtGrid } from './ArtGrid';
-import { FolderCard } from './DataView';
+import { Bind, FolderCard, WireOverlay } from './DataView';
 
 const ease = [0.22, 1, 0.36, 1] as const;
 
@@ -69,6 +69,7 @@ export function ArtistFolders({ items, tileSize, onSelect, onOpenArtist, xray }:
             ) : (
             <button className="folder" onClick={() => setOpenId(f.id)} aria-label={`${f.name}, ${count(f.items.length)}`}>
               <motion.span className="folder-art">
+                <WireOverlay path={f.items.length === 1 ? 'f.items[0].thumb' : 'f.items[0..3].thumb'} from="album.images: ≤320px" />
                 {f.items.length === 1 ? (
                   // One record: just the record, like a lone app on the home screen.
                   <img className="folder-single" src={f.items[0].thumb} alt="" loading="lazy" draggable={false} />
@@ -81,8 +82,12 @@ export function ArtistFolders({ items, tileSize, onSelect, onOpenArtist, xray }:
                 )}
               </motion.span>
               <span className="folder-caption">
-                <span className="folder-name">{f.name}</span>
-                <span className="folder-meta">{count(f.items.length)}</span>
+                <span className="folder-name">
+                  <Bind path="f.name" from="records' artists[0].name">{f.name}</Bind>
+                </span>
+                <span className="folder-meta">
+                  <Bind path="f.items.length" from="your records by them">{f.items.length}</Bind>{f.items.length === 1 ? ' record' : ' records'}
+                </span>
               </span>
             </button>
             )}

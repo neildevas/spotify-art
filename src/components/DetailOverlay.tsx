@@ -1,5 +1,5 @@
 import { motion } from 'framer-motion';
-import { isValidElement, useEffect, useRef, useState } from 'react';
+import { isValidElement, useEffect, useRef } from 'react';
 import { useAlbumTracks } from '../hooks/useAlbumTracks';
 import { PlayButton } from '../player/PlayButton';
 import { usePlayer } from '../player/PlayerContext';
@@ -10,8 +10,16 @@ import { useDominantColor } from '../hooks/useDominantColor';
 import { useTilt } from '../hooks/useTilt';
 import type { ArtItem } from '../spotify/types';
 import { isPlayable } from '../spotify/api';
-import { AlbumXray, XraySwitch } from './DataView';
+import { AlbumXray, Bind, StateNote, Wiring, XraySwitch, useXrayMode } from './DataView';
 import { useInCollection } from '../collection/store';
+
+/** Where each line of item.details comes from, for the Wiring view */
+function detailFrom(src: 'track' | 'album', i: number) {
+  const fields = src === 'track'
+    ? ['track.album.name', 'track.duration_ms, as m:ss', 'track.explicit']
+    : ['album.album_type', 'album.total_tracks', 'when you saved it'];
+  return fields[i] ?? 'details';
+}
 
 type Props = {
   item: ArtItem;
@@ -40,7 +48,10 @@ export function DetailOverlay({ item, onClose, onStep, onArtist }: Props) {
 
   // X-ray here is the view's own state: it lasts while the view is open, and the next album opens styled.
   // (Not the shared store: changing that as the overlay unmounts left its invisible layer over the page.)
-  const [xray, setXray] = useState(false);
+  const [mode] = useXrayMode();
+  const xray = mode === 'data';
+  // Songs open their record; their title and artists come from the track, records' from the album.
+  const src = item.details[0]?.startsWith('From ') ? 'track' : 'album';
   const inCollection = useInCollection(item.record?.id);
 
   const color = useDominantColor(item.thumb);
@@ -80,8 +91,10 @@ export function DetailOverlay({ item, onClose, onStep, onArtist }: Props) {
         transition={{ duration: 1.2, ease }}
       />
 
-      <div className={`overlay-stage${xray ? ' is-xray' : ''}`} onClick={(e) => e.stopPropagation()}>
+      <Wiring on={mode === 'wiring'}>
+      <div className={`overlay-stage${xray ? ' is-xray' : ''}${mode === 'wiring' ? ' is-wiring' : ''}`} onClick={(e) => e.stopPropagation()}>
         {/* Tilt lives on wrappers so it doesn't fight the shared-layout zoom on .overlay-art */}
+        <Bind path="item.image · item.thumb" from={`${src === 'track' ? 'track.album' : 'album'}.images: largest · ≤320px`} kind="image" className="wire-cover">
         <div className="overlay-art-wrap" {...tilt.handlers}>
           <motion.div className="overlay-tilt" style={{ rotateX: tilt.rotateX, rotateY: tilt.rotateY }}>
             <motion.div
@@ -103,6 +116,7 @@ export function DetailOverlay({ item, onClose, onStep, onArtist }: Props) {
             </motion.div>
           </motion.div>
         </div>
+        </Bind>
 
         {xray && (
           <AlbumXray
@@ -130,30 +144,41 @@ export function DetailOverlay({ item, onClose, onStep, onArtist }: Props) {
           {[
             item.rank ? (
               <p className="eyebrow" key="r">
-                {item.tracks ? `Best rank · No. ${item.rank}` : `No. ${item.rank}`}
+                {item.tracks ? 'Best rank · No. ' : 'No. '}
+                <Bind path="item.rank" from="your top tracks (index + 1)">{item.rank}</Bind>
               </p>
             ) : null,
-            <h2 key="t">{item.title}</h2>,
+            <h2 key="t">
+              <Bind path="item.title" from={`${src}.name`}>
+                {item.title}
+              </Bind>
+            </h2>,
             <p className="overlay-artist" key="a">
               {onArtist && item.artists?.length
                 ? item.artists.map((a, i) => (
                     <span key={a.id}>
                       {i > 0 && ', '}
                       <button className="artist-link" onClick={() => onArtist(a)}>
-                        {a.name}
+                        <Bind path={`item.artists[${i}].name`} from={`${src}.artists[${i}].name`}>{a.name}</Bind>
                       </button>
                     </span>
                   ))
-                : item.subtitle}
+                : <Bind path="item.subtitle" from={`${src}.artists[].name, joined`}>{item.subtitle}</Bind>}
             </p>,
             <ul className="overlay-meta" key="m">
-              {item.year && <li>{item.year}</li>}
-              {item.details.map((d) => (
-                <li key={d}>{d}</li>
+              {item.year && (
+                <li>
+                  <Bind path="item.year" from={`${src === 'track' ? 'track.album.' : ''}release_date (year)`}>{item.year}</Bind>
+                </li>
+              )}
+              {item.details.map((d, i) => (
+                <li key={d}>
+                  <Bind path={`item.details[${i}]`} from={detailFrom(src, i)}>{d}</Bind>
+                </li>
               ))}
             </ul>,
             tracklist?.length ? (
-              <ol className="tracklist" key="tl" ref={listRef}>
+              <ol className="tracklist" ref={listRef} key="tl">
                 {tracklist.map((t, i) => (
                   <li
                     key={t.id ?? t.rank}
@@ -173,17 +198,17 @@ export function DetailOverlay({ item, onClose, onStep, onArtist }: Props) {
                           <i />
                         </span>
                       ) : (
-                        t.rank
+                        <Bind path="t.rank" from="track.track_number">{t.rank}</Bind>
                       )}
                     </span>
                     {playable ? (
-                      <span className="tl-title">{t.title}</span>
+                      <span className="tl-title"><Bind path="t.title" from="track.name">{t.title}</Bind></span>
                     ) : (
                       <a href={t.url} target="_blank" rel="noreferrer" className="tl-title">
-                        {t.title}
+                        <Bind path="t.title" from="track.name">{t.title}</Bind>
                       </a>
                     )}
-                    <span className="tl-dur">{t.duration}</span>
+                    <span className="tl-dur"><Bind path="t.duration" from="track.duration_ms, as m:ss">{t.duration}</Bind></span>
                     {favArtist && t.id && (
                       <button
                         className={`tl-fav ${favIds.has(t.id) ? 'is-fav' : ''}`}
@@ -207,17 +232,33 @@ export function DetailOverlay({ item, onClose, onStep, onArtist }: Props) {
                         <HeartIcon filled={favIds.has(t.id)} />
                       </button>
                     )}
+                    {favArtist && t.id && <StateNote code={i === 0 ? 'favIds.has(t.id)' : undefined} value={favIds.has(t.id)} />}
                   </li>
                 ))}
               </ol>
             ) : null,
             <div className="overlay-actions" key="l">
-              {isPlayable(item) && <PlayButton albumId={item.albumId!} variant="large" />}
+              {isPlayable(item) && (
+                <Bind path="item.albumId" from="album.id" kind="slot">
+                  <PlayButton albumId={item.albumId!} variant="large" />
+                </Bind>
+              )}
               {isPlayable(item) && item.record && <SuggestNextButton record={item.record} />}
-              {item.record && <CollectButton record={item.record} isSong={!!item.highlightTrackId} />}
-              <a className="btn-ghost" href={item.url} target="_blank" rel="noreferrer">
-                Open in Spotify ↗
-              </a>
+              {item.record && (
+                <Bind path="inCollection" from="collection.has(record.id)" kind="slot">
+                  <CollectButton record={item.record} isSong={!!item.highlightTrackId} />
+                </Bind>
+              )}
+              <Bind path="item.url" from={`${src}.external_urls.spotify`} kind="slot">
+                <a className="btn-ghost" href={item.url} target="_blank" rel="noreferrer">
+                  Open in Spotify ↗
+                </a>
+              </Bind>
+              {item.record && mode === 'wiring' && (
+                <div className="wire-state-row">
+                  <StateNote code={'inCollection ? "✓ In your collection" : "+ Add record"'} shows={inCollection ? '"✓ In your collection"' : '"+ Add record"'} />
+                </div>
+              )}
             </div>,
           ]
             .filter(Boolean)
@@ -234,8 +275,9 @@ export function DetailOverlay({ item, onClose, onStep, onArtist }: Props) {
             ))}
         </motion.div>
       </div>
+      </Wiring>
 
-      <XraySwitch on={xray} onChange={setXray} className="overlay-xray" />
+      <XraySwitch className="overlay-xray" />
       <button className="overlay-close" onClick={onClose} aria-label="Close">
         ×
       </button>

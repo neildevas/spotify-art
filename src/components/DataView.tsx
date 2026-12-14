@@ -1,80 +1,243 @@
-import { Fragment, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
+import { createContext, Fragment, useContext, useEffect, useRef, useState, useSyncExternalStore, type KeyboardEvent, type MouseEvent, type ReactNode } from 'react';
 import { pickImageSet } from '../spotify/api';
 import type { Artist, ArtItem, TrackEntry } from '../spotify/types';
 import { collection, savedArtists, useCollection, type SavedArtist } from '../collection/store';
 
-/* ---------- X-ray: each section of the app has its own switch that shows the data behind it ---------- */
+/* ---------- X-ray: one switch for the whole app that shows how each part is built ---------- */
 
-/** The sections that can be X-rayed on their own. */
-export type XraySection =
-  | 'artist'
-  | 'yourRecords'
-  | 'discography'
-  | 'album'
-  | 'searchArtists'
-  | 'searchAlbums'
-  | 'searchSongs'
-  | 'records'
-  | 'artists';
+/** What the app shows: the styled UI, the UI as a template tied to its data, or the data itself. */
+export type XrayMode = 'ui' | 'wiring' | 'data';
 
 const listeners = new Set<() => void>();
-/** Which sections are in X-ray. Never saved: every view opens styled. */
-const xrayOn = new Set<string>();
+/** The app-wide mode. Kept in memory only: a reload opens styled. */
+let current: XrayMode = 'ui';
 
-export function setXray(section: XraySection, on: boolean) {
-  if (on === xrayOn.has(section)) return;
-  if (on) xrayOn.add(section);
-  else xrayOn.delete(section);
+export function setXrayMode(mode: XrayMode) {
+  if (current === mode) return;
+  current = mode;
+  // Wiring always opens as a template
+  filled = false;
   listeners.forEach((l) => l());
 }
 
-/** Turn these sections back to styled when a view opens (or `key` changes, e.g. another artist). */
-export function useXrayReset(sections: XraySection[], key?: unknown) {
-  useLayoutEffect(() => {
-    sections.forEach((s) => setXray(s, false));
-  }, [key]); // eslint-disable-line react-hooks/exhaustive-deps
+/** Wiring: show the bound values in place of their bindings (everywhere). Memory only. */
+let filled = false;
+
+export function setWireFilled(on: boolean) {
+  if (filled === on) return;
+  filled = on;
+  listeners.forEach((l) => l());
 }
 
-/** Whether X-ray is on for one section. */
-export function useXray(section: XraySection): [boolean, (on: boolean) => void] {
+export function useWireFilled(): [boolean, (on: boolean) => void] {
   const on = useSyncExternalStore(
     (l) => {
       listeners.add(l);
       return () => listeners.delete(l);
     },
-    () => xrayOn.has(section),
+    () => filled,
   );
-  return [on, (v: boolean) => setXray(section, v)];
+  return [on, setWireFilled];
 }
 
-/** The X-ray switch that sits at the right of a section's heading. */
-export function XraySwitch({
-  section,
-  on: onProp,
-  onChange,
+/**
+ * One binding's own flip: a click shows its value (or its binding again when all values are filled in).
+ * It resets whenever the global Template / Values switch moves.
+ */
+function useFlip() {
+  const [all] = useWireFilled();
+  const [flipped, setFlipped] = useState(false);
+  useEffect(() => setFlipped(false), [all]);
+  const toggle = (e: { stopPropagation: () => void; preventDefault: () => void }) => {
+    // Bindings sit inside tiles and links: flip, don't open
+    e.stopPropagation();
+    e.preventDefault();
+    setFlipped((f) => !f);
+  };
+  const onKey = (e: { key: string; stopPropagation: () => void; preventDefault: () => void }) => {
+    if (e.key === 'Enter' || e.key === ' ') toggle(e);
+  };
+  return { shown: all !== flipped, toggle, onKey };
+}
+
+/** The app-wide mode: 'ui', 'wiring' or 'data'. */
+export function useXrayMode(): [XrayMode, (m: XrayMode) => void] {
+  const mode = useSyncExternalStore(
+    (l) => {
+      listeners.add(l);
+      return () => listeners.delete(l);
+    },
+    () => current,
+  );
+  return [mode, setXrayMode];
+}
+
+const MODES: { id: XrayMode; label: string; title: string }[] = [
+  { id: 'ui', label: 'UI', title: 'The section as designed' },
+  { id: 'wiring', label: 'Wiring', title: 'Label each piece with the data it reads' },
+  { id: 'data', label: 'Data', title: 'Show the data behind each part' },
+];
+
+/** The X-ray switch (UI · Wiring · Data). It sets the mode for the whole app. */
+export function XraySwitch({ className = '' }: { className?: string }) {
+  const [mode, set] = useXrayMode();
+  return (
+    <div className={`xray-switch ${mode !== 'ui' ? 'is-on' : ''} ${className}`} role="group" aria-label="X-ray" onClick={(e) => e.stopPropagation()}>
+      {MODES.map((m) => (
+        <button key={m.id} className={m.id === mode ? 'is-active' : ''} aria-pressed={m.id === mode} title={m.title} onClick={() => set(m.id)}>
+          {m.label}
+        </button>
+      ))}
+      {mode === 'wiring' && <FillSwitch />}
+    </div>
+  );
+}
+
+/** Wiring only: the template with its bindings, `{a.name}`, or with the values filled in. */
+function FillSwitch() {
+  const [on, set] = useWireFilled();
+  return (
+    <span className="xray-fill" role="group" aria-label="Wiring shows">
+      <button className={on ? 'is-active' : ''} aria-pressed={on} title="Fill in every value" onClick={() => set(true)}>
+        abc
+      </button>
+      <button className={!on ? 'is-active' : ''} aria-pressed={!on} title="Show each binding, {a.name}" onClick={() => set(false)}>
+        {'{ }'}
+      </button>
+    </span>
+  );
+}
+
+/* ---------- State (Wiring): the logic behind what's on screen, read-only ---------- */
+
+/**
+ * A purple note in Wiring: the state or condition that decides what this part shows, written as in the
+ * code, with its live value. The real UI next to it shows the state itself.
+ */
+export function StateNote({
+  code,
+  value,
+  shows,
   className = '',
 }: {
-  section?: XraySection;
-  /** Controlled instead: the switch for a view that keeps X-ray in its own state. */
-  on?: boolean;
-  onChange?: (on: boolean) => void;
+  code?: string;
+  /** The live value of a piece of state. */
+  value?: unknown;
+  /** For a condition: the branch it's rendering now. */
+  shows?: string;
   className?: string;
 }) {
-  const [stored, setStored] = useXray(section ?? 'album');
-  const on = onProp ?? stored;
-  const set = onChange ?? setStored;
+  if (useXrayMode()[0] !== 'wiring') return null;
+  const v = value === undefined ? undefined : typeof value === 'string' ? `"${value}"` : value && typeof value === 'object' ? '{…}' : String(value);
   return (
-    <button
-      className={`xray-switch ${on ? 'is-on' : ''} ${className}`}
-      aria-pressed={on}
-      onClick={(e) => {
-        e.stopPropagation();
-        set(!on);
-      }}
-      title="Show the data behind this section"
-    >
-      X-ray
-    </button>
+    <span className={`state-note ${className}`} onClick={(e) => e.stopPropagation()}>
+      {code && <span className="sn-code">{code}</span>}
+      {v !== undefined && <span className="sn-value">= {v}</span>}
+      {shows && <span className="sn-value">→ {shows}</span>}
+    </span>
+  );
+}
+
+/* ---------- Wiring: the styled UI, each piece labelled with the field it reads ---------- */
+
+const WiringCtx = createContext(false);
+
+/** Turns Wiring on for everything inside. */
+export function Wiring({ on, children }: { on: boolean; children: ReactNode }) {
+  return <WiringCtx.Provider value={on}>{children}</WiringCtx.Provider>;
+}
+
+export const useWiring = () => useContext(WiringCtx);
+
+/**
+ * Marks a piece of UI as showing `path` (what the component reads), which came from `from`
+ * (the field in Spotify's response, or where else it's worked out).
+ * In Wiring the component shows as a template, like in Storybook:
+ *  - text: the value is replaced by its binding, `{a.name}`, in the same type;
+ *  - image: the picture is replaced by a placeholder named after its binding;
+ *  - slot: a whole component (a button, a list) stays, outlined, with its binding under it.
+ * The same elements are rendered in every mode, so switching never remounts what's inside.
+ */
+export function Bind({
+  path,
+  from,
+  kind,
+  block = false,
+  className = '',
+  children,
+}: {
+  path: string;
+  from?: string;
+  kind?: 'text' | 'image' | 'slot';
+  /** Wrap in a block (pictures, lists) rather than inline (text). */
+  block?: boolean;
+  className?: string;
+  children: ReactNode;
+}) {
+  const on = useContext(WiringCtx);
+  const { shown, toggle, onKey } = useFlip();
+  const k = kind ?? (block ? 'slot' : 'text');
+  const El = block || k === 'image' ? 'div' : 'span';
+  // Filled in: the real value, marked as bound; click to see the binding again
+  const fill = on && shown && k !== 'slot';
+  const hint = on && k !== 'slot' ? `${path}${from ? ` ← ${from}` : ''} · click to ${shown ? 'show the binding' : 'fill in the value'}` : undefined;
+  return (
+    <El className={on ? `wire wire-k-${k}${fill ? ' wire-filled' : ''} ${className}` : 'wire-off'} title={on && from && k === 'slot' ? `${path} ← ${from}` : undefined}>
+      {fill && k === 'text' ? (
+        <span className="wire-fill-text" role="button" tabIndex={0} title={hint} onClick={toggle} onKeyDown={onKey}>
+          {children}
+        </span>
+      ) : (
+        <span className={on && k !== 'slot' && !fill ? 'wire-value-hidden' : 'wire-value'}>{children}</span>
+      )}
+      {on && k === 'text' && !fill && (
+        <span className="wire-text wire-flip" role="button" tabIndex={0} title={hint} onClick={toggle} onKeyDown={onKey}>{`{${path}}`}</span>
+      )}
+      {on && k === 'image' && (fill ? <FillTag path={path} title={hint} onClick={toggle} onKey={onKey} /> : <Placeholder path={path} from={from} title={hint} onClick={toggle} onKey={onKey} />)}
+      {on && k === 'slot' && (
+        <span className="wire-tag" aria-hidden>
+          {path}
+          {from && <span className="wire-from"> ← {from}</span>}
+        </span>
+      )}
+    </El>
+  );
+}
+
+type FlipProps = { title?: string; onClick?: (e: MouseEvent) => void; onKey?: (e: KeyboardEvent) => void };
+
+/** A filled-in picture keeps a small tag with its binding; click it to cover the picture again. */
+function FillTag({ path, title, onClick, onKey }: { path: string } & FlipProps) {
+  return (
+    <span className="wire-fill-tag wire-flip" role="button" tabIndex={0} title={title} onClick={onClick} onKeyDown={onKey}>
+      {`{${path}}`}
+    </span>
+  );
+}
+
+function Placeholder({ path, from, title, onClick, onKey }: { path: string; from?: string } & FlipProps) {
+  return (
+    <span className="wire-placeholder" aria-hidden={!onClick}>
+      {/* Only the binding is clickable, so the rest of a tile still opens it */}
+      <span className={`wire-ph-path${onClick ? ' wire-flip' : ''}`} role={onClick ? 'button' : undefined} tabIndex={onClick ? 0 : undefined} title={title} onClick={onClick} onKeyDown={onKey}>{`{${path}}`}</span>
+      {from && <span className="wire-ph-from">← {from}</span>}
+    </span>
+  );
+}
+
+/**
+ * For a picture that can't be wrapped without changing its layout (a tile's absolutely placed art):
+ * a placeholder laid over it. Only in Wiring.
+ */
+export function WireOverlay({ path, from }: { path: string; from?: string }) {
+  const on = useContext(WiringCtx);
+  const { shown, toggle, onKey } = useFlip();
+  if (!on) return null;
+  const hint = `${path}${from ? ` ← ${from}` : ''} · click to ${shown ? 'show the binding' : 'fill in the value'}`;
+  return shown ? (
+    <FillTag path={path} title={hint} onClick={toggle} onKey={onKey} />
+  ) : (
+    <Placeholder path={path} from={from} title={hint} onClick={toggle} onKey={onKey} />
   );
 }
 
@@ -402,9 +565,24 @@ export function ArtistXray({ artist: a, saved }: { artist: Artist; saved?: Saved
     url: artist.external_urls?.spotify || undefined,
     image: ann(pickImageSet(artist.images ?? []).image, { comment: 'the largest of images[]' }),
     genres: artist.genres?.length ? artist.genres : undefined,
-    collected: !!saved,
-    addedAt: saved ? ann(saved.addedAt, { comment: dateTime(saved.addedAt) }) : undefined,
-    favTracks: saved ? (saved.favTracks ?? []).map((t) => ({ title: t.title, album: t.albumName })) : undefined,
+    // The page reads this as `saved` (useSavedArtist(artist.id)): null until you add them
+    saved: saved
+      ? {
+          addedAt: ann(saved.addedAt, { comment: dateTime(saved.addedAt) }),
+          note: saved.note ?? null,
+          // Each song as stored (FavTrack). There's no liked flag: being in this list is what fills its ♡.
+          favTracks: (saved.favTracks ?? []).map((t) => ({
+            id: ann(t.id, { comment: 'in favTracks, so ♡ is filled' }),
+            title: t.title,
+            duration: t.duration,
+            url: t.url,
+            albumId: t.albumId,
+            albumName: t.albumName,
+            image: t.image,
+            thumb: t.thumb ? ann(t.thumb, { comment: 'shows in the row' }) : t.thumb,
+          })),
+        }
+      : null,
   };
   return (
     <div className="xray-section data-mono">
@@ -595,7 +773,48 @@ export function SearchSectionXray({
               { onClick: () => onSelect(it) },
             ),
           );
-  return <Json name={name} value={value} className="xray-section" />;
+  return <Json name={name} value={value} className="xray-section xj-block" />;
+}
+
+/** A value on one line, coloured like the JSON blocks: for rows of data in a list. */
+export function JsonInline({ value }: { value: unknown }) {
+  return <span className="xj">{inline(value)}</span>;
+}
+
+/** One property on its own line: `key: value`, coloured like the JSON blocks. */
+export function JsonKV({ k, v }: { k: string; v: unknown }) {
+  return (
+    <span className="xj xj-kv">
+      <span className="j-key">{k}</span>: {inline(v)}
+    </span>
+  );
+}
+
+/** Search artists as data, laid out like the UI's list: one row per artist, its data on one line. */
+export function SearchArtistsXray({
+  artists,
+  loading: isLoading,
+  onArtist,
+}: {
+  artists: Artist[];
+  loading: boolean;
+  onArtist: (a: Artist) => void;
+}) {
+  if (!artists.length) return <Json name="artists" value={isLoading ? loading : []} className="xray-section xj-block" />;
+  return (
+    <ul className="artist-list xj-rows data-mono">
+      {artists.map((a) => (
+        <li key={a.id}>
+          <button className="artist-link-row" onClick={() => onArtist(a)}>
+            <span className="xj">{inline({ name: a.name, id: a.id })}</span>
+            <span className="artist-arrow" aria-hidden>
+              →
+            </span>
+          </button>
+        </li>
+      ))}
+    </ul>
+  );
 }
 
 /* ---------- X-ray as cards: each tile's UI replaced by its data, at the same size ---------- */

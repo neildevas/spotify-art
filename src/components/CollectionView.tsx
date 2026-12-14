@@ -5,7 +5,7 @@ import { ArtGrid } from './ArtGrid';
 import { ArtistFolders } from './ArtistFolders';
 import { ArtistCards } from './ArtistCards';
 import { Segmented } from './Header';
-import { XraySwitch, useXray, useXrayReset } from './DataView';
+import { Bind, StateNote, Wiring, useXrayMode } from './DataView';
 
 /** Records: your own order (newest on top until you move things), or grouped by artist. */
 export type RecordsView = 'order' | 'artist';
@@ -71,9 +71,10 @@ export function CollectionView({
   onBrowseLikes,
   onArrange,
 }: Props) {
-  useXrayReset(['records', 'artists']);
-  const [xRecords] = useXray('records');
-  const [xArtists] = useXray('artists');
+  const [mRecords] = useXrayMode();
+  const [mArtists] = useXrayMode();
+  const xRecords = mRecords === 'data';
+  const xArtists = mArtists === 'data';
   const collectedIds = new Set(artists.map((a) => a.id));
   const empty = artists.length === 0 && totalRecords === 0;
 
@@ -82,20 +83,28 @@ export function CollectionView({
       <div className="toolbar">
         <motion.h1 className="view-title" initial={{ opacity: 0, x: -8 }} animate={{ opacity: 1, x: 0 }}>
           Your collection
+          <Wiring on={mRecords === 'wiring'}>
           <span className="count">
-            {totalRecords} record{totalRecords === 1 ? '' : 's'} · {artists.length} artist{artists.length === 1 ? '' : 's'}
+            <Bind path="totalRecords" from="records in your collection">{totalRecords}</Bind> record{totalRecords === 1 ? '' : 's'} ·{' '}
+            <Bind path="artists.length" from="your collected artists">{artists.length}</Bind> artist{artists.length === 1 ? '' : 's'}
             {shelf === 'records' && recordsView === 'order' && !query && totalRecords > 1 && ' · drag to arrange'}
           </span>
+          </Wiring>
         </motion.h1>
         <div className="collection-tools">
           {!empty && (
             shelf === 'artists' ? (
-              <Segmented small groupId="artistsSort" value={artistsSort} options={ARTIST_SORTS} onChange={onArtistsSort} />
+              <>
+                <StateNote code="artistsSort" value={artistsSort} />
+                <Segmented small groupId="artistsSort" value={artistsSort} options={ARTIST_SORTS} onChange={onArtistsSort} />
+              </>
             ) : (
-              <Segmented small groupId="recordsView" value={recordsView} options={RECORD_VIEWS} onChange={onRecordsView} />
+              <>
+                <StateNote code="recordsView" value={recordsView} />
+                <Segmented small groupId="recordsView" value={recordsView} options={RECORD_VIEWS} onChange={onRecordsView} />
+              </>
             )
           )}
-          {!empty && <XraySwitch key={shelf} section={shelf === 'artists' ? 'artists' : 'records'} />}
         </div>
       </div>
 
@@ -109,6 +118,7 @@ export function CollectionView({
             { id: 'artists', label: 'Artists' },
           ]}
         />
+        <StateNote code="shelf" value={shelf} />
         {shelf === 'records' && totalRecords > 0 && (
           <label className="record-filter">
             <input
@@ -147,7 +157,9 @@ export function CollectionView({
           animate={{ opacity: 1, y: 0 }}
         >
           {artists.length ? (
-            <ArtistCards artists={artists} onOpenArtist={onOpenArtist} xray={xArtists} />
+            <Wiring on={mArtists === 'wiring'}>
+              <ArtistCards artists={artists} onOpenArtist={onOpenArtist} xray={xArtists} />
+            </Wiring>
           ) : (
             <p className="search-hint">
               No artists yet.{' '}
@@ -166,6 +178,7 @@ export function CollectionView({
         >
           {records.length ? (
             <motion.div key={recordsView} initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
+              <Wiring on={mRecords === 'wiring'}>
               {recordsView === 'artist' ? (
                 <ArtistFolders items={records} tileSize={tileSize} onSelect={onSelect} onOpenArtist={onOpenArtistRef} xray={xRecords} />
               ) : (
@@ -180,6 +193,7 @@ export function CollectionView({
                   onReorder={!query ? (ordered) => onArrange(ordered.map((r) => r.albumId!).filter(Boolean)) : undefined}
                 />
               )}
+              </Wiring>
             </motion.div>
           ) : (
             <p className="search-hint">
