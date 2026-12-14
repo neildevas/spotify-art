@@ -1191,3 +1191,33 @@ span.wire-k-slot { display: inline-block; }
   transform: translateZ(30px); font-size: 10.5px; background: rgba(14,17,22,0.92);
   outline: 1px solid rgba(156,184,224,0.4);
 }
+
+/* Album poster: the cover, untouched, over the data object, on the colour sampled from the cover */
+.poster-room {
+  position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; padding: 3vh 3vw;
+  background: rgba(8, 8, 9, 0.9); backdrop-filter: blur(6px);
+  animation: poster-in 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+@keyframes poster-in { from { opacity: 0; transform: scale(0.98); } }
+.poster {
+  /* sized by the room; everything inside scales with its width (cqw) */
+  container-type: inline-size; margin: 0;
+  height: min(94vh, calc(94vw * 1.5)); aspect-ratio: 2 / 3; max-width: 94vw;
+  box-shadow: 0 40px 120px -30px rgba(0, 0, 0, 0.9); overflow: hidden;
+}
+.poster-sheet { height: 100%; display: flex; flex-direction: column; padding: 6cqw 6cqw 5cqw; gap: 4.5cqw; }
+.poster-ink-light { color: #f6f3ec; }
+.poster-ink-dark { color: #121212; }
+.poster-cover { width: 100%; aspect-ratio: 1; object-fit: contain; display: block; flex-shrink: 0; box-shadow: 0 2cqw 6cqw -2cqw rgba(0, 0, 0, 0.45); }
+.poster-code {
+  flex: 1; min-height: 0; margin: 0; overflow: hidden; white-space: pre-wrap; overflow-wrap: anywhere;
+  font: 400 1.75cqw/1.55 ui-monospace, 'SF Mono', Menlo, monospace; font-variant-ligatures: none;
+  columns: 2; column-gap: 4cqw; column-fill: auto;
+}
+.pc-key, .pc-punct { opacity: 0.55; }
+.pc-str { opacity: 0.95; }
+.pc-lit { opacity: 0.8; }
+.poster-foot { display: flex; justify-content: space-between; align-items: baseline; gap: 4cqw; border-top: 1px solid currentColor; padding-top: 2.4cqw; }
+.poster-title { font-family: var(--serif); font-size: 6cqw; line-height: 1; }
+.poster-meta { font-size: 1.9cqw; letter-spacing: 0.08em; text-transform: uppercase; opacity: 0.75; text-align: right; }
+.poster-close { position: fixed; z-index: 61; }
