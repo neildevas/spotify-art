@@ -5,7 +5,7 @@ import { ArtGrid } from './ArtGrid';
 import { ArtistFolders } from './ArtistFolders';
 import { ArtistCards } from './ArtistCards';
 import { Segmented } from './Header';
-import { Bind, Control, StoryTabs, Wiring, usePreview, useXrayMode } from './DataView';
+import { Bind, StateNote, Wiring, useXrayMode } from './DataView';
 
 /** Records: your own order (newest on top until you move things), or grouped by artist. */
 export type RecordsView = 'order' | 'artist';
@@ -76,29 +76,14 @@ export function CollectionView({
   const xRecords = mRecords === 'data';
   const xArtists = mArtists === 'data';
   const collectedIds = new Set(artists.map((a) => a.id));
-  const isEmpty = artists.length === 0 && totalRecords === 0;
-  // Wiring: each branch below as a story you can preview (your collection stays as it is)
-  const [crate, setCrate] = usePreview<string>();
-  const crateLive = isEmpty ? 'empty' : 'default';
-  const empty = (crate ?? crateLive) === 'empty';
-  const [artistsPick, setArtistsPick] = usePreview<string>();
-  const artistsLive = artists.length ? 'cards' : 'none';
-  const artistsStory = artistsPick ?? artistsLive;
-  const [recordsPick, setRecordsPick] = usePreview<string>();
-  const recordsLive = records.length ? 'grid' : query ? 'nomatch' : 'none';
-  const recordsStory = recordsPick ?? recordsLive;
+  const empty = artists.length === 0 && totalRecords === 0;
 
   return (
     <>
-      <StoryTabs
-        component="CollectionView"
-        stories={[
-          { id: 'default', label: 'Default', when: 'artists.length || totalRecords' },
-          { id: 'empty', label: 'Empty crate', when: '!artists.length && !totalRecords' },
-        ]}
-        live={crateLive}
-        active={crate ?? crateLive}
-        onPick={setCrate}
+      <StateNote
+        className="sn-block"
+        code={'!artists.length && !totalRecords ? <EmptyCrate /> : shelf === "artists" ? <ArtistCards /> : <Records />'}
+        shows={empty ? '<EmptyCrate />' : shelf === 'artists' ? '<ArtistCards />' : '<Records />'}
       />
       <div className="toolbar">
         <motion.h1 className="view-title" initial={{ opacity: 0, x: -8 }} animate={{ opacity: 1, x: 0 }}>
@@ -115,12 +100,12 @@ export function CollectionView({
           {!empty && (
             shelf === 'artists' ? (
               <>
-                <Control name="artistsSort" options={['recent', 'name'] as const} value={artistsSort} live={artistsSort} onPick={(v) => v && onArtistsSort(v)} />
+                <StateNote code="artistsSort" value={artistsSort} />
                 <Segmented small groupId="artistsSort" value={artistsSort} options={ARTIST_SORTS} onChange={onArtistsSort} />
               </>
             ) : (
               <>
-                <Control name="recordsView" options={['order', 'artist'] as const} value={recordsView} live={recordsView} onPick={(v) => v && onRecordsView(v)} />
+                <StateNote code="recordsView" value={recordsView} />
                 <Segmented small groupId="recordsView" value={recordsView} options={RECORD_VIEWS} onChange={onRecordsView} />
               </>
             )
@@ -138,7 +123,7 @@ export function CollectionView({
             { id: 'artists', label: 'Artists' },
           ]}
         />
-        <Control name="shelf" options={['records', 'artists'] as const} value={shelf} live={shelf} onPick={(v) => v && onShelf(v)} />
+        <StateNote code="shelf" value={shelf} />
         {shelf === 'records' && totalRecords > 0 && (
           <label className="record-filter">
             <input
@@ -176,17 +161,8 @@ export function CollectionView({
           initial={{ opacity: 0, y: 8 }}
           animate={{ opacity: 1, y: 0 }}
         >
-          <StoryTabs
-            component="ArtistsShelf"
-            stories={[
-              { id: 'cards', label: 'Cards', when: 'artists.length > 0' },
-              { id: 'none', label: 'No artists', when: 'artists.length === 0' },
-            ]}
-            live={artistsLive}
-            active={artistsStory}
-            onPick={setArtistsPick}
-          />
-          {artistsStory === 'cards' ? (
+          <StateNote className="sn-block" code={'artists.length ? <ArtistCards /> : "No artists yet."'} shows={artists.length ? '<ArtistCards />' : '"No artists yet."'} />
+          {artists.length ? (
             <Wiring on={mArtists === 'wiring'}>
               <ArtistCards artists={artists} onOpenArtist={onOpenArtist} xray={xArtists} />
             </Wiring>
@@ -206,18 +182,12 @@ export function CollectionView({
           initial={{ opacity: 0, y: 8 }}
           animate={{ opacity: 1, y: 0 }}
         >
-          <StoryTabs
-            component="RecordsShelf"
-            stories={[
-              { id: 'grid', label: 'Records', when: 'records.length > 0' },
-              { id: 'nomatch', label: 'No match', when: '!records.length && query' },
-              { id: 'none', label: 'No records', when: '!records.length && !query' },
-            ]}
-            live={recordsLive}
-            active={recordsStory}
-            onPick={setRecordsPick}
+          <StateNote
+            className="sn-block"
+            code={'records.length ? <ArtGrid /> : query ? "Nothing matches…" : "No records yet."'}
+            shows={records.length ? '<ArtGrid />' : query ? '"Nothing matches…"' : '"No records yet."'}
           />
-          {recordsStory === 'grid' ? (
+          {records.length ? (
             <motion.div key={recordsView} initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
               <Wiring on={mRecords === 'wiring'}>
               {recordsView === 'artist' ? (
@@ -238,7 +208,7 @@ export function CollectionView({
             </motion.div>
           ) : (
             <p className="search-hint">
-              {recordsStory === 'nomatch' ? (
+              {query ? (
                 <>
                   Nothing matches “{query}”.{' '}
                   <button className="text-btn inline-link" onClick={() => onQuery('')}>

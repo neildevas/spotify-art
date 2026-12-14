@@ -3,7 +3,7 @@ import { type SavedArtist, savedArtists } from '../collection/store';
 import { usePlayer } from '../player/PlayerContext';
 import type { FavTrack } from '../spotify/types';
 import { HeartIcon } from './DetailOverlay';
-import { Bind, StoryTabs, usePreview } from './DataView';
+import { Bind, StateNote } from './DataView';
 
 type Props = {
   artist: SavedArtist;
@@ -18,10 +18,6 @@ export function FavTracks({ artist, onOpenRecord }: Props) {
   const favs = artist.favTracks ?? [];
   const player = usePlayer();
   const playingId = player.nowPlaying?.trackId;
-  // Wiring: the two branches below, as stories
-  const live = favs.length ? 'tracks' : 'empty';
-  const [pick, setPick] = usePreview<string>();
-  const story = pick ?? live;
 
   const rank = (t: FavTrack, i: number) =>
     t.id === playingId && !player.nowPlaying?.paused ? (
@@ -50,20 +46,11 @@ export function FavTracks({ artist, onOpenRecord }: Props) {
 
   return (
     <div className="fav-setlist">
-      <StoryTabs
-        component="FavTracks"
-        stories={[
-          { id: 'tracks', label: 'With tracks', when: 'favs.length > 0' },
-          { id: 'empty', label: 'Empty', when: 'favs.length === 0' },
-        ]}
-        live={live}
-        active={story}
-        onPick={setPick}
-      />
       <div className="fav-setlist-head">
         <span className="eyebrow">Favourite tracks</span>
       </div>
-      {story === 'tracks' ? (
+      <StateNote className="sn-block" code="favs.length ? <ol>…</ol> : EMPTY_HINT" shows={favs.length ? '<ol>…</ol>' : 'EMPTY_HINT'} />
+      {favs.length ? (
         <ol className="fav-setlist-list">
           {favs.map((t, i) => (
             <motion.li

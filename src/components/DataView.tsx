@@ -50,103 +50,32 @@ export function XraySwitch({ className = '' }: { className?: string }) {
   );
 }
 
-/* ---------- Stories and controls (Wiring): a component's branches and local state, like Storybook ---------- */
-
-/** Whether the app is in Wiring. */
-export function useWiringOn() {
-  return useXrayMode()[0] === 'wiring';
-}
+/* ---------- State (Wiring): the logic behind what's on screen, read-only ---------- */
 
 /**
- * A preview value that only lives while Wiring is on: pick a story or flip a control to see that branch,
- * and it goes back to the real state when you leave Wiring. Nothing in your data changes.
+ * A purple note in Wiring: the state or condition that decides what this part shows, written as in the
+ * code, with its live value. The real UI next to it shows the state itself.
  */
-export function usePreview<T>(): [T | undefined, (v: T | undefined) => void] {
-  const on = useWiringOn();
-  const [value, setValue] = useState<T>();
-  useEffect(() => {
-    if (!on) setValue(undefined);
-  }, [on]);
-  return [on ? value : undefined, setValue];
-}
-
-export type Story = { id: string; label: string; when: string };
-
-/** The tabs above a component in Wiring: one per branch it can render, with the condition behind it. */
-export function StoryTabs({
-  component,
-  stories,
-  live,
-  active,
-  onPick,
-}: {
-  component: string;
-  stories: Story[];
-  /** The branch the real state is in. */
-  live: string;
-  active: string;
-  onPick: (id: string | undefined) => void;
-}) {
-  if (!useWiringOn()) return null;
-  const previewing = active !== live ? stories.find((s) => s.id === active) : undefined;
-  return (
-    <div className="story-tabs" onClick={(e) => e.stopPropagation()}>
-      <span className="story-comp">{`<${component}>`}</span>
-      {stories.map((st) => (
-        <button
-          key={st.id}
-          className={`story-tab${st.id === active ? ' is-active' : ''}`}
-          onClick={() => onPick(st.id === live ? undefined : st.id)}
-          title={st.id === live ? 'The state you are in' : 'Preview this branch (your data stays as it is)'}
-        >
-          <span className="story-label">
-            {st.label}
-            {st.id === live && <i className="story-live" aria-label="live" />}
-          </span>
-          <span className="story-when">{st.when}</span>
-        </button>
-      ))}
-      {previewing && (
-        <span className="story-note">
-          previewing <b>{previewing.label}</b> ·{' '}
-          <button className="story-back" onClick={() => onPick(undefined)}>
-            back to live
-          </button>
-        </span>
-      )}
-    </div>
-  );
-}
-
-/** A piece of local state in Wiring, as a small switch: the live value has a dot, the shown one is lit. */
-export function Control<T extends string | boolean>({
-  name,
-  options,
+export function StateNote({
+  code,
   value,
-  live,
-  onPick,
-  note,
+  shows,
+  className = '',
 }: {
-  name: string;
-  options: readonly T[];
-  /** What the component is showing (a preview, or the live value). */
-  value: T;
-  live: T;
-  /** Pick a value. Previews get `undefined` back when you pick the live one. */
-  onPick: (v: T | undefined) => void;
-  note?: string;
+  code?: string;
+  /** The live value of a piece of state. */
+  value?: unknown;
+  /** For a condition: the branch it's rendering now. */
+  shows?: string;
+  className?: string;
 }) {
-  if (!useWiringOn()) return null;
+  if (useXrayMode()[0] !== 'wiring') return null;
+  const v = value === undefined ? undefined : typeof value === 'string' ? `"${value}"` : value && typeof value === 'object' ? '{…}' : String(value);
   return (
-    <span className="wire-control" onClick={(e) => e.stopPropagation()}>
-      {name && <span className="wc-name">{name}</span>}
-      {options.map((o) => (
-        <button key={String(o)} className={o === value ? 'is-on' : ''} onClick={() => onPick(o === live ? undefined : o)}>
-          {String(o)}
-          {o === live && <i className="story-live" aria-label="live" />}
-        </button>
-      ))}
-      {note && <span className="wc-note">{note}</span>}
+    <span className={`state-note ${className}`} onClick={(e) => e.stopPropagation()}>
+      {code && <span className="sn-code">{code}</span>}
+      {v !== undefined && <span className="sn-value">= {v}</span>}
+      {shows && <span className="sn-value">→ {shows}</span>}
     </span>
   );
 }
