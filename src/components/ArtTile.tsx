@@ -5,7 +5,7 @@ import { useTilt } from '../hooks/useTilt';
 import { PlayButton } from '../player/PlayButton';
 import type { ArtItem } from '../spotify/types';
 import { isPlayable } from '../spotify/api';
-import { Bind, RecordCard, WireOverlay, useWireFilled, useWiring } from './DataView';
+import { Bind, RecordCard, WireOverlay, useWiring } from './DataView';
 
 type Props = {
   item: ArtItem;
@@ -70,7 +70,6 @@ export const ArtTile = memo(function ArtTile({
 
   const { rotateX, rotateY, glare, handlers, reset } = useTilt(9);
   const wiring = useWiring();
-  const [filled] = useWireFilled();
   // Songs carry their album's art; records their own.
   const src = item.details[0]?.startsWith('From ') ? 'track.album' : 'album';
 
@@ -151,8 +150,8 @@ export const ArtTile = memo(function ArtTile({
         {item.rank && <span className="tile-rank"><Bind path="item.rank" from="your top tracks (index + 1)">{item.rank}</Bind></span>}
         {item.tracks && item.tracks.length > 1 && <span className="tile-count">{item.tracks.length} tracks</span>}
         {showMark &&
-          (wiring && !filled ? (
-            // Template: the disc stands for this binding (values filled in: the disc itself)
+          (wiring ? (
+            // Template: the disc stands for this binding
             <span className="tile-collected-wire wire-text" title="collected ← useInCollection(item.record.id)">{'{collected}'}</span>
           ) : (
             <span className="tile-collected" title="In your collection" aria-label="In your collection" />
