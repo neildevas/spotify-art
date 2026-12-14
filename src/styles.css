@@ -1210,14 +1210,21 @@ span.wire-k-slot { display: inline-block; }
 .poster-ink-dark { color: #121212; }
 .poster-cover { width: 100%; aspect-ratio: 1; object-fit: contain; display: block; flex-shrink: 0; box-shadow: 0 2cqw 6cqw -2cqw rgba(0, 0, 0, 0.45); }
 .poster-code {
-  flex: 1; min-height: 0; margin: 0; overflow: hidden; white-space: pre-wrap; overflow-wrap: anywhere;
-  font: 400 1.75cqw/1.55 ui-monospace, 'SF Mono', Menlo, monospace; font-variant-ligatures: none;
-  columns: 2; column-gap: 4cqw; column-fill: auto;
+  --pc: 1.9cqw;
+  flex: 1; min-height: 0; overflow: hidden;
+  display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 2.2cqw; row-gap: 0.35em; align-content: start; align-items: baseline;
+  font: 400 var(--pc)/1.5 ui-monospace, 'SF Mono', Menlo, monospace; font-variant-ligatures: none;
 }
-.pc-key, .pc-punct { opacity: 0.55; }
+.poster-code .pc-key { text-align: right; opacity: 0.55; white-space: nowrap; }
+.pc-val { min-width: 0; overflow-wrap: anywhere; }
+/* The title and artists set as type, inside the object */
+.pc-title { font-family: var(--serif); font-size: 6.4cqw; line-height: 1; letter-spacing: -0.01em; }
+.pc-artists { font-family: var(--serif); font-size: 3.4cqw; line-height: 1.1; }
+.pc-title .pc-str, .pc-artists .pc-str { opacity: 1; }
+.pc-title .pc-punct, .pc-artists .pc-punct { opacity: 0.4; }
+.pc-tracklist { display: grid; grid-template-columns: repeat(3, auto); justify-content: start; column-gap: 1.2ch; padding-left: 2ch; white-space: nowrap; }
+.pc-k, .pc-punct { opacity: 0.55; }
+.pc-line { display: block; }
 .pc-str { opacity: 0.95; }
 .pc-lit { opacity: 0.8; }
-.poster-foot { display: flex; justify-content: space-between; align-items: baseline; gap: 4cqw; border-top: 1px solid currentColor; padding-top: 2.4cqw; }
-.poster-title { font-family: var(--serif); font-size: 6cqw; line-height: 1; }
-.poster-meta { font-size: 1.9cqw; letter-spacing: 0.08em; text-transform: uppercase; opacity: 0.75; text-align: right; }
 .poster-close { position: fixed; z-index: 61; }

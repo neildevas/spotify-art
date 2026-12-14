@@ -39,18 +39,18 @@ export function AlbumPoster({
   };
   const ink = isLight(color) ? 'dark' : 'light';
 
-  // The whole object always fits: the type steps down until nothing is cut off
-  const codeRef = useRef<HTMLPreElement>(null);
+  // The whole object always fits: the small type steps down until nothing is cut off
+  const codeRef = useRef<HTMLDivElement>(null);
   const key = JSON.stringify(value);
   useLayoutEffect(() => {
     const el = codeRef.current;
     if (!el) return;
     const fit = () => {
       let size = 1.9;
-      el.style.fontSize = `${size}cqw`;
-      while (size > 0.8 && (el.scrollHeight > el.clientHeight + 1 || el.scrollWidth > el.clientWidth + 1)) {
+      el.style.setProperty('--pc', `${size}cqw`);
+      while (size > 0.7 && (el.scrollHeight > el.clientHeight + 1 || el.scrollWidth > el.clientWidth + 1)) {
         size -= 0.05;
-        el.style.fontSize = `${size}cqw`;
+        el.style.setProperty('--pc', `${size}cqw`);
       }
     };
     fit();
@@ -58,21 +58,30 @@ export function AlbumPoster({
     return () => window.removeEventListener('resize', fit);
   }, [key]);
 
+  const rows = Object.entries(value).filter(([, v]) => v !== undefined);
   return (
     <div className="poster-room" onClick={onClose}>
       <figure className={`poster poster-ink-${ink}`} style={{ background: color }} onClick={(e) => e.stopPropagation()}>
         <div className="poster-sheet">
-        <img className="poster-cover" src={item.image} alt={`${item.title} artwork`} draggable={false} />
-        <pre className="poster-code" ref={codeRef}>
-          <Code value={value} />
-        </pre>
-        <figcaption className="poster-foot">
-          <span className="poster-title">{item.title}</span>
-          <span className="poster-meta">
-            {item.subtitle}
-            {item.year ? ` · ${item.year}` : ''}
-          </span>
-        </figcaption>
+          <img className="poster-cover" src={item.image} alt={`${item.title} artwork`} draggable={false} />
+          {/* The record's object, without its outer braces: each property a row, keys in one column */}
+          <div className="poster-code" ref={codeRef}>
+            {rows.map(([k, v], i) => (
+              <Fragment key={k}>
+                <span className="pc-key">{k}:</span>
+                <span className={`pc-val pc-${k}`}>
+                  {k === 'tracks' && value.tracks ? (
+                    <Tracks tracks={value.tracks} comma={i < rows.length - 1} />
+                  ) : (
+                    <>
+                      {scalarOrList(v)}
+                      {i < rows.length - 1 && <P>,</P>}
+                    </>
+                  )}
+                </span>
+              </Fragment>
+            ))}
+          </div>
         </div>
       </figure>
       <button className="overlay-close poster-close" onClick={onClose} aria-label="Close poster">
@@ -88,87 +97,44 @@ function isLight(rgb: string) {
   return 0.2126 * r + 0.7152 * g + 0.0722 * b > 150;
 }
 
-/* The object as code: keys and punctuation quiet, values full strength. Lists of objects, one per line. */
-const K = ({ children }: { children: ReactNode }) => <span className="pc-key">{children}</span>;
 const P = ({ children }: { children: ReactNode }) => <span className="pc-punct">{children}</span>;
 
 function scalar(v: unknown): ReactNode {
   if (typeof v === 'string') return <span className="pc-str">"{v}"</span>;
-  if (v === null || v === undefined) return <span className="pc-lit">{String(v)}</span>;
   return <span className="pc-lit">{String(v)}</span>;
 }
 
-function inline(o: Record<string, unknown>): ReactNode {
-  const entries = Object.entries(o).filter(([, v]) => v !== undefined);
+function scalarOrList(v: unknown): ReactNode {
+  if (!Array.isArray(v)) return scalar(v);
   return (
     <>
-      <P>{'{ '}</P>
-      {entries.map(([k, v], i) => (
-        <Fragment key={k}>
-          <K>{k}</K>
-          <P>: </P>
-          {scalar(v)}
-          {i < entries.length - 1 && <P>, </P>}
+      <P>[</P>
+      {v.map((x, j) => (
+        <Fragment key={j}>
+          {scalar(x)}
+          {j < v.length - 1 && <P>, </P>}
         </Fragment>
       ))}
-      <P>{' }'}</P>
+      <P>]</P>
     </>
   );
 }
 
-function Code({ value }: { value: Record<string, unknown> }) {
-  const entries = Object.entries(value).filter(([, v]) => v !== undefined);
+/** One track per line, its fields lined up in columns. */
+function Tracks({ tracks, comma }: { tracks: { rank: number; title: string; duration: string }[]; comma: boolean }) {
   return (
     <>
-      <P>{'{'}</P>
-      {'\n'}
-      {entries.map(([k, v], i) => {
-        const comma = i < entries.length - 1 ? <P>,</P> : null;
-        if (Array.isArray(v)) {
-          const objects = v.some((x) => x && typeof x === 'object');
-          if (!objects)
-            return (
-              <Fragment key={k}>
-                {'  '}<K>{k}</K><P>: [</P>
-                {v.map((x, j) => (
-                  <Fragment key={j}>
-                    {scalar(x)}
-                    {j < v.length - 1 && <P>, </P>}
-                  </Fragment>
-                ))}
-                <P>]</P>
-                {comma}
-                {'\n'}
-              </Fragment>
-            );
-          return (
-            <Fragment key={k}>
-              {'  '}<K>{k}</K><P>: [</P>
-              {'\n'}
-              {v.map((x, j) => (
-                <Fragment key={j}>
-                  {'    '}
-                  {inline(x as Record<string, unknown>)}
-                  {j < v.length - 1 && <P>,</P>}
-                  {'\n'}
-                </Fragment>
-              ))}
-              {'  '}<P>]</P>
-              {comma}
-              {'\n'}
-            </Fragment>
-          );
-        }
-        return (
-          <Fragment key={k}>
-            {'  '}<K>{k}</K><P>: </P>
-            {scalar(v)}
-            {comma}
-            {'\n'}
+      <span className="pc-line"><P>[</P></span>
+      <span className="pc-tracklist">
+        {tracks.map((t, j) => (
+          <Fragment key={j}>
+            <span><P>{'{ '}</P><span className="pc-k">rank</span><P>: </P><span className="pc-lit">{t.rank}</span><P>,</P></span>
+            <span><span className="pc-k">title</span><P>: </P><span className="pc-str">"{t.title}"</span><P>,</P></span>
+            <span><span className="pc-k">duration</span><P>: </P><span className="pc-str">"{t.duration}"</span><P>{' }'}{j < tracks.length - 1 ? ',' : ''}</P></span>
           </Fragment>
-        );
-      })}
-      <P>{'}'}</P>
+        ))}
+      </span>
+      <span className="pc-line"><P>]{comma ? ',' : ''}</P></span>
     </>
   );
 }
