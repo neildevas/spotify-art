@@ -9,6 +9,7 @@ import { useCollection, useSavedArtist } from '../collection/store';
 import { SaveArtistButton } from './SaveArtistButton';
 import { FavTracks } from './FavTracks';
 import { LinerNotes } from './LinerNotes';
+import { SharePanel } from './SharePanel';
 import { ArtistXray, Bind, SearchArtistsXray, StateNote, Wiring, useXrayMode } from './DataView';
 
 const ease = [0.22, 1, 0.36, 1] as const;
@@ -264,7 +265,7 @@ function LoadMore({ onVisible, loading }: { onVisible: () => void; loading: bool
 }
 
 /** The artist's photo, only on their own page. Fades in once loaded; nothing shows if Spotify has none. */
-function ArtistPhoto({ artist }: { artist: Artist }) {
+export function ArtistPhoto({ artist }: { artist: Artist }) {
   const { image } = pickImageSet(artist.images);
   const [loaded, setLoaded] = useState(false);
   if (!image) {
@@ -309,6 +310,9 @@ function ArtistPage({
   const xArtist = mArtist === 'data';
   const xYours = mYours === 'data';
   const xDisco = mDisco === 'data';
+  // The share panel (your page as a config to copy); closes when you leave the page.
+  const [sharing, setSharing] = useState(false);
+  useEffect(() => setSharing(false), [artist.id]);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -333,7 +337,13 @@ function ArtistPage({
         >
           ← {backLabel}
         </motion.button>
+        {saved && (
+          <button className={`artist-share${sharing ? ' is-active' : ''}`} onClick={() => setSharing((v) => !v)}>
+            Share config
+          </button>
+        )}
       </div>
+      {sharing && saved && <SharePanel artist={artist} saved={saved} records={records} onClose={() => setSharing(false)} />}
 
       {/* Big portrait on the left; name and actions line up with its bottom edge.
           In X-ray the portrait shrinks (animated) and the text beside it becomes the data behind it.

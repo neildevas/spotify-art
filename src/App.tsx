@@ -11,6 +11,7 @@ import { AfterRecordProvider } from './player/AfterRecord';
 import { Login } from './components/Login';
 import { SearchView } from './components/SearchView';
 import { type LikeRow, LikesView } from './components/LikesView';
+import { SharedPageView } from './components/SharedPageView';
 import { clearLikes, useLikes } from './hooks/useLikes';
 import {
   type SearchFilter,
@@ -171,6 +172,10 @@ function Wall({ onSignOut }: { onSignOut: () => void }) {
   }, [likes.likes, likes.albums]);
   const likedItems = useMemo(() => likeRows.map((r) => r.item), [likeRows]);
 
+  // Importing an artist config (Collection → Artists → Import): its records, for the album view's ← →.
+  const showImport = view === 'import' && !artist;
+  const [importItems, setImportItems] = useState<ArtItem[]>([]);
+
 
 
 
@@ -199,6 +204,8 @@ function Wall({ onSignOut }: { onSignOut: () => void }) {
       ? [...artistRecords, ...artistAlbums.items]
       : showLikes
       ? likedItems
+      : showImport
+      ? importItems
       : view === 'collection'
       ? collectionItems
       : view === 'tracks'
@@ -354,6 +361,11 @@ function Wall({ onSignOut }: { onSignOut: () => void }) {
               onBrowse={() => setView('search')}
               onBrowseLikes={() => setView('likes')}
               onArrange={setCollectionOrder}
+              onImport={() => {
+                setSelected(null);
+                setView('import');
+                window.scrollTo({ top: 0 });
+              }}
             />
           ) : showLikes ? (
             <LikesView
@@ -367,7 +379,17 @@ function Wall({ onSignOut }: { onSignOut: () => void }) {
               onOpenRecord={setSelected}
               onRefresh={likes.refresh}
             />
-          ) : view === 'search' || view === 'likes' ? (
+          ) : showImport ? (
+            <SharedPageView
+              tileSize={tileSize}
+              backLabel="Collection"
+              onBack={() => setView('collection')}
+              onSelect={setSelected}
+              onOpenAlbum={openAlbum}
+              onItems={setImportItems}
+              onOpenArtist={openSavedArtistFresh}
+            />
+          ) : view === 'search' || view === 'likes' || view === 'import' ? (
             <SearchView
               query={query}
               onQuery={setQuery}

@@ -128,6 +128,14 @@ export const savedArtists = {
   update(id: string, patch: Partial<Pick<SavedArtist, 'note' | 'pinned' | 'favTracks'>>) {
     commitArtists(artists.map((a) => (a.id === id ? { ...a, ...patch } : a)));
   },
+  /** Add songs to an artist's favourites, after the ones already there (no repeats). */
+  importFavs(id: string, tracks: FavTrack[]) {
+    const a = artists.find((x) => x.id === id);
+    if (!a) return;
+    const favs = a.favTracks ?? [];
+    const have = new Set(favs.map((t) => t.id));
+    this.update(id, { favTracks: [...favs, ...tracks.filter((t) => !have.has(t.id))] });
+  },
   toggleFav(id: string, track: FavTrack) {
     const a = artists.find((x) => x.id === id);
     if (!a) return;
@@ -137,6 +145,9 @@ export const savedArtists = {
     });
   },
 };
+
+/** A saved artist right now, outside React. */
+export const getSavedArtist = (id: string) => artists.find((a) => a.id === id);
 
 export function useSavedArtist(id: string | undefined) {
   return useSyncExternalStore(subscribe, () => (id ? artists.find((a) => a.id === id) : undefined));

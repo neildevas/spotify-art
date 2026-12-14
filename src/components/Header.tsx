@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 import type { User } from '../spotify/types';
 import { StateNote, XraySwitch } from './DataView';
 
-export type View = 'collection' | 'likes' | 'artists' | 'albums' | 'tracks' | 'search';
+export type View = 'collection' | 'likes' | 'artists' | 'albums' | 'tracks' | 'search' | 'import';
 
 type Props = {
   view: View;
@@ -27,7 +27,7 @@ export function Header({ view, onView, tileSize, onTileSize, user, onLogout, onL
       <span className="wordmark wordmark-sm">Sleeve</span>
 
       <div className="header-center">
-        <Segmented value={view} options={TABS} onChange={onView} groupId="view" />
+        <Segmented value={view === 'import' ? 'collection' : view} options={TABS} onChange={onView} groupId="view" />
         <StateNote code="view" value={view} className="header-state" />
       </div>
 

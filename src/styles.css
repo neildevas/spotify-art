@@ -1183,3 +1183,38 @@ span.wire-k-slot { display: inline-block; }
 .artist-hero.is-wiring .artist-save { margin-bottom: 26px; }
 .liner-data { font-size: 14px; line-height: 1.6; white-space: pre-wrap; overflow-wrap: anywhere; }
 .liner-data .xj-kv { white-space: pre-wrap; }
+
+/* ---------- Artist config: share your artist page as JSON, import one someone shared ---------- */
+.artist-share, .shared-other { font-size: 13px; color: var(--fg-dim); border: 1px solid var(--line); border-radius: 999px; padding: 6px 14px; transition: color 0.2s, border-color 0.2s; }
+.artist-share:hover, .shared-other:hover, .artist-share.is-active { color: var(--fg); border-color: rgba(255,255,255,0.4); }
+.shared-open { font-size: 13px; padding: 7px 18px; border-radius: 999px; background: var(--fg); color: var(--bg); font-weight: 500; }
+.shared-open:disabled { opacity: 0.35; cursor: default; }
+.share-panel { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr); gap: 28px; align-items: start; margin: 0 0 36px; padding: 24px; border: 1px solid var(--line); border-radius: 12px; background: var(--bg-raised); }
+.share-head { display: flex; flex-direction: column; gap: 12px; }
+.share-head .eyebrow { margin: 0; }
+.share-actions { display: flex; gap: 8px; margin-top: 4px; }
+.share-json .xj { background: rgba(11, 11, 12, 0.88); border: 1px solid rgba(255,255,255,0.08); border-radius: 8px; padding: 14px 16px; font-size: 12px; max-height: 420px; overflow: auto; }
+@media (max-width: 860px) { .share-panel { grid-template-columns: 1fr; } }
+.shared-upload { max-width: 640px; }
+.shared-upload .view-title { margin-bottom: 10px; }
+.shared-upload .liner-hint { margin: 0 0 24px; }
+.shared-paste { display: flex; flex-direction: column; align-items: flex-end; gap: 10px; margin-top: 16px; }
+.shared-paste textarea { width: 100%; resize: vertical; padding: 12px 14px; border-radius: 8px; font-size: 12px; line-height: 1.6; background: var(--bg-raised); color: var(--fg); border: 1px solid var(--line); outline: none; }
+.shared-paste textarea:focus { border-color: rgba(255,255,255,0.3); }
+.shared-pipeline { list-style: none; margin: 0 0 32px; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+.shared-pipeline li { display: flex; flex-direction: column; gap: 4px; padding: 12px 16px 12px 0; color: var(--fg-faint); }
+.shared-pipeline li + li { padding-left: 16px; border-left: 1px solid var(--line); }
+.shared-pipeline .sp-step { font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; }
+.shared-pipeline .sp-what { font-size: 13px; }
+.shared-pipeline li.is-done { color: var(--fg-dim); }
+.shared-pipeline li.is-done .sp-step { color: var(--fg); }
+.shared-pipeline li.is-active .sp-what { color: var(--fg); }
+.shared-data { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); gap: 24px; align-items: start; }
+.shared-data-col { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.shared-data-col .eyebrow { margin: 0; }
+@media (max-width: 760px) { .shared-data { grid-template-columns: 1fr; } }
+.shared-liner { margin: 18px 0 0; padding-top: 18px; grid-template-columns: minmax(0, 1fr) minmax(0, 3fr); gap: 24px; }
+.shared-liner .liner-text { font-size: clamp(20px, 2vw, 26px); cursor: default; }
+.save-bar { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin: -12px 0 32px; padding: 14px 16px; border-radius: 10px; background: var(--bg-raised); border: 1px solid var(--line); }
+.save-bar-what { font-size: 14px; color: var(--fg-dim); }
+.save-bar-actions { display: flex; gap: 8px; }
