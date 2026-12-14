@@ -8,6 +8,7 @@ import { Segmented } from './Header';
 import { useCollection, useSavedArtist } from '../collection/store';
 import { SaveArtistButton } from './SaveArtistButton';
 import { FavTracks } from './FavTracks';
+import { LinerNotes } from './LinerNotes';
 import { ArtistXray, Bind, SearchArtistsXray, StateNote, Wiring, useXrayMode } from './DataView';
 
 const ease = [0.22, 1, 0.36, 1] as const;
@@ -389,7 +390,11 @@ function ArtistPage({
       </header>
       </Wiring>
 
-      {/*{saved && <LinerNotes artist={saved} />}*/}
+      {saved && (
+        <Wiring on={mArtist === 'wiring'}>
+          <LinerNotes artist={saved} data={xArtist} />
+        </Wiring>
+      )}
 
       <StateNote className="sn-block" code="(saved || owned > 0) && <YourRecords />" shows={saved || owned > 0 ? '<YourRecords />' : 'nothing'} />
       {(saved || owned > 0) && (

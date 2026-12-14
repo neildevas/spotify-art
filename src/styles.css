@@ -1181,3 +1181,5 @@ span.wire-k-slot { display: inline-block; }
 /* Slot labels sit below their piece, so give them room */
 .overlay-stage.is-wiring .overlay-actions { row-gap: 40px; padding-bottom: 28px; }
 .artist-hero.is-wiring .artist-save { margin-bottom: 26px; }
+.liner-data { font-size: 14px; line-height: 1.6; white-space: pre-wrap; overflow-wrap: anywhere; }
+.liner-data .xj-kv { white-space: pre-wrap; }

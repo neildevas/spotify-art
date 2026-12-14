@@ -481,6 +481,7 @@ export function ArtistXray({ artist: a, saved }: { artist: Artist; saved?: Saved
     saved: saved
       ? {
           addedAt: ann(saved.addedAt, { comment: dateTime(saved.addedAt) }),
+          note: saved.note ?? null,
           // Each song as stored (FavTrack). There's no liked flag: being in this list is what fills its ♡.
           favTracks: (saved.favTracks ?? []).map((t) => ({
             id: ann(t.id, { comment: 'in favTracks, so ♡ is filled' }),
