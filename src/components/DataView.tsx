@@ -15,13 +15,13 @@ let current: XrayMode = 'ui';
 export function setXrayMode(mode: XrayMode) {
   if (current === mode) return;
   current = mode;
-  // Wiring always opens with the values filled in
-  filled = true;
+  // Wiring always opens as a template
+  filled = false;
   listeners.forEach((l) => l());
 }
 
 /** Wiring: show the bound values in place of their bindings (everywhere). Memory only. */
-let filled = true;
+let filled = false;
 
 export function setWireFilled(on: boolean) {
   if (filled === on) return;
