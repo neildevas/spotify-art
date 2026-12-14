@@ -11,6 +11,7 @@ import { AfterRecordProvider } from './player/AfterRecord';
 import { Login } from './components/Login';
 import { SearchView } from './components/SearchView';
 import { type LikeRow, LikesView } from './components/LikesView';
+import { SharedPageView } from './components/SharedPageView';
 import { clearLikes, useLikes } from './hooks/useLikes';
 import {
   type SearchFilter,
@@ -171,6 +172,11 @@ function Wall({ onSignOut }: { onSignOut: () => void }) {
   }, [likes.likes, likes.albums]);
   const likedItems = useMemo(() => likeRows.map((r) => r.item), [likeRows]);
 
+  // An opened page file: where to go back to, and its records (for the album view's ← →).
+  const [sharedBackTo, setSharedBackTo] = useState<View>('collection');
+  const showShared = view === 'shared' && !artist;
+  const [sharedItems, setSharedItems] = useState<ArtItem[]>([]);
+
 
 
 
@@ -199,6 +205,8 @@ function Wall({ onSignOut }: { onSignOut: () => void }) {
       ? [...artistRecords, ...artistAlbums.items]
       : showLikes
       ? likedItems
+      : showShared
+      ? sharedItems
       : view === 'collection'
       ? collectionItems
       : view === 'tracks'
@@ -311,6 +319,13 @@ function Wall({ onSignOut }: { onSignOut: () => void }) {
             setView('likes');
             window.scrollTo({ top: 0 });
           }}
+          onOpenPage={() => {
+            setSelected(null);
+            setArtist(null);
+            if (view !== 'shared' && view !== 'likes') setSharedBackTo(view);
+            setView('shared');
+            window.scrollTo({ top: 0 });
+          }}
         />
 
         <main className="main" style={{ '--tile': `${tileSize}px` } as React.CSSProperties}>
@@ -367,7 +382,16 @@ function Wall({ onSignOut }: { onSignOut: () => void }) {
               onOpenRecord={setSelected}
               onRefresh={likes.refresh}
             />
-          ) : view === 'search' || view === 'likes' ? (
+          ) : showShared ? (
+            <SharedPageView
+              tileSize={tileSize}
+              backLabel={sharedBackTo === 'search' ? 'Search' : sharedBackTo === 'tracks' ? 'On repeat' : 'Collection'}
+              onBack={() => setView(sharedBackTo)}
+              onSelect={setSelected}
+              onOpenAlbum={openAlbum}
+              onItems={setSharedItems}
+            />
+          ) : view === 'search' || view === 'likes' || view === 'shared' ? (
             <SearchView
               query={query}
               onQuery={setQuery}

@@ -8,6 +8,7 @@ import { Segmented } from './Header';
 import { useCollection, useSavedArtist } from '../collection/store';
 import { SaveArtistButton } from './SaveArtistButton';
 import { FavTracks } from './FavTracks';
+import { buildConfig, downloadConfig } from '../share/artistPage';
 import { ArtistXray, Bind, SearchArtistsXray, StateNote, Wiring, useXrayMode } from './DataView';
 
 const ease = [0.22, 1, 0.36, 1] as const;
@@ -263,7 +264,7 @@ function LoadMore({ onVisible, loading }: { onVisible: () => void; loading: bool
 }
 
 /** The artist's photo, only on their own page. Fades in once loaded; nothing shows if Spotify has none. */
-function ArtistPhoto({ artist }: { artist: Artist }) {
+export function ArtistPhoto({ artist }: { artist: Artist }) {
   const { image } = pickImageSet(artist.images);
   const [loaded, setLoaded] = useState(false);
   if (!image) {
@@ -332,6 +333,15 @@ function ArtistPage({
         >
           ← {backLabel}
         </motion.button>
+        {(saved || owned > 0) && (
+          <button
+            className="artist-export"
+            title="Save this page as a small file of Spotify ids that someone else can open"
+            onClick={() => downloadConfig(buildConfig(artist.id, saved, records), artist.name)}
+          >
+            Export page ↓
+          </button>
+        )}
       </div>
 
       {/* Big portrait on the left; name and actions line up with its bottom edge.

@@ -214,6 +214,9 @@ export const peekSearch = (query: string, types: string, offset = 0) =>
 
 export const getArtist = (id: string) => get<Artist>(`/artists/${id}`, 6 * HOUR);
 
+/** One song, with its album. */
+export const getTrack = (id: string) => get<Track>(`/tracks/${id}`, 6 * HOUR);
+
 /** Full tracklist for one album (first 50 tracks, which covers nearly every record). */
 export const getAlbumTracks = (id: string): Promise<TrackEntry[]> =>
   get<{ tracks: Paging<AlbumTrack> }>(`/albums/${id}`, HOUR).then((a) =>

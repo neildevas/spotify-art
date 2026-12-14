@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 import type { User } from '../spotify/types';
 import { StateNote, XraySwitch } from './DataView';
 
-export type View = 'collection' | 'likes' | 'artists' | 'albums' | 'tracks' | 'search';
+export type View = 'collection' | 'likes' | 'artists' | 'albums' | 'tracks' | 'search' | 'shared';
 
 type Props = {
   view: View;
@@ -14,6 +14,8 @@ type Props = {
   onLogout: () => void;
   /** Open Liked songs (a Spotify extra, kept out of the main tabs). */
   onLikedSongs: () => void;
+  /** Open an exported artist page file. */
+  onOpenPage: () => void;
 };
 
 const TABS: { id: View; label: string }[] = [
@@ -21,7 +23,7 @@ const TABS: { id: View; label: string }[] = [
   { id: 'search', label: 'Search' },
 ];
 
-export function Header({ view, onView, tileSize, onTileSize, user, onLogout, onLikedSongs }: Props) {
+export function Header({ view, onView, tileSize, onTileSize, user, onLogout, onLikedSongs, onOpenPage }: Props) {
   return (
     <header className="header">
       <span className="wordmark wordmark-sm">Sleeve</span>
@@ -43,14 +45,24 @@ export function Header({ view, onView, tileSize, onTileSize, user, onLogout, onL
               aria-label="Size"
             />
           </label>
-        {user && <ProfileMenu user={user} onLikedSongs={onLikedSongs} onLogout={onLogout} />}
+        {user && <ProfileMenu user={user} onLikedSongs={onLikedSongs} onOpenPage={onOpenPage} onLogout={onLogout} />}
       </div>
     </header>
   );
 }
 
 /** Avatar button with a small menu: the extras that don't need a place in the main tabs. */
-function ProfileMenu({ user, onLikedSongs, onLogout }: { user: User; onLikedSongs: () => void; onLogout: () => void }) {
+function ProfileMenu({
+  user,
+  onLikedSongs,
+  onOpenPage,
+  onLogout,
+}: {
+  user: User;
+  onLikedSongs: () => void;
+  onOpenPage: () => void;
+  onLogout: () => void;
+}) {
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
 
@@ -90,6 +102,9 @@ function ProfileMenu({ user, onLikedSongs, onLogout }: { user: User; onLikedSong
             <span className="profile-name">{name}</span>
             <button role="menuitem" onClick={pick(onLikedSongs)}>
               Liked songs
+            </button>
+            <button role="menuitem" onClick={pick(onOpenPage)}>
+              Open a page file
             </button>
             <button role="menuitem" onClick={pick(onLogout)}>
               Sign out
