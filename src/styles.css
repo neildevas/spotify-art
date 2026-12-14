@@ -1240,3 +1240,5 @@ span.wire-k-slot { display: inline-block; }
 /* Import: save the page as yours */
 .save-bar { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin: -12px 0 32px; padding: 14px 16px; border-radius: 10px; background: var(--bg-raised); border: 1px solid var(--line); }
 .save-bar-what { font-size: 14px; color: var(--fg-dim); }
+.artist-topbar-tools { display: flex; align-items: center; gap: 10px; }
+.artist-page-xray .xj { background: rgba(11, 11, 12, 0.88); border: 1px solid rgba(255,255,255,0.08); border-radius: 8px; padding: 16px 18px; font-size: 13px; overflow-x: auto; }

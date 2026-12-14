@@ -9,7 +9,7 @@ import { useCollection, useSavedArtist } from '../collection/store';
 import { SaveArtistButton } from './SaveArtistButton';
 import { FavTracks } from './FavTracks';
 import { GiftPanel } from './GiftPanel';
-import { ArtistXray, Bind, SearchArtistsXray, StateNote, Wiring, useXrayMode } from './DataView';
+import { ArtistPageXray, ArtistXray, Bind, DataLayoutSwitch, useDataLayout, SearchArtistsXray, StateNote, Wiring, useXrayMode } from './DataView';
 
 const ease = [0.22, 1, 0.36, 1] as const;
 
@@ -311,6 +311,9 @@ function ArtistPage({
   const xDisco = mDisco === 'data';
   // The gift panel (note + JSON to send) is open; closes when you leave the page.
   const [gifting, setGifting] = useState(false);
+  // Data: each section on its own, or the whole page as one object.
+  const [layout] = useDataLayout();
+  const oneObject = mArtist === 'data' && layout === 'one';
   useEffect(() => setGifting(false), [artist.id]);
 
   useEffect(() => {
@@ -336,15 +339,23 @@ function ArtistPage({
         >
           ← {backLabel}
         </motion.button>
+        <div className="artist-topbar-tools">
+        <DataLayoutSwitch />
         {(saved || owned > 0) && (
           <button className={`artist-export${gifting ? ' is-active' : ''}`} onClick={() => setGifting((g) => !g)}>
             Gift this page
           </button>
         )}
+        </div>
       </div>
       {gifting && (saved || owned > 0) && (
         <GiftPanel artist={artist} saved={saved} records={records} onClose={() => setGifting(false)} />
       )}
+
+      {oneObject ? (
+        <ArtistPageXray artist={artist} saved={saved} yours={yours} group={group} albums={albums} onSelect={onSelect} />
+      ) : (
+      <>
 
       {/* Big portrait on the left; name and actions line up with its bottom edge.
           In X-ray the portrait shrinks (animated) and the text beside it becomes the data behind it.
@@ -463,6 +474,8 @@ function ArtistPage({
 
       {!albums.loading && !albums.error && albums.items.length === 0 && (
         <p className="empty">Nothing in this category.</p>
+      )}
+      </>
       )}
     </div>
   );

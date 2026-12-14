@@ -465,11 +465,11 @@ export function AlbumXray({
   );
 }
 
-/** The artist header in X-ray: what Spotify says about them and what you've kept. */
-export function ArtistXray({ artist: a, saved }: { artist: Artist; saved?: SavedArtist }) {
+/** What Spotify says about an artist, as the page reads it. */
+function artistFields(a: Artist) {
   // Spotify also sends type, uri and href; the app's Artist type doesn't list them.
   const artist = a as Artist & { type?: string; uri?: string; href?: string; genres?: string[] };
-  const value = {
+  return {
     name: artist.name,
     type: artist.type,
     id: artist.id,
@@ -477,30 +477,151 @@ export function ArtistXray({ artist: a, saved }: { artist: Artist; saved?: Saved
     url: artist.external_urls?.spotify || undefined,
     image: ann(pickImageSet(artist.images ?? []).image, { comment: 'the largest of images[]' }),
     genres: artist.genres?.length ? artist.genres : undefined,
-    // The page reads this as `saved` (useSavedArtist(artist.id)): null until you add them
-    saved: saved
-      ? {
-          addedAt: ann(saved.addedAt, { comment: dateTime(saved.addedAt) }),
-          // Each song as stored (FavTrack). There's no liked flag: being in this list is what fills its ♡.
-          gift: saved.gift ? { ...saved.gift, receivedAt: ann(saved.gift.receivedAt, { comment: dateTime(saved.gift.receivedAt) }) } : null,
-          favTracks: (saved.favTracks ?? []).map((t) => ({
-            id: ann(t.id, { comment: 'in favTracks, so ♡ is filled' }),
-            title: t.title,
-            duration: t.duration,
-            url: t.url,
-            albumId: t.albumId,
-            albumName: t.albumName,
-            image: t.image,
-            thumb: t.thumb ? ann(t.thumb, { comment: 'shows in the row' }) : t.thumb,
-          })),
-        }
-      : null,
   };
+}
+
+/** What you've kept about an artist: the page reads it as `saved` (useSavedArtist(artist.id)), null until you add them. */
+function savedFields(saved?: SavedArtist) {
+  return saved
+    ? {
+        addedAt: ann(saved.addedAt, { comment: dateTime(saved.addedAt) }),
+        gift: saved.gift ? { ...saved.gift, receivedAt: ann(saved.gift.receivedAt, { comment: dateTime(saved.gift.receivedAt) }) } : null,
+        // Each song as stored (FavTrack). There's no liked flag: being in this list is what fills its ♡.
+        favTracks: (saved.favTracks ?? []).map((t) => ({
+          id: ann(t.id, { comment: 'in favTracks, so ♡ is filled' }),
+          title: t.title,
+          duration: t.duration,
+          url: t.url,
+          albumId: t.albumId,
+          albumName: t.albumName,
+          image: t.image,
+          thumb: t.thumb ? ann(t.thumb, { comment: 'shows in the row' }) : t.thumb,
+        })),
+      }
+    : null;
+}
+
+/** The artist header in X-ray: what Spotify says about them and what you've kept. */
+export function ArtistXray({ artist: a, saved }: { artist: Artist; saved?: SavedArtist }) {
+  const value = { ...artistFields(a), saved: savedFields(saved) };
   return (
     <div className="xray-section data-mono">
       <Json value={value} />
       <div className="xa-actions">
         <ArtistToggle artist={a} saved={saved} />
+      </div>
+    </div>
+  );
+}
+
+/* ---------- Data layout: each section on its own, or the whole page as one object ---------- */
+
+export type DataLayout = 'sections' | 'one';
+const layoutListeners = new Set<() => void>();
+/** In memory only, like the mode: a reload opens in sections. */
+let dataLayout: DataLayout = 'sections';
+
+export function useDataLayout(): [DataLayout, (l: DataLayout) => void] {
+  const value = useSyncExternalStore(
+    (l) => {
+      layoutListeners.add(l);
+      return () => layoutListeners.delete(l);
+    },
+    () => dataLayout,
+  );
+  const set = (l: DataLayout) => {
+    if (l === dataLayout) return;
+    dataLayout = l;
+    layoutListeners.forEach((f) => f());
+  };
+  return [value, set];
+}
+
+/** Sections · One object. Only shown in Data. */
+export function DataLayoutSwitch() {
+  const [mode] = useXrayMode();
+  const [layout, set] = useDataLayout();
+  if (mode !== 'data') return null;
+  return (
+    <div className="xray-switch data-layout-switch is-on" role="group" aria-label="Data layout">
+      {(
+        [
+          { id: 'sections', label: 'Sections', title: 'Each part of the page beside where it shows' },
+          { id: 'one', label: 'One object', title: 'The whole page as one nested object' },
+        ] as const
+      ).map((o) => (
+        <button key={o.id} className={o.id === layout ? 'is-active' : ''} aria-pressed={o.id === layout} title={o.title} onClick={() => set(o.id)}>
+          {o.label}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+/** A release as the grids read it (title, year, type, size, owned, art). Clicking opens it. */
+function releaseLine(it: ArtItem, owned: Set<string>, onSelect: (it: ArtItem) => void) {
+  return ann(
+    {
+      title: it.title,
+      year: it.year,
+      type: it.record?.type,
+      totalTracks: it.record?.totalTracks,
+      inCollection: it.record ? owned.has(it.record.id) : undefined,
+      thumb: it.thumb || undefined,
+      image: it.image || undefined,
+    },
+    { onClick: () => onSelect(it) },
+  );
+}
+
+/** The artist page in Data, as one object: everything each section reads, nested. */
+export function ArtistPageXray({
+  artist,
+  saved,
+  yours,
+  group,
+  albums,
+  onSelect,
+}: {
+  artist: Artist;
+  saved?: SavedArtist;
+  yours: ArtItem[];
+  group: string;
+  albums: { items: ArtItem[]; loading: boolean; error: Error | null; hasMore: boolean; loadMore: () => void };
+  onSelect: (it: ArtItem) => void;
+}) {
+  const records = useCollection();
+  const owned = new Set(records.map((r) => r.id));
+  const more =
+    albums.hasMore ? (
+      <button className="xa-link-plain" onClick={albums.loadMore} disabled={albums.loading}>
+        {albums.loading ? '…loading' : '…load more'}
+      </button>
+    ) : undefined;
+  const value = {
+    artist: artistFields(artist),
+    saved: savedFields(saved),
+    // Your records by them, oldest release first
+    yours: yours.map((it) => releaseLine(it, owned, onSelect)),
+    // The discography, as far as it's loaded
+    albums: {
+      group,
+      items: albums.error
+        ? { error: albums.error.message }
+        : albums.loading && !albums.items.length
+          ? loading
+          : ann(
+              albums.items.map((it) => releaseLine(it, owned, onSelect)),
+              { more },
+            ),
+      hasMore: albums.hasMore,
+    },
+  };
+  return (
+    <div className="xray-section data-mono artist-page-xray">
+      <Json name="page" value={value} />
+      <div className="xa-actions">
+        <ArtistToggle artist={artist} saved={saved} />
       </div>
     </div>
   );
