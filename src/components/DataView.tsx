@@ -404,7 +404,6 @@ export function AlbumXray({
   onArtist,
   suggest,
   fav,
-  onPoster,
 }: {
   item: ArtItem;
   tracks: TrackEntry[] | null;
@@ -417,8 +416,6 @@ export function AlbumXray({
   suggest?: ReactNode;
   /** Favourite track ids, when the record's artist is collected (the record view's hearts read these). */
   fav?: { ids: Set<string> };
-  /** Open the record as a poster. */
-  onPoster?: () => void;
 }) {
   const value = {
     rank: item.rank || undefined,
@@ -463,7 +460,6 @@ export function AlbumXray({
         <a href={item.url} target="_blank" rel="noreferrer">
           open in Spotify ↗
         </a>
-        {onPoster && <button onClick={onPoster}>poster</button>}
       </div>
     </div>
   );

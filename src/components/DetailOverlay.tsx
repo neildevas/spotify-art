@@ -1,5 +1,5 @@
 import { motion } from 'framer-motion';
-import { isValidElement, useEffect, useRef, useState } from 'react';
+import { isValidElement, useEffect, useRef } from 'react';
 import { useAlbumTracks } from '../hooks/useAlbumTracks';
 import { PlayButton } from '../player/PlayButton';
 import { usePlayer } from '../player/PlayerContext';
@@ -12,7 +12,6 @@ import type { ArtItem } from '../spotify/types';
 import { isPlayable } from '../spotify/api';
 import { AlbumXray, Bind, StateNote, Wiring, XraySwitch, useXrayMode } from './DataView';
 import { useInCollection } from '../collection/store';
-import { AlbumPoster } from './AlbumPoster';
 
 /** Where each line of item.details comes from, for the Wiring view */
 function detailFrom(src: 'track' | 'album', i: number) {
@@ -56,8 +55,6 @@ export function DetailOverlay({ item, onClose, onStep, onArtist }: Props) {
   const inCollection = useInCollection(item.record?.id);
 
   const color = useDominantColor(item.thumb);
-  // The record as a poster: its cover over its data object
-  const [poster, setPoster] = useState(false);
   // Same hover tilt + glare as the grid tiles, a little gentler at this size.
   const tilt = useTilt(6);
 
@@ -131,7 +128,6 @@ export function DetailOverlay({ item, onClose, onStep, onArtist }: Props) {
             onPlay={(i) => player.playAlbum(item.albumId!, i)}
             onArtist={onArtist}
             suggest={isPlayable(item) && item.record ? <SuggestNextButton record={item.record} plain /> : undefined}
-            onPoster={() => setPoster(true)}
             fav={favArtist ? { ids: favIds } : undefined}
           />
         )}
@@ -258,11 +254,6 @@ export function DetailOverlay({ item, onClose, onStep, onArtist }: Props) {
                   Open in Spotify ↗
                 </a>
               </Bind>
-              {mode === 'ui' && (
-                <button className="btn-ghost" onClick={() => setPoster(true)}>
-                  Poster
-                </button>
-              )}
               {item.record && mode === 'wiring' && (
                 <div className="wire-state-row">
                   <StateNote code={'inCollection ? "✓ In your collection" : "+ Add record"'} shows={inCollection ? '"✓ In your collection"' : '"+ Add record"'} />
@@ -287,7 +278,6 @@ export function DetailOverlay({ item, onClose, onStep, onArtist }: Props) {
       </Wiring>
 
       <XraySwitch className="overlay-xray" />
-      {poster && <AlbumPoster item={item} tracks={tracklist} color={color ?? 'rgb(30,30,34)'} onClose={() => setPoster(false)} />}
       <button className="overlay-close" onClick={onClose} aria-label="Close">
         ×
       </button>
