@@ -3,7 +3,7 @@ import { collection, useInCollection } from '../collection/store';
 import type { Like } from '../hooks/useLikes';
 import { usePlayer } from '../player/PlayerContext';
 import type { ArtItem } from '../spotify/types';
-import { Bind, JsonInline, StateNote, Wiring, useXrayMode } from './DataView';
+import { Bind, JsonKV, StateNote, Wiring, useXrayMode } from './DataView';
 
 export type LikeRow = { like: Like; item: ArtItem };
 
@@ -75,7 +75,6 @@ export function LikesView({ rows, total, loading, refreshing, error, backLabel, 
         <p className="search-hint">No liked songs on Spotify yet.</p>
       ) : (
         <div className="likes-table" role="table" aria-label="Your liked songs">
-          {mode !== 'data' && (
           <div className="likes-row likes-head" role="row">
             <span>#</span>
             <span />
@@ -84,7 +83,6 @@ export function LikesView({ rows, total, loading, refreshing, error, backLabel, 
             <span>Time</span>
             <span />
           </div>
-          )}
           {rows.map((r, i) => (
             <LikeItem
               key={r.like.trackId}
@@ -133,18 +131,33 @@ function LikeItem({
   if (data)
     return (
       <div className="likes-row likes-row-data data-mono" role="row" tabIndex={0} onClick={onOpenRecord} onKeyDown={(e) => e.key === 'Enter' && onOpenRecord()} title={`Open ${record.name}`}>
+        {/* The row's data, set in the same columns as the row it replaces */}
         <span className="likes-n">{n}</span>
-        <JsonInline
-          value={{
-            like: { name: like.name, artists: like.artists, duration: like.duration },
-            record: { name: record.name, type: record.type },
-            thumb: item.thumb || null,
-            owned: !!owned,
-          }}
-        />
-        <button className="xa-link likes-data-action" onClick={toggle}>
-          {owned ? 'remove record' : 'add record'}
-        </button>
+        <span className="likes-data-cell likes-data-song">
+          <JsonKV k="like.name" v={like.name} />
+          <JsonKV k="like.artists" v={like.artists} />
+          <JsonKV k="like.duration" v={like.duration} />
+        </span>
+        <span className="likes-data-cell">
+          <JsonKV k="record.name" v={record.name} />
+          <JsonKV k="record.type" v={record.type} />
+          {item.thumb ? (
+            <span className="xj xj-kv">
+              <span className="j-key">item.thumb</span>:{' '}
+              <a className="j-str j-url" href={item.thumb} target="_blank" rel="noreferrer" onClick={(e) => e.stopPropagation()}>
+                "{item.thumb}" ↗
+              </a>
+            </span>
+          ) : (
+            <JsonKV k="item.thumb" v={null} />
+          )}
+        </span>
+        <span className="likes-data-cell likes-data-end">
+          <JsonKV k="owned" v={!!owned} />
+          <button className="likes-data-action" onClick={toggle}>
+            {owned ? 'remove record' : 'add record'}
+          </button>
+        </span>
       </div>
     );
   return (

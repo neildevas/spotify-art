@@ -829,10 +829,15 @@ img.np-link:hover { transform: scale(1.06); }
 .likes-add.is-in:hover .when-idle { display: none; }
 .likes-add.is-in:hover .when-hover { display: inline; }
 .likes-add.is-in:hover { color: var(--fg); border-color: rgba(255,255,255,0.4); }
-/* Liked songs in Data: each row holds its data on one line */
-.likes-row-data { grid-template-columns: 36px minmax(0, 1fr) auto; }
-.likes-row-data .xj { font-size: 12.5px; line-height: 1.6; white-space: normal; }
-.likes-data-action { justify-self: end; font: 400 12px ui-monospace, 'SF Mono', Menlo, monospace; color: var(--fg); text-decoration: underline; text-underline-offset: 3px; }
+/* Liked songs in Data: each row holds its data, one property per line */
+.likes-row-data { align-items: start; padding-top: 12px; padding-bottom: 12px; border-bottom: 1px solid var(--line); border-radius: 0; }
+.likes-row-data .likes-n { padding-top: 1px; }
+.likes-data-cell { display: flex; flex-direction: column; gap: 3px; min-width: 0; font-size: 12px; }
+.likes-data-cell .xj-kv { font-size: 12px; line-height: 1.5; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.likes-data-cell .j-url { font-size: 12px; text-decoration: underline; text-underline-offset: 3px; }
+.likes-data-song { grid-column: 2 / 4; }
+.likes-data-end { grid-column: 5 / 7; align-items: flex-end; }
+.likes-data-action { font: 400 12px ui-monospace, 'SF Mono', Menlo, monospace; color: var(--fg); text-decoration: underline; text-underline-offset: 3px; }
 .likes-state { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 12px; }
 .likes-loading { padding: 16px 10px; font-size: 13px; color: var(--fg-faint); }
 @media (max-width: 860px) {

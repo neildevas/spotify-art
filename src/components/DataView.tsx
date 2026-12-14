@@ -682,6 +682,15 @@ export function JsonInline({ value }: { value: unknown }) {
   return <span className="xj">{inline(value)}</span>;
 }
 
+/** One property on its own line: `key: value`, coloured like the JSON blocks. */
+export function JsonKV({ k, v }: { k: string; v: unknown }) {
+  return (
+    <span className="xj xj-kv">
+      <span className="j-key">{k}</span>: {inline(v)}
+    </span>
+  );
+}
+
 /** Search artists as data, laid out like the UI's list: one row per artist, its data on one line. */
 export function SearchArtistsXray({
   artists,
