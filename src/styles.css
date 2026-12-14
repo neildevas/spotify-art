@@ -1217,9 +1217,15 @@ span.wire-k-slot { display: inline-block; }
 }
 .poster-code .pc-key { text-align: right; opacity: 0.55; white-space: nowrap; }
 .pc-val { min-width: 0; overflow-wrap: anywhere; }
-.pc-tracklist { display: grid; grid-template-columns: repeat(3, auto); justify-content: start; column-gap: 1.2ch; padding-left: 2ch; white-space: nowrap; }
+.pc-rows { display: grid; justify-content: start; column-gap: 1.2ch; padding-left: 2ch; white-space: nowrap; }
 .pc-k, .pc-punct { opacity: 0.55; }
 .pc-line { display: block; }
 .pc-str { opacity: 0.95; }
 .pc-lit { opacity: 0.8; }
 .poster-close { position: fixed; z-index: 61; }
+
+/* Artist poster: the photo, then a row of their records, each cover whole */
+.poster-cover-empty { background: rgba(0, 0, 0, 0.15); }
+.poster-artist .poster-cover { width: 78%; align-self: center; }
+.poster-covers { display: grid; grid-template-columns: repeat(6, 1fr); gap: 1.6cqw; flex-shrink: 0; margin-top: -1.5cqw; }
+.poster-covers img { width: 100%; aspect-ratio: 1; object-fit: contain; display: block; box-shadow: 0 1cqw 3cqw -1cqw rgba(0, 0, 0, 0.4); }
