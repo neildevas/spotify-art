@@ -481,7 +481,17 @@ export function ArtistXray({ artist: a, saved }: { artist: Artist; saved?: Saved
     saved: saved
       ? {
           addedAt: ann(saved.addedAt, { comment: dateTime(saved.addedAt) }),
-          favTracks: (saved.favTracks ?? []).map((t) => ({ title: t.title, album: t.albumName })),
+          // Each song as stored (FavTrack). There's no liked flag: being in this list is what fills its ♡.
+          favTracks: (saved.favTracks ?? []).map((t) => ({
+            id: ann(t.id, { comment: 'in favTracks, so ♡ is filled' }),
+            title: t.title,
+            duration: t.duration,
+            url: t.url,
+            albumId: t.albumId,
+            albumName: t.albumName,
+            image: t.image,
+            thumb: t.thumb ? ann(t.thumb, { comment: 'shows in the row' }) : t.thumb,
+          })),
         }
       : null,
   };
