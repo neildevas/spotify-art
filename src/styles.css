@@ -1183,3 +1183,11 @@ span.wire-k-slot { display: inline-block; }
 .artist-hero.is-wiring .artist-save { margin-bottom: 26px; }
 .liner-data { font-size: 14px; line-height: 1.6; white-space: pre-wrap; overflow-wrap: anywhere; }
 .liner-data .xj-kv { white-space: pre-wrap; }
+
+/* Wiring: the collected disc on a tile becomes its binding */
+.tile-collected-wire {
+  /* top right: in Wiring the captions take the bottom of the tile */
+  position: absolute; right: 8px; top: 8px; z-index: 5; pointer-events: none;
+  transform: translateZ(30px); font-size: 10.5px; background: rgba(14,17,22,0.92);
+  outline: 1px solid rgba(156,184,224,0.4);
+}

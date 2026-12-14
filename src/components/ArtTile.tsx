@@ -149,7 +149,13 @@ export const ArtTile = memo(function ArtTile({
 
         {item.rank && <span className="tile-rank"><Bind path="item.rank" from="your top tracks (index + 1)">{item.rank}</Bind></span>}
         {item.tracks && item.tracks.length > 1 && <span className="tile-count">{item.tracks.length} tracks</span>}
-        {showMark && <span className="tile-collected" title="In your collection" aria-label="In your collection" />}
+        {showMark &&
+          (wiring ? (
+            // Template: the disc stands for this binding
+            <span className="tile-collected-wire wire-text" title="collected ← useInCollection(item.record.id)">{'{collected}'}</span>
+          ) : (
+            <span className="tile-collected" title="In your collection" aria-label="In your collection" />
+          ))}
         {onCollectArtist && item.artists?.[0] && (
           // A single record can grow into the whole artist
           <span

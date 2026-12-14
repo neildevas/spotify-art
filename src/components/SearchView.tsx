@@ -400,7 +400,14 @@ function ArtistPage({
         <section className="your-records">
           <div className="section-head">
             <h2>
-              Your records {owned > 0 && <span className="count">{owned} in your collection</span>}
+              Your records{' '}
+              {owned > 0 && (
+                <Wiring on={mYours === 'wiring'}>
+                  <span className="count">
+                    <Bind path="yours.length" from="your records by them">{owned}</Bind> in your collection
+                  </span>
+                </Wiring>
+              )}
             </h2>
           </div>
           {owned ? (
