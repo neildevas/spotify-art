@@ -9,6 +9,8 @@ import { useCollection, useSavedArtist } from '../collection/store';
 import { SaveArtistButton } from './SaveArtistButton';
 import { FavTracks } from './FavTracks';
 import { LinerNotes } from './LinerNotes';
+import { ArtistPoster } from './AlbumPoster';
+import { useDominantColor } from '../hooks/useDominantColor';
 import { ArtistXray, Bind, SearchArtistsXray, StateNote, Wiring, useXrayMode } from './DataView';
 
 const ease = [0.22, 1, 0.36, 1] as const;
@@ -309,6 +311,9 @@ function ArtistPage({
   const xArtist = mArtist === 'data';
   const xYours = mYours === 'data';
   const xDisco = mDisco === 'data';
+  // The artist as a poster: photo, records, and their object
+  const [poster, setPoster] = useState(false);
+  const posterColor = useDominantColor(pickImageSet(artist.images).thumb || undefined);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -323,6 +328,16 @@ function ArtistPage({
 
   return (
     <div className="artist-page">
+      {poster && (
+        <ArtistPoster
+          artist={artist}
+          saved={saved}
+          yours={yours}
+          releases={albums.items}
+          color={posterColor ?? 'rgb(30,30,34)'}
+          onClose={() => setPoster(false)}
+        />
+      )}
 
       <div className="artist-topbar">
         <motion.button
@@ -380,6 +395,11 @@ function ArtistPage({
             <Bind path="saved" from="your collected artists, by artist.id" kind="slot">
               <SaveArtistButton artist={artist} />
             </Bind>
+            {mArtist === 'ui' && (
+              <button className="btn-ghost" onClick={() => setPoster(true)}>
+                Poster
+              </button>
+            )}
             <StateNote code={'saved ? "✓ In your collection" : "+ Add artist"'} shows={saved ? '"✓ In your collection"' : '"+ Add artist"'} />
             {!saved && <span className="liner-hint">Add them to keep their card in your collection and heart favourite tracks.</span>}
           </div>
