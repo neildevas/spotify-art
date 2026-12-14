@@ -15,13 +15,13 @@ let current: XrayMode = 'ui';
 export function setXrayMode(mode: XrayMode) {
   if (current === mode) return;
   current = mode;
-  // Wiring always opens as a template
-  filled = false;
+  // Wiring always opens with the values filled in
+  filled = true;
   listeners.forEach((l) => l());
 }
 
 /** Wiring: show the bound values in place of their bindings (everywhere). Memory only. */
-let filled = false;
+let filled = true;
 
 export function setWireFilled(on: boolean) {
   if (filled === on) return;
@@ -74,8 +74,8 @@ export function useXrayMode(): [XrayMode, (m: XrayMode) => void] {
 
 const MODES: { id: XrayMode; label: string; title: string }[] = [
   { id: 'ui', label: 'UI', title: 'The section as designed' },
-  { id: 'data', label: 'Data', title: 'Show the data behind each part' },
   { id: 'wiring', label: 'Wiring', title: 'Label each piece with the data it reads' },
+  { id: 'data', label: 'Data', title: 'Show the data behind each part' },
 ];
 
 /** The X-ray switch (UI · Wiring · Data). It sets the mode for the whole app. */
