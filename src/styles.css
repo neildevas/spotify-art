@@ -1217,11 +1217,6 @@ span.wire-k-slot { display: inline-block; }
 }
 .poster-code .pc-key { text-align: right; opacity: 0.55; white-space: nowrap; }
 .pc-val { min-width: 0; overflow-wrap: anywhere; }
-/* The title and artists set as type, inside the object */
-.pc-title { font-family: var(--serif); font-size: 6.4cqw; line-height: 1; letter-spacing: -0.01em; }
-.pc-artists { font-family: var(--serif); font-size: 3.4cqw; line-height: 1.1; }
-.pc-title .pc-str, .pc-artists .pc-str { opacity: 1; }
-.pc-title .pc-punct, .pc-artists .pc-punct { opacity: 0.4; }
 .pc-tracklist { display: grid; grid-template-columns: repeat(3, auto); justify-content: start; column-gap: 1.2ch; padding-left: 2ch; white-space: nowrap; }
 .pc-k, .pc-punct { opacity: 0.55; }
 .pc-line { display: block; }
