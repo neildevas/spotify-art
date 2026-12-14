@@ -677,6 +677,11 @@ export function SearchSectionXray({
   return <Json name={name} value={value} className="xray-section xj-block" />;
 }
 
+/** A value on one line, coloured like the JSON blocks: for rows of data in a list. */
+export function JsonInline({ value }: { value: unknown }) {
+  return <span className="xj">{inline(value)}</span>;
+}
+
 /** Search artists as data, laid out like the UI's list: one row per artist, its data on one line. */
 export function SearchArtistsXray({
   artists,

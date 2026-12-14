@@ -829,6 +829,11 @@ img.np-link:hover { transform: scale(1.06); }
 .likes-add.is-in:hover .when-idle { display: none; }
 .likes-add.is-in:hover .when-hover { display: inline; }
 .likes-add.is-in:hover { color: var(--fg); border-color: rgba(255,255,255,0.4); }
+/* Liked songs in Data: each row holds its data on one line */
+.likes-row-data { grid-template-columns: 36px minmax(0, 1fr) auto; }
+.likes-row-data .xj { font-size: 12.5px; line-height: 1.6; white-space: normal; }
+.likes-data-action { justify-self: end; font: 400 12px ui-monospace, 'SF Mono', Menlo, monospace; color: var(--fg); text-decoration: underline; text-underline-offset: 3px; }
+.likes-state { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 12px; }
 .likes-loading { padding: 16px 10px; font-size: 13px; color: var(--fg-faint); }
 @media (max-width: 860px) {
   .likes-row { grid-template-columns: 48px minmax(0, 1fr) auto; }
