@@ -396,7 +396,6 @@ function ArtistPage({
         </Wiring>
       )}
 
-      <StateNote className="sn-block" code="(saved || owned > 0) && <YourRecords />" shows={saved || owned > 0 ? '<YourRecords />' : 'nothing'} />
       {(saved || owned > 0) && (
         <section className="your-records">
           <div className="section-head">
@@ -404,7 +403,6 @@ function ArtistPage({
               Your records {owned > 0 && <span className="count">{owned} in your collection</span>}
             </h2>
           </div>
-          <StateNote className="sn-block" code={'owned ? <ArtGrid /> : "None of their records…"'} shows={owned ? '<ArtGrid />' : '"None of their records…"'} />
           {owned ? (
             <Wiring on={mYours === 'wiring'}>
               <ArtGrid items={yours} loading={false} tileSize={tileSize} onSelect={onSelect} xray={xYours} />

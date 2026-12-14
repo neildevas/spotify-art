@@ -80,11 +80,6 @@ export function CollectionView({
 
   return (
     <>
-      <StateNote
-        className="sn-block"
-        code={'!artists.length && !totalRecords ? <EmptyCrate /> : shelf === "artists" ? <ArtistCards /> : <Records />'}
-        shows={empty ? '<EmptyCrate />' : shelf === 'artists' ? '<ArtistCards />' : '<Records />'}
-      />
       <div className="toolbar">
         <motion.h1 className="view-title" initial={{ opacity: 0, x: -8 }} animate={{ opacity: 1, x: 0 }}>
           Your collection
@@ -161,7 +156,6 @@ export function CollectionView({
           initial={{ opacity: 0, y: 8 }}
           animate={{ opacity: 1, y: 0 }}
         >
-          <StateNote className="sn-block" code={'artists.length ? <ArtistCards /> : "No artists yet."'} shows={artists.length ? '<ArtistCards />' : '"No artists yet."'} />
           {artists.length ? (
             <Wiring on={mArtists === 'wiring'}>
               <ArtistCards artists={artists} onOpenArtist={onOpenArtist} xray={xArtists} />
@@ -182,11 +176,6 @@ export function CollectionView({
           initial={{ opacity: 0, y: 8 }}
           animate={{ opacity: 1, y: 0 }}
         >
-          <StateNote
-            className="sn-block"
-            code={'records.length ? <ArtGrid /> : query ? "Nothing matches…" : "No records yet."'}
-            shows={records.length ? '<ArtGrid />' : query ? '"Nothing matches…"' : '"No records yet."'}
-          />
           {records.length ? (
             <motion.div key={recordsView} initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
               <Wiring on={mRecords === 'wiring'}>

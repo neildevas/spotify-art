@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { type SavedArtist, savedArtists } from '../collection/store';
-import { Bind, JsonKV, StateNote } from './DataView';
+import { Bind, JsonKV } from './DataView';
 
 /**
  * Your own words about the artist, only on their page. Click to write; saves when you click away.
@@ -34,7 +34,6 @@ export function LinerNotes({ artist, data = false }: { artist: SavedArtist; data
         <span className="liner-hint">
           {editing ? 'Saves when you click away · Esc to cancel' : 'Your own words, only on this page.'}
         </span>
-        <StateNote code="editing ? <textarea> : <button>" shows={editing ? '<textarea>' : '<button>'} />
       </div>
       {data ? (
         <span className="liner-data data-mono">

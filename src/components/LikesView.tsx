@@ -64,10 +64,6 @@ export function LikesView({ rows, total, loading, refreshing, error, backLabel, 
 
       {mode === 'wiring' && (
         <div className="likes-state">
-          <StateNote
-            code={'!loading && !error && !rows.length ? "No liked songs on Spotify yet." : <LikesTable />'}
-            shows={showEmpty ? '"No liked songs on Spotify yet."' : '<LikesTable />'}
-          />
           <StateNote code={'each row: owned ? "✓ In your collection" : "+ Add record"'} />
         </div>
       )}

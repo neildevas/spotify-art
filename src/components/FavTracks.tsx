@@ -3,7 +3,7 @@ import { type SavedArtist, savedArtists } from '../collection/store';
 import { usePlayer } from '../player/PlayerContext';
 import type { FavTrack } from '../spotify/types';
 import { HeartIcon } from './DetailOverlay';
-import { Bind, StateNote } from './DataView';
+import { Bind } from './DataView';
 
 type Props = {
   artist: SavedArtist;
@@ -49,7 +49,6 @@ export function FavTracks({ artist, onOpenRecord }: Props) {
       <div className="fav-setlist-head">
         <span className="eyebrow">Favourite tracks</span>
       </div>
-      <StateNote className="sn-block" code="favs.length ? <ol>…</ol> : EMPTY_HINT" shows={favs.length ? '<ol>…</ol>' : 'EMPTY_HINT'} />
       {favs.length ? (
         <ol className="fav-setlist-list">
           {favs.map((t, i) => (
