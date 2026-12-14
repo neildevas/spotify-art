@@ -31,7 +31,7 @@ export function SharePanel({
   return (
     <motion.section className="share-panel" initial={{ opacity: 0, y: -6 }} animate={{ opacity: 1, y: 0 }}>
       <div className="share-head">
-        <span className="eyebrow">Artist config</span>
+        <span className="eyebrow">Share your artist page</span>
         <span className="liner-hint">Your page for {artist.name} as Spotify ids and your notes. Paste it in Collection → Artists → Import.</span>
         <div className="share-actions">
           <button className="shared-open" onClick={copy}>

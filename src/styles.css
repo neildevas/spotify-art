@@ -1218,3 +1218,5 @@ span.wire-k-slot { display: inline-block; }
 .save-bar { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin: -12px 0 32px; padding: 14px 16px; border-radius: 10px; background: var(--bg-raised); border: 1px solid var(--line); }
 .save-bar-what { font-size: 14px; color: var(--fg-dim); }
 .save-bar-actions { display: flex; gap: 8px; }
+.artist-share-btn.is-active { border-color: rgba(255,255,255,0.5); color: var(--fg); }
+.artist-page > .share-panel { margin-top: -8px; }

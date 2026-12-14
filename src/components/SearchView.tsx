@@ -337,13 +337,7 @@ function ArtistPage({
         >
           ← {backLabel}
         </motion.button>
-        {saved && (
-          <button className={`artist-share${sharing ? ' is-active' : ''}`} onClick={() => setSharing((v) => !v)}>
-            Share config
-          </button>
-        )}
       </div>
-      {sharing && saved && <SharePanel artist={artist} saved={saved} records={records} onClose={() => setSharing(false)} />}
 
       {/* Big portrait on the left; name and actions line up with its bottom edge.
           In X-ray the portrait shrinks (animated) and the text beside it becomes the data behind it.
@@ -391,6 +385,11 @@ function ArtistPage({
               <SaveArtistButton artist={artist} />
             </Bind>
             <StateNote code={'saved ? "✓ In your collection" : "+ Add artist"'} shows={saved ? '"✓ In your collection"' : '"+ Add artist"'} />
+            {saved && (
+              <button className={`btn-ghost artist-share-btn${sharing ? ' is-active' : ''}`} aria-expanded={sharing} onClick={() => setSharing((v) => !v)}>
+                Share your artist page
+              </button>
+            )}
             {!saved && <span className="liner-hint">Add them to keep their card in your collection and heart favourite tracks.</span>}
           </div>
           {saved && (
@@ -399,6 +398,8 @@ function ArtistPage({
         </div>
       </header>
       </Wiring>
+
+      {sharing && saved && <SharePanel artist={artist} saved={saved} records={records} onClose={() => setSharing(false)} />}
 
       {saved && (
         <Wiring on={mArtist === 'wiring'}>
