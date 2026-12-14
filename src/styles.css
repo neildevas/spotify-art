@@ -1089,15 +1089,14 @@ img.np-link:hover { transform: scale(1.06); }
 .xj-card-actions { position: sticky; bottom: -10px; margin: 8px -12px -10px; padding: 6px 12px 8px; background: var(--bg-raised); border-top: 1px solid rgba(255,255,255,0.06); font-family: ui-monospace, 'SF Mono', Menlo, monospace; font-size: 11px; }
 .xj-card-actions button { color: var(--fg); text-decoration: underline; text-underline-offset: 3px; }
 .xj-action .xa-link-plain { font: inherit; }
-/* Album view Data: the JSON sits over the stage and the cover and text are hidden in place. Nothing moves,
-   so the cover (3D-tilted, sharing its layout with the grid tile) never re-animates. Folding or fading it
-   left Safari showing a blank cover on the way back to UI. The image URLs are in the JSON. */
-.overlay-stage.is-xray .overlay-art-wrap { visibility: hidden; pointer-events: none; }
-.overlay-stage.is-xray .xray-album-info {
-  position: absolute; inset: 24px; z-index: 2; margin: 0 auto; max-width: 980px;
-  display: flex; flex-direction: column; justify-content: center; min-width: 0;
-}
-.overlay-stage.is-xray .xray-album-info .xj { font-size: 14px; max-height: none; min-height: 0; flex: 0 1 auto; } /* scrolls within the stage */
+/* Album view X-ray: the cover folds away (still mounted, so the close animation works) and the JSON
+   takes the stage. The image URLs are in the JSON, so the picture would only repeat them. */
+.overlay-stage { transition: gap 0.4s var(--ease); }
+.overlay-art { transition: width 0.4s var(--ease), opacity 0.3s var(--ease); }
+.overlay-stage.is-xray { max-width: 980px; gap: 0; }
+.overlay-stage.is-xray .overlay-art { width: 0; opacity: 0; }
+.overlay-stage.is-xray .xray-album-info { flex: 1; min-width: 0; }
+.overlay-stage.is-xray .xray-album-info .xj { font-size: 14px; max-height: 76vh; }
 /* Artist header X-ray: the portrait folds away and the JSON code block takes the full width */
 .artist-hero { transition: grid-template-columns 0.4s var(--ease), column-gap 0.4s var(--ease); }
 .artist-photo { transition: opacity 0.3s var(--ease); }
