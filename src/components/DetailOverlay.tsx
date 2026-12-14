@@ -100,6 +100,8 @@ export function DetailOverlay({ item, onClose, onStep, onArtist }: Props) {
             <motion.div
               className="overlay-art"
               layoutId={item.key}
+              // Only re-measure for a new record: switching UI · Data · Wiring must not fly the cover in again
+              layoutDependency={item.key}
               transition={{ type: 'spring', stiffness: 300, damping: 32 }}
             >
               {/* thumb is already cached → instant; full-res fades in over it */}
@@ -136,7 +138,7 @@ export function DetailOverlay({ item, onClose, onStep, onArtist }: Props) {
           className="overlay-info"
           // Hidden, not unmounted, in X-ray: taking it out while the view was open kept the view from ever closing
           // (its exit never finished, leaving an invisible layer over the page).
-          style={xray ? { display: 'none' } : undefined}
+          style={xray ? { visibility: 'hidden', pointerEvents: 'none' } : undefined}
           initial="hidden"
           animate="show"
           variants={{ show: { transition: { staggerChildren: 0.06, delayChildren: 0.15 } } }}
