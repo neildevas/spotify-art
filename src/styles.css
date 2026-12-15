@@ -1200,3 +1200,6 @@ span.wire-k-slot { display: inline-block; }
 .jc-attr { color: #9cb8e0; }
 .jc-text { color: var(--fg); }
 .jc-bind { color: var(--fg-dim); opacity: 0.8; }
+.xc-lg { font-size: 13px; line-height: 1.6; }
+.xray-album-info .xc { max-height: 76vh; overflow-y: auto; }
+.liner-code { flex: 1; min-width: 0; }

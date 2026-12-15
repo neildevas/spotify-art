@@ -9,6 +9,9 @@ import { useCollection, useSavedArtist } from '../collection/store';
 import { SaveArtistButton } from './SaveArtistButton';
 import { FavTracks } from './FavTracks';
 import { LinerNotes } from './LinerNotes';
+import { Code, bound, el, expr, shows } from './CodeView';
+import { favTracksCode } from './FavTracks';
+import { usePlayer } from '../player/PlayerContext';
 import { ArtistXray, Bind, SearchArtistsXray, StateNote, Wiring, useXrayMode } from './DataView';
 
 const ease = [0.22, 1, 0.36, 1] as const;
@@ -307,8 +310,51 @@ function ArtistPage({
   const [mYours] = useXrayMode();
   const [mDisco] = useXrayMode();
   const xArtist = mArtist === 'data';
+  const cArtist = mArtist === 'code';
+  const player = usePlayer();
   const xYours = mYours === 'data';
   const xDisco = mDisco === 'data';
+
+  // The JSX of the header below, with this artist's values and branches
+  const heroCode = () => {
+    const { image } = pickImageSet(artist.images);
+    return el(
+      'header',
+      { className: 'artist-hero' },
+      el(
+        'ArtistPhoto',
+        { artist: expr('artist') },
+        image
+          ? el('motion.div', { className: 'artist-photo' }, bound(el('img', { src: image, alt: artist.name }), 'pickImageSet(artist.images).image'))
+          : el('div', { className: 'artist-photo artist-photo-empty' }, artist.name[0]),
+      ),
+      el(
+        'div',
+        { className: 'artist-hero-text' },
+        saved &&
+          bound(
+            el('span', { className: 'eyebrow artist-since' }, `Collected · since ${new Date(saved.addedAt).toLocaleDateString(undefined, { month: 'short', year: 'numeric' })}`),
+            'saved.addedAt',
+          ),
+        el('h1', { className: 'view-title artist-title' }, bound(el('motion.span', null, artist.name), 'artist.name')),
+        bound(
+          el(
+            'span',
+            { className: 'artist-stats' },
+            `${albums.items.length}${albums.hasMore || (albums.loading && albums.items.length) ? '+' : ''} releases${owned ? ` · ${owned} in your collection` : ''}`,
+          ),
+          owned ? 'albums.items.length · yours.length' : 'albums.items.length',
+        ),
+        el(
+          'div',
+          { className: 'artist-save' },
+          shows(el('SaveArtistButton', { artist: expr('artist') }), saved ? '"✓ In your collection"' : '"+ Add artist"'),
+          !saved && el('span', { className: 'liner-hint' }, 'Add them to keep their card in your collection and heart favourite tracks.'),
+        ),
+        saved && favTracksCode(saved, player.nowPlaying?.trackId, player.nowPlaying?.paused),
+      ),
+    );
+  };
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -339,7 +385,7 @@ function ArtistPage({
           In X-ray the portrait shrinks (animated) and the text beside it becomes the data behind it.
           The styled text is hidden, not unmounted, so nothing animating inside it is cut off. */}
       <Wiring on={mArtist === 'wiring'}>
-      <header className={`artist-hero${xArtist ? ' artist-hero-xray' : ''}${mArtist === 'wiring' ? ' is-wiring' : ''}`}>
+      <header className={`artist-hero${xArtist || cArtist ? ' artist-hero-xray' : ''}${mArtist === 'wiring' ? ' is-wiring' : ''}`}>
         <Bind path="pickImageSet(artist.images).image" from="artist.images: largest" kind="image">
           <ArtistPhoto artist={artist} />
         </Bind>
@@ -348,7 +394,12 @@ function ArtistPage({
             <ArtistXray artist={artist} saved={saved} />
           </div>
         )}
-        <div className="artist-hero-text" style={xArtist ? { display: 'none' } : undefined}>
+        {cArtist && (
+          <div className="artist-hero-text">
+            <Code node={heroCode()} />
+          </div>
+        )}
+        <div className="artist-hero-text" style={xArtist || cArtist ? { display: 'none' } : undefined}>
           {saved && (
             <span className="eyebrow artist-since">
               <Bind path={'saved && "Collected"'} from="shown once you add them to your collection">Collected</Bind>
@@ -392,7 +443,7 @@ function ArtistPage({
 
       {saved && (
         <Wiring on={mArtist === 'wiring'}>
-          <LinerNotes artist={saved} data={xArtist} />
+          <LinerNotes artist={saved} data={xArtist} code={cArtist} />
         </Wiring>
       )}
 

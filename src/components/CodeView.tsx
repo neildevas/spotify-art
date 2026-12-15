@@ -12,17 +12,28 @@ export type JNode = {
   children?: Child[];
   /** Where the text inside comes from, e.g. `item.title`. */
   bind?: string;
+  /** For a component shown closed: what it renders now, e.g. `"✓ In your collection"`. */
+  shows?: string;
 };
+
+/** A prop passed as an expression, printed as-is: artist={artist}. */
+export class Expr {
+  constructor(public code: string) {}
+}
+export const expr = (code: string) => new Expr(code);
 type Child = JNode | string | number | null | false | undefined;
 
-/** Build a node: el('span', { className: 'tile-title' }, 'Is This It'). Props left undefined are dropped. */
+/** Build a node: el('span', { className: 'tile-title' }, 'Is This It'). Props left undefined (or null) are dropped. */
 export function el(tag: string, props?: Record<string, unknown> | null, ...children: Child[]): JNode {
-  const clean = props ? Object.fromEntries(Object.entries(props).filter(([, v]) => v !== undefined && v !== false && v !== null)) : undefined;
+  const clean = props ? Object.fromEntries(Object.entries(props).filter(([, v]) => v !== undefined && v !== null)) : undefined;
   return { tag, props: clean, children };
 }
 
 /** The same node, with the binding its text reads. */
 export const bound = (node: JNode, bind: string): JNode => ({ ...node, bind });
+
+/** A component shown closed, with what it renders right now. */
+export const shows = (node: JNode, what: string): JNode => ({ ...node, shows: what });
 
 const kids = (n: JNode) => (n.children ?? []).filter((c): c is JNode | string | number => c !== null && c !== undefined && c !== false);
 
@@ -42,6 +53,12 @@ function Props({ props }: { props?: Record<string, unknown> }) {
           <span className="j-punc">=</span>
           {typeof v === 'string' ? (
             <span className="j-str">"{v}"</span>
+          ) : v instanceof Expr ? (
+            <>
+              <span className="j-punc">{'{'}</span>
+              <span className="jc-text">{v.code}</span>
+              <span className="j-punc">{'}'}</span>
+            </>
           ) : (
             <>
               <span className="j-punc">{'{'}</span>
@@ -55,7 +72,12 @@ function Props({ props }: { props?: Record<string, unknown> }) {
   );
 }
 
-const Bind = ({ bind }: { bind?: string }) => (bind ? <span className="jc-bind">{`  ← ${bind}`}</span> : null);
+const Bind = ({ bind, shows }: { bind?: string; shows?: string }) => (
+  <>
+    {bind && <span className="jc-bind">{`  ← ${bind}`}</span>}
+    {shows && <span className="jc-bind">{`  → ${shows}`}</span>}
+  </>
+);
 
 /** One node and everything inside it, as indented lines. */
 function Lines({ n, d }: { n: JNode; d: number }) {
@@ -73,7 +95,7 @@ function Lines({ n, d }: { n: JNode; d: number }) {
       <div className="xc-line" style={pad}>
         {open}
         <span className="j-punc">{' />'}</span>
-        <Bind bind={n.bind} />
+        <Bind bind={n.bind} shows={n.shows} />
       </div>
     );
   // Text only: on one line
@@ -110,6 +132,15 @@ function Lines({ n, d }: { n: JNode; d: number }) {
         <span className="j-punc">{'>'}</span>
       </div>
     </>
+  );
+}
+
+/** A section's code, as a plain block (the album view, the artist header). */
+export function Code({ node, className = '' }: { node: JNode; className?: string }) {
+  return (
+    <div className={`xc xc-lg ${className}`}>
+      <Lines n={node} d={0} />
+    </div>
   );
 }
 
