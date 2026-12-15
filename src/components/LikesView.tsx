@@ -62,7 +62,7 @@ export function LikesView({ rows, total, loading, refreshing, error, backLabel, 
 
       {error && <p className="error">Couldn’t load your liked songs: {error.message}</p>}
 
-      {mode === 'wiring' && (
+      {(mode === 'wiring' || mode === 'code') && (
         <div className="likes-state">
           <StateNote code={'each row: owned ? "✓ In your collection" : "+ Add record"'} />
         </div>

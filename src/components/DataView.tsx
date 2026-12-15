@@ -71,7 +71,9 @@ export function StateNote({
   shows?: string;
   className?: string;
 }) {
-  if (useXrayMode()[0] !== 'wiring') return null;
+  // Wiring and Code both show the state behind the switchers and labels
+  const m = useXrayMode()[0];
+  if (m !== 'wiring' && m !== 'code') return null;
   const v = value === undefined ? undefined : typeof value === 'string' ? `"${value}"` : value && typeof value === 'object' ? '{…}' : String(value);
   return (
     <span className={`state-note ${className}`} onClick={(e) => e.stopPropagation()}>
