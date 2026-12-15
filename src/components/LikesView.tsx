@@ -4,7 +4,6 @@ import type { Like } from '../hooks/useLikes';
 import { usePlayer } from '../player/PlayerContext';
 import type { ArtItem } from '../spotify/types';
 import { Bind, JsonKV, StateNote, Wiring, useXrayMode } from './DataView';
-import { CodeNote, CodeSwap, bound, el } from './CodeView';
 
 export type LikeRow = { like: Like; item: ArtItem };
 
@@ -40,13 +39,6 @@ export function LikesView({ rows, total, loading, refreshing, error, backLabel, 
       <div className="toolbar">
         <motion.h1 className="view-title" initial={{ opacity: 0, x: -8 }} animate={{ opacity: 1, x: 0 }}>
           Liked songs
-          <CodeSwap
-            node={
-              loading && total
-                ? bound(el('span', { className: 'count' }, `Loading ${rows.length.toLocaleString()} of ${total.toLocaleString()}…`), 'rows.length · total')
-                : bound(el('span', { className: 'count' }, `${rows.length.toLocaleString()} songs, from Spotify`), 'rows.length')
-            }
-          >
           <span className="count">
             {loading && total ? (
               <>
@@ -59,11 +51,9 @@ export function LikesView({ rows, total, loading, refreshing, error, backLabel, 
               </>
             )}
           </span>
-          </CodeSwap>
         </motion.h1>
         <div className="collection-tools">
           <StateNote code={'refreshing ? "Refreshing…" : "Refresh"'} shows={refreshing ? '"Refreshing…"' : '"Refresh"'} />
-          <CodeNote node={el('button', { className: 'text-btn', disabled: loading || refreshing }, refreshing ? 'Refreshing…' : 'Refresh')} />
           <button className="text-btn" onClick={onRefresh} disabled={loading || refreshing} title="Check Spotify for new likes">
             {refreshing ? 'Refreshing…' : 'Refresh'}
           </button>

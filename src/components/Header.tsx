@@ -2,7 +2,6 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { useEffect, useRef, useState } from 'react';
 import type { User } from '../spotify/types';
 import { StateNote, XraySwitch } from './DataView';
-import { CodeNote, el, expr } from './CodeView';
 
 export type View = 'collection' | 'likes' | 'artists' | 'albums' | 'tracks' | 'search';
 
@@ -30,7 +29,6 @@ export function Header({ view, onView, tileSize, onTileSize, user, onLogout, onL
       <div className="header-center">
         <Segmented value={view} options={TABS} onChange={onView} groupId="view" />
         <StateNote code="view" value={view} className="header-state" />
-        <CodeNote className="header-state" node={el('Segmented', { groupId: 'view', value: view, onChange: expr('onView') })} />
       </div>
 
       <div className="header-right">

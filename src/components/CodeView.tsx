@@ -1,5 +1,4 @@
 import { Fragment, type ReactNode } from 'react';
-import { useXrayMode } from './DataView';
 
 /*
  * Code mode: a component shown as the JSX it renders, with the live values filled in.
@@ -133,29 +132,6 @@ function Lines({ n, d }: { n: JNode; d: number }) {
         <span className="j-punc">{'>'}</span>
       </div>
     </>
-  );
-}
-
-/**
- * Code mode, for the small pieces that stay real controls (switchers) or sit in a heading (counts):
- * a one-line note of the JSX beside the control, only in Code.
- */
-export function CodeNote({ node, className = '' }: { node: JNode; className?: string }) {
-  if (useXrayMode()[0] !== 'code') return null;
-  return (
-    <span className={`code-note xc ${className}`} onClick={(e) => e.stopPropagation()}>
-      <Lines n={node} d={0} />
-    </span>
-  );
-}
-
-/** In Code, its JSX in place of the piece itself (a count in a heading); otherwise the piece. */
-export function CodeSwap({ node, children }: { node: JNode; children: ReactNode }) {
-  if (useXrayMode()[0] !== 'code') return <>{children}</>;
-  return (
-    <span className="code-note code-swap xc">
-      <Lines n={node} d={0} />
-    </span>
   );
 }
 
