@@ -233,6 +233,14 @@ code { font-size: 0.9em; background: rgba(255,255,255,0.08); padding: 1px 5px; b
   background-size: cover; background-position: center;
   filter: blur(90px) saturate(1.6);
   pointer-events: none;
+  transition: filter 0.4s ease;
+}
+/* Code and Data print straight over the room's light: dim it so pale covers don't wash the text out */
+.overlay:has(.overlay-stage.is-xray) .overlay-bloom { filter: blur(90px) saturate(1.2) brightness(0.32); }
+.overlay:has(.overlay-stage.is-xray) {
+  background:
+    radial-gradient(circle at 30% 40%, color-mix(in srgb, var(--ambient) 30%, transparent), transparent 70%),
+    rgba(8, 8, 9, 0.92);
 }
 .overlay-stage {
   position: relative;
@@ -1191,3 +1199,20 @@ span.wire-k-slot { display: inline-block; }
   transform: translateZ(30px); font-size: 10.5px; background: rgba(14,17,22,0.92);
   outline: 1px solid rgba(156,184,224,0.4);
 }
+
+/* Code mode: each component as the JSX it renders, values filled in */
+.xc { font: 400 11px/1.55 ui-monospace, 'SF Mono', Menlo, monospace; font-variant-ligatures: none; flex: 1; }
+.xc-line { padding-left: calc(var(--d) * 2ch + 2ch); text-indent: -2ch; white-space: pre-wrap; overflow-wrap: anywhere; }
+.jc-tag { color: #d99ab8; }
+.jc-comp { color: #c4a7e7; }
+.jc-attr { color: #9cb8e0; }
+.jc-text { color: var(--fg); }
+.jc-bind { color: var(--fg-dim); opacity: 0.8; }
+.xc-artist-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(380px, 1fr)); gap: 12px; }
+.xc-lg { font-size: 13px; line-height: 1.6; }
+.xray-album-info .xc { max-height: 76vh; overflow-y: auto; }
+.liner-code { flex: 1; min-width: 0; }
+/* Raw code over the album's colour, no block behind it: a soft shadow keeps every token readable */
+.overlay-stage.is-xray .xc { text-shadow: 0 1px 2px rgba(0, 0, 0, 0.7), 0 0 14px rgba(0, 0, 0, 0.55); }
+.overlay-stage.is-xray .xc .jc-bind { color: rgba(255, 255, 255, 0.62); opacity: 1; }
+.overlay-stage.is-xray .xc .j-punc { color: rgba(255, 255, 255, 0.6); }

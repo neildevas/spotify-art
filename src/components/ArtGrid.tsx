@@ -3,6 +3,7 @@ import type { ArtItem } from '../spotify/types';
 import { ArtTile } from './ArtTile';
 import { useLayoutMode } from './LayoutMode';
 import { SingleView } from './SingleView';
+import { useXrayMode } from './DataView';
 
 type Props = {
   items: ArtItem[];
@@ -53,9 +54,11 @@ export function ArtGrid({
   };
 
   const { mode } = useLayoutMode();
-  if (mode === 'single' && allowSingle && !xray) return <SingleView items={items} loading={loading} onSelect={onSelect} />;
+  // Code mode: every tile is a block of its JSX, laid out like Data's blocks
+  const code = useXrayMode()[0] === 'code';
+  if (mode === 'single' && allowSingle && !xray && !code) return <SingleView items={items} loading={loading} onSelect={onSelect} />;
 
-  const cls = ['grid', xray && 'xj-grid', captions && !xray && 'grid-captions', onReorder && 'grid-ordered', onReorder && 'grid-arrange']
+  const cls = ['grid', (xray || code) && 'xj-grid', captions && !xray && !code && 'grid-captions', onReorder && 'grid-ordered', onReorder && 'grid-arrange']
     .filter(Boolean)
     .join(' ');
   // Columns stretch past --tile (minmax(tile, 1fr)), so tell the browser a bit more than tileSize.

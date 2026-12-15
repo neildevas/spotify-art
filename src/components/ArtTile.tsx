@@ -5,7 +5,8 @@ import { useTilt } from '../hooks/useTilt';
 import { PlayButton } from '../player/PlayButton';
 import type { ArtItem } from '../spotify/types';
 import { isPlayable } from '../spotify/api';
-import { Bind, RecordCard, WireOverlay, useWiring } from './DataView';
+import { Bind, RecordCard, WireOverlay, useWiring, useXrayMode } from './DataView';
+import { CodeCard, bound, el } from './CodeView';
 
 type Props = {
   item: ArtItem;
@@ -80,6 +81,47 @@ export const ArtTile = memo(function ArtTile({
   const stackDepth = Math.min((item.tracks?.length ?? 1) - 1, 2);
   // Albums with several of your top tracks get a bigger slot on the wall.
   const featured = (item.tracks?.length ?? 0) >= 3;
+
+  const [xmode] = useXrayMode();
+  if (xmode === 'code') {
+    // The JSX below, as it renders for this item (same branches, live values)
+    const tileCls = `tile${featured ? ' tile-featured' : ''}${isPlayable(item) ? ' tile-playable' : ''}`;
+    const node = el(
+      'motion.li',
+      { className: tileCls, draggable: canReorder || undefined },
+      el(
+        'motion.button',
+        { className: 'tile-btn' },
+        ...Array.from({ length: stackDepth }, (_, i) => el('span', { className: `tile-stack tile-stack-${i + 1}` })),
+        el('motion.div', { className: 'tile-art' }, bound(el('img', { src: item.thumb }), 'item.thumb')),
+        item.rank && bound(el('span', { className: 'tile-rank' }, item.rank), 'item.rank'),
+        item.tracks && item.tracks.length > 1 && el('span', { className: 'tile-count' }, `${item.tracks.length} tracks`),
+        showMark && el('span', { className: 'tile-collected' }),
+        onCollectArtist && item.artists?.[0] && el('span', { role: 'button', className: 'collect-artist-btn' }, '+ Add artist'),
+        collectToggle && item.record && bound(el('span', { role: 'button', className: `add-btn ${collected ? 'is-in' : ''}`.trim() }, collected ? '✓' : '+'), 'collected'),
+        isPlayable(item) && el('PlayButton', { albumId: item.albumId }),
+        el(
+          'span',
+          { className: 'tile-caption' },
+          bound(el('span', { className: 'tile-title' }, item.title), 'item.title'),
+          bound(el('span', { className: 'tile-sub' }, item.subtitle), 'item.subtitle'),
+        ),
+      ),
+    );
+    return (
+      <motion.li
+        ref={liRef}
+        draggable={canReorder || undefined}
+        className={`tile${dragging ? ' tile-dragging' : ''}`}
+        layout="position"
+        initial={{ opacity: 0, y: 18, scale: 0.94 }}
+        animate={{ opacity: 1, y: 0, scale: 1 }}
+        transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1], delay: (index % 50) * 0.018 }}
+      >
+        <CodeCard node={node} onClick={() => onSelect(item)} className="xj-card-square" />
+      </motion.li>
+    );
+  }
 
   if (xray)
     return (

@@ -1,12 +1,13 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { type SavedArtist, savedArtists } from '../collection/store';
 import { Bind, JsonKV } from './DataView';
+import { Code, bound, el } from './CodeView';
 
 /**
  * Your own words about the artist, only on their page. Click to write; saves when you click away.
  * In Data it shows the stored value (saved.note); in Wiring, its binding and the editing state.
  */
-export function LinerNotes({ artist, data = false }: { artist: SavedArtist; data?: boolean }) {
+export function LinerNotes({ artist, data = false, code = false }: { artist: SavedArtist; data?: boolean; code?: boolean }) {
   const [editing, setEditing] = useState(false);
   const [text, setText] = useState(artist.note ?? '');
   const area = useRef<HTMLTextAreaElement>(null);
@@ -35,7 +36,21 @@ export function LinerNotes({ artist, data = false }: { artist: SavedArtist; data
           {editing ? 'Saves when you click away · Esc to cancel' : 'Your own words, only on this page.'}
         </span>
       </div>
-      {data ? (
+      {code ? (
+        // The branch below as it renders now
+        <Code
+          className="liner-code"
+          node={
+            editing
+              ? el('textarea', { className: 'liner-text liner-input', value: text })
+              : el(
+                  'button',
+                  { className: `liner-text ${artist.note ? '' : 'is-empty'}`.trim() },
+                  bound(el('span', null, artist.note || '“Why does this artist matter to you? …”'), 'saved.note || PLACEHOLDER'),
+                )
+          }
+        />
+      ) : data ? (
         <span className="liner-data data-mono">
           <JsonKV k="saved.note" v={artist.note ?? null} />
         </span>
