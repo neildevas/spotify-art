@@ -1,6 +1,7 @@
 import { motion } from 'framer-motion';
 import { type SavedArtist, useCollection } from '../collection/store';
-import { ArtistCard, Bind, WireOverlay } from './DataView';
+import { ArtistCard, Bind, WireOverlay, useXrayMode } from './DataView';
+import { CodeCard, bound, el } from './CodeView';
 
 const ease = [0.22, 1, 0.36, 1] as const;
 
@@ -20,6 +21,34 @@ export function ArtistCards({
   const ownedBy = new Map<string, number>();
   records.forEach((r) => r.artists.forEach((x) => ownedBy.set(x.id, (ownedBy.get(x.id) ?? 0) + 1)));
 
+  const code = useXrayMode()[0] === 'code';
+  // Code mode: the card's JSX below, as it renders for this artist
+  const cardCode = (a: SavedArtist, i: number) => {
+    const owned = ownedBy.get(a.id);
+    return el(
+      'motion.li',
+      null,
+      el(
+        'button',
+        { className: 'artists-card' },
+        el(
+          'span',
+          { className: 'artists-photo' },
+          a.image ? bound(el('img', { src: a.image }), 'a.image') : bound(el('span', { className: 'artists-initial' }, a.name[0]), 'a.name[0]'),
+          bound(el('span', { className: 'artists-num' }, String(i + 1).padStart(2, '0')), 'i + 1'),
+        ),
+        el(
+          'span',
+          { className: 'artists-label' },
+          bound(el('motion.span', { className: 'artists-name' }, a.name), 'a.name'),
+          owned
+            ? bound(el('span', { className: 'artists-meta' }, `${owned}${owned === 1 ? ' record' : ' records'}`), 'ownedBy.get(a.id)')
+            : bound(el('span', { className: 'artists-meta' }, `Since ${since(a.addedAt)}`), 'a.addedAt'),
+        ),
+      ),
+    );
+  };
+
   const since = (addedAt: string | number) =>
     new Date(addedAt).toLocaleDateString(undefined, { month: 'short', year: 'numeric' });
 
@@ -33,7 +62,9 @@ export function ArtistCards({
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.45, ease, delay: Math.min(i, 15) * 0.03 }}
         >
-          {xray ? (
+          {code ? (
+            <CodeCard node={cardCode(a, i)} onClick={() => onOpenArtist(a)} className="xj-card-portrait" />
+          ) : xray ? (
             <ArtistCard a={a} n={i + 1} owned={ownedBy.get(a.id) ?? 0} onOpen={() => onOpenArtist(a)} />
           ) : (
           <button className="artists-card" onClick={() => onOpenArtist(a)}>

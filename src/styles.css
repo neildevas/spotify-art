@@ -1191,3 +1191,12 @@ span.wire-k-slot { display: inline-block; }
   transform: translateZ(30px); font-size: 10.5px; background: rgba(14,17,22,0.92);
   outline: 1px solid rgba(156,184,224,0.4);
 }
+
+/* Code mode: each component as the JSX it renders, values filled in */
+.xc { font: 400 11px/1.55 ui-monospace, 'SF Mono', Menlo, monospace; font-variant-ligatures: none; flex: 1; }
+.xc-line { padding-left: calc(var(--d) * 2ch + 2ch); text-indent: -2ch; white-space: pre-wrap; overflow-wrap: anywhere; }
+.jc-tag { color: #d99ab8; }
+.jc-comp { color: #c4a7e7; }
+.jc-attr { color: #9cb8e0; }
+.jc-text { color: var(--fg); }
+.jc-bind { color: var(--fg-dim); opacity: 0.8; }

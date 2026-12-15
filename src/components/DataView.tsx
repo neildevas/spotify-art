@@ -6,7 +6,7 @@ import { collection, savedArtists, useCollection, type SavedArtist } from '../co
 /* ---------- X-ray: one switch for the whole app that shows how each part is built ---------- */
 
 /** What the app shows: the styled UI, the UI as a template tied to its data, or the data itself. */
-export type XrayMode = 'ui' | 'wiring' | 'data';
+export type XrayMode = 'ui' | 'wiring' | 'data' | 'code';
 
 const listeners = new Set<() => void>();
 /** The app-wide mode. Kept in memory only: a reload opens styled. */
@@ -33,6 +33,7 @@ export function useXrayMode(): [XrayMode, (m: XrayMode) => void] {
 const MODES: { id: XrayMode; label: string; title: string }[] = [
   { id: 'ui', label: 'UI', title: 'The section as designed' },
   { id: 'data', label: 'Data', title: 'Show the data behind each part' },
+  { id: 'code', label: 'Code', title: 'Show each part as the JSX it renders' },
   { id: 'wiring', label: 'Wiring', title: 'Label each piece with the data it reads' },
 ];
 
