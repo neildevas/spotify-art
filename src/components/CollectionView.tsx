@@ -6,6 +6,7 @@ import { ArtistFolders } from './ArtistFolders';
 import { ArtistCards } from './ArtistCards';
 import { Segmented } from './Header';
 import { Bind, StateNote, Wiring, useXrayMode } from './DataView';
+import { CodeNote, CodeSwap, bound, el, expr } from './CodeView';
 
 /** Records: your own order (newest on top until you move things), or grouped by artist. */
 export type RecordsView = 'order' | 'artist';
@@ -84,11 +85,24 @@ export function CollectionView({
         <motion.h1 className="view-title" initial={{ opacity: 0, x: -8 }} animate={{ opacity: 1, x: 0 }}>
           Your collection
           <Wiring on={mRecords === 'wiring'}>
+          <CodeSwap
+            node={bound(
+              el(
+                'span',
+                { className: 'count' },
+                `${totalRecords} record${totalRecords === 1 ? '' : 's'} · ${artists.length} artist${artists.length === 1 ? '' : 's'}${
+                  shelf === 'records' && recordsView === 'order' && !query && totalRecords > 1 ? ' · drag to arrange' : ''
+                }`,
+              ),
+              'totalRecords · artists.length',
+            )}
+          >
           <span className="count">
             <Bind path="totalRecords" from="records in your collection">{totalRecords}</Bind> record{totalRecords === 1 ? '' : 's'} ·{' '}
             <Bind path="artists.length" from="your collected artists">{artists.length}</Bind> artist{artists.length === 1 ? '' : 's'}
             {shelf === 'records' && recordsView === 'order' && !query && totalRecords > 1 && ' · drag to arrange'}
           </span>
+          </CodeSwap>
           </Wiring>
         </motion.h1>
         <div className="collection-tools">
@@ -96,11 +110,13 @@ export function CollectionView({
             shelf === 'artists' ? (
               <>
                 <StateNote code="artistsSort" value={artistsSort} />
+                <CodeNote node={el('Segmented', { small: true, groupId: 'artistsSort', value: artistsSort, onChange: expr('onArtistsSort') })} />
                 <Segmented small groupId="artistsSort" value={artistsSort} options={ARTIST_SORTS} onChange={onArtistsSort} />
               </>
             ) : (
               <>
                 <StateNote code="recordsView" value={recordsView} />
+                <CodeNote node={el('Segmented', { small: true, groupId: 'recordsView', value: recordsView, onChange: expr('onRecordsView') })} />
                 <Segmented small groupId="recordsView" value={recordsView} options={RECORD_VIEWS} onChange={onRecordsView} />
               </>
             )
@@ -119,6 +135,7 @@ export function CollectionView({
           ]}
         />
         <StateNote code="shelf" value={shelf} />
+        <CodeNote node={el('Segmented', { groupId: 'collectionShelf', value: shelf, onChange: expr('onShelf') })} />
         {shelf === 'records' && totalRecords > 0 && (
           <label className="record-filter">
             <input

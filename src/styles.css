@@ -1215,3 +1215,8 @@ span.wire-k-slot { display: inline-block; }
 .overlay-stage.is-xray .xc { text-shadow: 0 1px 2px rgba(0, 0, 0, 0.7), 0 0 14px rgba(0, 0, 0, 0.55); }
 .overlay-stage.is-xray .xc .jc-bind { color: rgba(255, 255, 255, 0.62); opacity: 1; }
 .overlay-stage.is-xray .xc .j-punc { color: rgba(255, 255, 255, 0.6); }
+/* Code: one-line JSX beside a real control, or in place of a count */
+.code-note { display: inline-flex; align-items: center; vertical-align: middle; font-size: 11px; line-height: 1.4; white-space: nowrap; flex: none; }
+.code-note .xc-line { padding-left: 0; text-indent: 0; white-space: nowrap; }
+.view-title .code-swap { font-family: ui-monospace, 'SF Mono', Menlo, monospace; font-size: 12px; letter-spacing: 0; margin-left: 12px; }
+h2 .code-swap { font-size: 12px; margin-left: 10px; }

@@ -9,7 +9,7 @@ import { useCollection, useSavedArtist } from '../collection/store';
 import { SaveArtistButton } from './SaveArtistButton';
 import { FavTracks } from './FavTracks';
 import { LinerNotes } from './LinerNotes';
-import { Code, bound, el, expr, shows } from './CodeView';
+import { Code, CodeNote, CodeSwap, bound, el, expr, shows } from './CodeView';
 import { favTracksCode } from './FavTracks';
 import { usePlayer } from '../player/PlayerContext';
 import { ArtistXray, Bind, SearchArtistsXray, StateNote, Wiring, useXrayMode } from './DataView';
@@ -454,9 +454,11 @@ function ArtistPage({
               Your records{' '}
               {owned > 0 && (
                 <Wiring on={mYours === 'wiring'}>
-                  <span className="count">
-                    <Bind path="yours.length" from="your records by them">{owned}</Bind> in your collection
-                  </span>
+                  <CodeSwap node={bound(el('span', { className: 'count' }, `${owned} in your collection`), 'yours.length')}>
+                    <span className="count">
+                      <Bind path="yours.length" from="your records by them">{owned}</Bind> in your collection
+                    </span>
+                  </CodeSwap>
                 </Wiring>
               )}
             </h2>
@@ -477,6 +479,7 @@ function ArtistPage({
           Discography <span className="count">+ to add a record to your collection</span>
         </h2>
         <div className="section-tools">
+          <CodeNote node={el('Segmented', { small: true, groupId: 'artistGroup', value: group, onChange: expr('onGroup') })} />
           <Segmented small groupId="artistGroup" value={group} options={GROUPS} onChange={onGroup} />
         </div>
       </div>
