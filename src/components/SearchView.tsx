@@ -9,7 +9,7 @@ import { useCollection, useSavedArtist } from '../collection/store';
 import { SaveArtistButton } from './SaveArtistButton';
 import { FavTracks } from './FavTracks';
 import { LinerNotes } from './LinerNotes';
-import { Code, bound, el, expr, shows } from './CodeView';
+import { Code, CodeCard, bound, el, expr, shows } from './CodeView';
 import { favTracksCode } from './FavTracks';
 import { usePlayer } from '../player/PlayerContext';
 import { ArtistXray, Bind, SearchArtistsXray, StateNote, Wiring, useXrayMode } from './DataView';
@@ -119,6 +119,15 @@ function SearchResults({
         <Section title="Artists" count={results.artists.length} onMore={filter === 'all' ? () => onFilter('artist') : undefined}>
           {xArtists ? (
             <SearchArtistsXray artists={results.artists} loading={results.loading} onArtist={onArtist} />
+          ) : mArtists === 'code' ? (
+            // Code: each row as the JSX it renders for that artist, same order, still opens the page
+            <ul className="xc-artist-grid">
+              {results.artists.map((a) => (
+                <li key={a.id}>
+                  <CodeCard node={artistRowCode(a)} onClick={() => onArtist(a)} />
+                </li>
+              ))}
+            </ul>
           ) : (
           // Type only, no photos: names set like an index, the hovered one stays bright
           <ul className={filter === 'all' ? 'artist-index' : 'artist-list'}>
@@ -193,6 +202,19 @@ function SearchResults({
     </div>
   );
 }
+
+/** Code mode: one search result row's JSX, as it renders for this artist. */
+const artistRowCode = (a: Artist) =>
+  el(
+    'motion.li',
+    { key: a.id },
+    el(
+      'button',
+      { className: 'artist-link-row', onClick: expr('() => onArtist(a)') },
+      bound(el('motion.span', { className: 'artist-index-name', layoutId: `artist-${a.id}` }, a.name), 'a.name'),
+      el('span', { className: 'artist-arrow' }, '→'),
+    ),
+  );
 
 function Section({
   title,
