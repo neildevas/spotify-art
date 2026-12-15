@@ -31,13 +31,14 @@ export function useXrayMode(): [XrayMode, (m: XrayMode) => void] {
 }
 
 const MODES: { id: XrayMode; label: string; title: string }[] = [
+  // From what you see to what it's made of: the UI, its seams, the recipe, the ingredients
   { id: 'ui', label: 'UI', title: 'The section as designed' },
-  { id: 'data', label: 'Data', title: 'Show the data behind each part' },
-  { id: 'code', label: 'Code', title: 'Show each part as the JSX it renders' },
   { id: 'wiring', label: 'Wiring', title: 'Label each piece with the data it reads' },
+  { id: 'code', label: 'Code', title: 'Show each part as the JSX it renders' },
+  { id: 'data', label: 'Data', title: 'Show the data behind each part' },
 ];
 
-/** The X-ray switch (UI · Wiring · Data). It sets the mode for the whole app. */
+/** The X-ray switch (UI · Wiring · Code · Data). It sets the mode for the whole app. */
 export function XraySwitch({ className = '' }: { className?: string }) {
   const [mode, set] = useXrayMode();
   return (
