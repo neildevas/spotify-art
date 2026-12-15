@@ -61,7 +61,19 @@ export function DetailOverlay({ item, onClose, onStep, onArtist }: Props) {
   // Same hover tilt + glare as the grid tiles, a little gentler at this size.
   const tilt = useTilt(6);
 
-  // The JSX of the info column below, with this album's values and branches
+  // The JSX of the stage below: the cover, then the info column, with this album's values and branches
+  const stageCode = () =>
+    el(
+      'div',
+      { className: 'overlay-stage' },
+      el(
+        'motion.div',
+        { className: 'overlay-art', layoutId: item.key },
+        bound(el('img', { src: item.thumb, alt: '' }), 'item.thumb'),
+        bound(el('motion.img', { src: item.image, alt: `${item.title} artwork` }), 'item.image'),
+      ),
+      infoCode(),
+    );
   const infoCode = () => {
     const playingId = player.nowPlaying?.trackId;
     return el(
@@ -182,7 +194,7 @@ export function DetailOverlay({ item, onClose, onStep, onArtist }: Props) {
 
         {code && (
           <div className="xray-album xray-album-info">
-            <Code node={infoCode()} />
+            <Code node={stageCode()} />
           </div>
         )}
         {xray && (
