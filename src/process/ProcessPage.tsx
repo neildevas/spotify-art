@@ -75,17 +75,17 @@ export function ProcessPage() {
               The instructions the computer reads to draw the screen, with the real values filled in. Code describes a
               hierarchy: elements nested inside other elements.
             </Mode>
-            <Mode n={3} name="Data" media="mode-data">
-              The information itself, with no layout at all. This is the portable part: a small package that stands for
-              something real, the way a record does.
-            </Mode>
-            <Mode n={4} name="Wiring" media="mode-wiring">
+            <Mode n={3} name="Wiring" media="mode-wiring">
               The component as a template. Like a blank form, its fields are the same for everyone but get filled with
               different data. Each value is replaced by the name of the field it comes from.
             </Mode>
+            <Mode n={4} name="Data" media="mode-data">
+              The information itself, with no layout at all. This is the portable part: a small package that stands for
+              something real, the way a record does.
+            </Mode>
           </ol>
 
-          <Media name="modes" kind="video" label="Video: flipping one screen through UI · Code · Data · Wiring" wide />
+          <Media name="modes" kind="video" label="Video: flipping one screen through UI · Code · Wiring · Data" wide />
         </section>
 
         <section>
