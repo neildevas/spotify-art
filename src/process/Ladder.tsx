@@ -1,0 +1,124 @@
+import type { ReactNode } from 'react';
+
+/**
+ * The ladder of representations: one record, from the physical object down to binary.
+ * Each rung is drawn live from the same small object, so they always agree.
+ */
+
+// A sample record. The cover is a colour field (no Spotify sign-in needed on this page).
+export const RECORD = {
+  title: 'Is This It',
+  subtitle: 'The Strokes',
+  year: '2001',
+  image: 'cover.jpg',
+};
+export const COVER = 'linear-gradient(135deg, hsl(28 70% 52%), hsl(350 55% 22%))';
+
+const DATA = `{
+  "title": "${RECORD.title}",
+  "subtitle": "${RECORD.subtitle}",
+  "year": "${RECORD.year}",
+  "image": "${RECORD.image}"
+}`;
+
+function toBinary(text: string) {
+  return Array.from(new TextEncoder().encode(text))
+    .map((b) => b.toString(2).padStart(8, '0'))
+    .join(' ');
+}
+
+// Order and captions follow the mockup: binary ← data → template → code → UI → physical record.
+// The arrow before each rung points left (←) or right (→); arrowAccent marks the two arrows that extend the range, accent the new physical end.
+const RUNGS: { name: string; note: string; arrow?: '←' | '→'; arrowAccent?: boolean; accent?: boolean; body: ReactNode }[] = [
+  {
+    name: 'Binary',
+    note: 'The data as binary code.',
+    body: <p className="rung-binary">{toBinary(DATA)}</p>,
+  },
+  {
+    name: 'Data',
+    note: 'Spotify album data object (or Sleeve’s, with just the fields we need, or both).',
+    arrow: '←',
+    arrowAccent: true,
+    body: <pre className="rung-code">{DATA}</pre>,
+  },
+  {
+    name: 'Template',
+    note: 'UI template / design that shows how we want to display this data.',
+    arrow: '→',
+    body: (
+      <div className="rung-tile rung-wire">
+        <div className="rung-cover rung-cover-wire">{'{image}'}</div>
+        <strong>{'{title}'}</strong>
+        <span>{'{subtitle} · {year}'}</span>
+      </div>
+    ),
+  },
+  {
+    name: 'Code',
+    note: 'Code gets written to display the data in the intended way.',
+    arrow: '→',
+    body: (
+      <pre className="rung-code">
+        {`<ArtTile>
+  <img src="${RECORD.image}" />
+  <h3>${RECORD.title}</h3>
+  <p>${RECORD.subtitle} · ${RECORD.year}</p>
+</ArtTile>`}
+      </pre>
+    ),
+  },
+  {
+    name: 'UI',
+    note: 'Final UI gets output.',
+    arrow: '→',
+    body: (
+      <div className="rung-tile">
+        <div className="rung-cover" style={{ background: COVER }} />
+        <strong>{RECORD.title}</strong>
+        <span>
+          {RECORD.subtitle} · {RECORD.year}
+        </span>
+      </div>
+    ),
+  },
+  {
+    name: 'Physical record',
+    note: 'The record you can hold.',
+    arrow: '→',
+    arrowAccent: true,
+    accent: true,
+    body: (
+      <div className="rung-physical">
+        <div className="rung-disc" />
+        <div className="rung-sleeve" style={{ background: COVER }} />
+      </div>
+    ),
+  },
+];
+
+export function Ladder() {
+  return (
+    <figure className="ladder" aria-label="One record shown six ways, from binary to physical record">
+      <ol className="ladder-row">
+        {RUNGS.map((r) => (
+          <li key={r.name} className={`ladder-rung ${r.accent ? 'ladder-rung-accent' : ''}`}>
+            <div className="ladder-stage-wrap">
+              {r.arrow && (
+                <span className={`ladder-arrow ${r.arrowAccent ? 'ladder-arrow-accent' : ''}`} aria-hidden>
+                  {r.arrow}
+                </span>
+              )}
+              <div className="ladder-stage">{r.body}</div>
+            </div>
+            <div className="ladder-label">
+              <strong>{r.name}</strong>
+              <span>{r.note}</span>
+            </div>
+          </li>
+        ))}
+      </ol>
+      <figcaption>The range of representations in Sleeve, extended at both ends</figcaption>
+    </figure>
+  );
+}

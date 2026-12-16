@@ -2,6 +2,7 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { useEffect, useRef, useState } from 'react';
 import type { User } from '../spotify/types';
 import { StateNote, XraySwitch } from './DataView';
+import { PROCESS_PATH, linkProps } from '../nav';
 
 export type View = 'collection' | 'likes' | 'artists' | 'albums' | 'tracks' | 'search';
 
@@ -33,6 +34,9 @@ export function Header({ view, onView, tileSize, onTileSize, user, onLogout, onL
 
       <div className="header-right">
         <XraySwitch />
+        <a className="process-link" {...linkProps(PROCESS_PATH)}>
+          Process
+        </a>
         <label className="density" title="Size">
             <input
               type="range"

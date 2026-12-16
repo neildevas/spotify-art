@@ -6,6 +6,7 @@ import type { AlbumGroup, Artist, ArtItem } from '../spotify/types';
 import { ArtGrid } from './ArtGrid';
 import { Segmented } from './Header';
 import { useCollection, useSavedArtist } from '../collection/store';
+import type { SavedArtist } from '../collection/store';
 import { SaveArtistButton } from './SaveArtistButton';
 import { FavTracks } from './FavTracks';
 import { LinerNotes } from './LinerNotes';
@@ -13,6 +14,7 @@ import { Code, CodeCard, bound, el, expr, shows } from './CodeView';
 import { favTracksCode } from './FavTracks';
 import { usePlayer } from '../player/PlayerContext';
 import { ArtistXray, Bind, SearchArtistsXray, StateNote, Wiring, useXrayMode } from './DataView';
+import type { XrayMode } from './DataView';
 
 const ease = [0.22, 1, 0.36, 1] as const;
 
@@ -312,31 +314,31 @@ function ArtistPhoto({ artist }: { artist: Artist }) {
   );
 }
 
-function ArtistPage({
+/** The artist page's header (portrait, name, stats, save button, favourite tracks) in any of the four modes.
+ *  The process page renders it with fixed data: `fixedSaved` keeps the button as shown, whatever this browser saved. */
+export function ArtistHero({
   artist,
-  onArtist,
-  group,
-  onGroup,
-  albums,
-  tileSize,
-  onSelect,
+  saved,
+  mode,
+  releases,
+  owned,
   onOpenAlbum,
-  backLabel = 'Search',
-}: Props & { artist: Artist }) {
-  // Collected artists also get favourite tracks; everyone gets your records by them, then the discography.
-  const saved = useSavedArtist(artist.id);
-  const records = useCollection();
-  const yours = artistRecordItems(records, artist.id);
-  const owned = yours.length;
-  const [mArtist] = useXrayMode();
-  const [mYours] = useXrayMode();
-  const [mDisco] = useXrayMode();
+  fixedSaved,
+  layoutId,
+}: {
+  artist: Artist;
+  saved?: SavedArtist;
+  mode: XrayMode;
+  releases: { count: number; more: boolean };
+  owned: number;
+  onOpenAlbum?: Props['onOpenAlbum'];
+  fixedSaved?: boolean;
+  layoutId?: string;
+}) {
+  const mArtist = mode;
   const xArtist = mArtist === 'data';
   const cArtist = mArtist === 'code';
   const player = usePlayer();
-  const xYours = mYours === 'data';
-  const xDisco = mDisco === 'data';
-
   // The JSX of the header below, with this artist's values and branches
   const heroCode = () => {
     const { image } = pickImageSet(artist.images);
@@ -363,7 +365,7 @@ function ArtistPage({
           el(
             'span',
             { className: 'artist-stats' },
-            `${albums.items.length}${albums.hasMore || (albums.loading && albums.items.length) ? '+' : ''} releases${owned ? ` · ${owned} in your collection` : ''}`,
+            `${releases.count}${releases.more ? '+' : ''} releases${owned ? ` · ${owned} in your collection` : ''}`,
           ),
           owned ? 'albums.items.length · yours.length' : 'albums.items.length',
         ),
@@ -377,6 +379,92 @@ function ArtistPage({
       ),
     );
   };
+
+  // Big portrait on the left; name and actions line up with its bottom edge. In Data/Code the text
+  // beside it becomes the data or JSX behind it; the styled text is hidden, not unmounted.
+  return (
+  <Wiring on={mArtist === 'wiring'}>
+  <header className={`artist-hero${xArtist || cArtist ? ' artist-hero-xray' : ''}${mArtist === 'wiring' ? ' is-wiring' : ''}`}>
+    <Bind path="pickImageSet(artist.images).image" from="artist.images: largest" kind="image">
+      <ArtistPhoto artist={artist} />
+    </Bind>
+    {xArtist && (
+      <div className="artist-hero-text">
+        <ArtistXray artist={artist} saved={saved} releases={releases} yours={owned} />
+      </div>
+    )}
+    {cArtist && (
+      <div className="artist-hero-text">
+        <Code node={heroCode()} />
+      </div>
+    )}
+    <div className="artist-hero-text" style={xArtist || cArtist ? { display: 'none' } : undefined}>
+      {saved && (
+        <span className="eyebrow artist-since">
+          <Bind path={'saved && "Collected"'} from="shown once you add them to your collection">Collected</Bind>
+          {' · since '}
+          <Bind path="saved.addedAt" from="when you added them">
+            {new Date(saved.addedAt).toLocaleDateString(undefined, { month: 'short', year: 'numeric' })}
+          </Bind>
+        </span>
+      )}
+      <h1 className="view-title artist-title">
+        <motion.span layoutId={layoutId ?? `artist-${artist.id}`} transition={{ type: 'spring', stiffness: 300, damping: 32 }}>
+          <Bind path="artist.name" from="artist.name">{artist.name}</Bind>
+        </motion.span>
+      </h1>
+      <span className="artist-stats">
+        <Bind path="albums.items.length" from="their releases loaded">
+          {releases.count}
+          {releases.more ? '+' : ''}
+        </Bind>{' '}
+        releases
+        {owned ? (
+          <>
+            {' · '}
+            <Bind path="yours.length" from="your records by them">{owned}</Bind> in your collection
+          </>
+        ) : null}
+      </span>
+      <div className="artist-save">
+        <Bind path="saved" from="your collected artists, by artist.id" kind="slot">
+          <SaveArtistButton artist={artist} fixedSaved={fixedSaved} />
+        </Bind>
+        <StateNote code={'saved ? "✓ In your collection" : "+ Add artist"'} shows={saved ? '"✓ In your collection"' : '"+ Add artist"'} />
+        {!saved && <span className="liner-hint">Add them to keep their card in your collection and heart favourite tracks.</span>}
+      </div>
+      {saved && (
+        <FavTracks artist={saved} onOpenRecord={onOpenAlbum} />
+      )}
+    </div>
+  </header>
+  </Wiring>
+  );
+}
+
+function ArtistPage({
+  artist,
+  onArtist,
+  group,
+  onGroup,
+  albums,
+  tileSize,
+  onSelect,
+  onOpenAlbum,
+  backLabel = 'Search',
+}: Props & { artist: Artist }) {
+  // Collected artists also get favourite tracks; everyone gets your records by them, then the discography.
+  const saved = useSavedArtist(artist.id);
+  const records = useCollection();
+  const yours = artistRecordItems(records, artist.id);
+  const owned = yours.length;
+  const [mArtist] = useXrayMode();
+  const [mYours] = useXrayMode();
+  const [mDisco] = useXrayMode();
+  const xArtist = mArtist === 'data';
+  const cArtist = mArtist === 'code';
+  const xYours = mYours === 'data';
+  const xDisco = mDisco === 'data';
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -403,65 +491,14 @@ function ArtistPage({
         </motion.button>
       </div>
 
-      {/* Big portrait on the left; name and actions line up with its bottom edge.
-          In X-ray the portrait shrinks (animated) and the text beside it becomes the data behind it.
-          The styled text is hidden, not unmounted, so nothing animating inside it is cut off. */}
-      <Wiring on={mArtist === 'wiring'}>
-      <header className={`artist-hero${xArtist || cArtist ? ' artist-hero-xray' : ''}${mArtist === 'wiring' ? ' is-wiring' : ''}`}>
-        <Bind path="pickImageSet(artist.images).image" from="artist.images: largest" kind="image">
-          <ArtistPhoto artist={artist} />
-        </Bind>
-        {xArtist && (
-          <div className="artist-hero-text">
-            <ArtistXray artist={artist} saved={saved} />
-          </div>
-        )}
-        {cArtist && (
-          <div className="artist-hero-text">
-            <Code node={heroCode()} />
-          </div>
-        )}
-        <div className="artist-hero-text" style={xArtist || cArtist ? { display: 'none' } : undefined}>
-          {saved && (
-            <span className="eyebrow artist-since">
-              <Bind path={'saved && "Collected"'} from="shown once you add them to your collection">Collected</Bind>
-              {' · since '}
-              <Bind path="saved.addedAt" from="when you added them">
-                {new Date(saved.addedAt).toLocaleDateString(undefined, { month: 'short', year: 'numeric' })}
-              </Bind>
-            </span>
-          )}
-          <h1 className="view-title artist-title">
-            <motion.span layoutId={`artist-${artist.id}`} transition={{ type: 'spring', stiffness: 300, damping: 32 }}>
-              <Bind path="artist.name" from="artist.name">{artist.name}</Bind>
-            </motion.span>
-          </h1>
-          <span className="artist-stats">
-            <Bind path="albums.items.length" from="their releases loaded">
-              {albums.items.length}
-              {albums.hasMore || (albums.loading && albums.items.length) ? '+' : ''}
-            </Bind>{' '}
-            releases
-            {owned ? (
-              <>
-                {' · '}
-                <Bind path="yours.length" from="your records by them">{owned}</Bind> in your collection
-              </>
-            ) : null}
-          </span>
-          <div className="artist-save">
-            <Bind path="saved" from="your collected artists, by artist.id" kind="slot">
-              <SaveArtistButton artist={artist} />
-            </Bind>
-            <StateNote code={'saved ? "✓ In your collection" : "+ Add artist"'} shows={saved ? '"✓ In your collection"' : '"+ Add artist"'} />
-            {!saved && <span className="liner-hint">Add them to keep their card in your collection and heart favourite tracks.</span>}
-          </div>
-          {saved && (
-            <FavTracks artist={saved} onOpenRecord={onOpenAlbum} />
-          )}
-        </div>
-      </header>
-      </Wiring>
+      <ArtistHero
+        artist={artist}
+        saved={saved}
+        mode={mArtist}
+        releases={{ count: albums.items.length, more: !!(albums.hasMore || (albums.loading && albums.items.length)) }}
+        owned={owned}
+        onOpenAlbum={onOpenAlbum}
+      />
 
       {saved && (
         <Wiring on={mArtist === 'wiring'}>

@@ -1,0 +1,398 @@
+import { motion } from 'framer-motion';
+import { Fragment, type ReactNode, useState } from 'react';
+import { linkProps } from '../nav';
+import { Ladder } from './Ladder';
+import { SpotifyDiagram } from './SpotifyDiagram';
+import { SPOTIFY_ALBUM_OBJECT } from './albumObject';
+import {
+  ArtistStageCode,
+  ArtistStageData,
+  ArtistStageTemplate,
+  ArtistStageUI,
+  StageCode,
+  StageData,
+  StageTemplate,
+  StageUI,
+} from './AlbumStages';
+import { AlbumView, ArtistView, ViewsPlayer } from './ViewStages';
+import type { XrayMode } from '../components/DataView';
+import './process.css';
+
+/**
+ * The written portfolio piece about Sleeve, at /process.
+ * Works without signing in, so it can be linked to directly.
+ *
+ * Layout follows Neil's mockup ("spotify app writen piece.pdf"): one section per page of it.
+ * Text marked <Note> is still a note-to-self from the mockup, not final copy.
+ *
+ * Screenshots and videos: drop files into public/process-media/ with the names used below
+ * (e.g. public/process-media/app-collection.mp4). Until a file exists, its frame says what goes there.
+ */
+export function ProcessPage() {
+  return (
+    <div className="process">
+      <header className="process-bar">
+        <a className="wordmark wordmark-sm process-home" {...linkProps('/')}>
+          Sleeve
+        </a>
+        <a className="process-go" {...linkProps('/')}>
+          Go to app <span aria-hidden>→</span>
+        </a>
+      </header>
+
+      {/* 1 · Title */}
+      <motion.section
+        className="pslide pslide-title"
+        initial={{ opacity: 0, y: 16 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
+      >
+        <p className="process-kicker">Process</p>
+        <h1 className="process-title">
+          Sleeve: Exploring the inner workings and range of representations in a computer application
+        </h1>
+      </motion.section>
+
+      {/* 2 · Introduction: how it started and where it went */}
+      <section className="pslide">
+        <div className="pslide-text pslide-text-wide">
+          <h2>Introduction</h2>
+          <p>
+            Sleeve started out as a way for me to appreciate and discover album cover art. I love album art, but I
+            don’t have any physical records. I wanted to build a “digital record collection”: a place to keep my favorite
+            albums and their artwork, the way people collect physical vinyl records now.
+          </p>
+          <p>
+            As I built it, the project turned into something else. I realized the part I enjoy most is the step between
+            data and design: taking raw information and turning it into something visual and beautiful. So Sleeve grew
+            into a way to show the data, design and code behind its screens. That led me to think about all the
+            different forms one record can take, from the vinyl on a shelf down to the ones and zeros in a computer.
+          </p>
+        </div>
+      </section>
+
+      {/* 3 · How it works with Spotify, for non-technical readers */}
+      <section className="pslide">
+        <div className="pslide-text pslide-text-wide">
+          <h2>How Sleeve works with Spotify</h2>
+          <p>
+            Sleeve is an app that I designed and built, with help from Claude, an AI assistant. Spotify keeps a huge store of data about music, and shares it
+            through its Web API. An API (application programming interface) is a fixed list of queries one program is
+            allowed to send another, with answers that always come back in the same format. The Spotify developer
+            documentation explains it best:
+          </p>
+          <blockquote className="process-quote">
+            <p>
+              “The Web API lets you read and write Spotify data — search the catalog, manage playlists, and control
+              playback. Whether you're building a music discovery app, a playlist tool, or integrating Spotify into an
+              existing product, this is where you start.”
+            </p>
+            <cite>
+              <a href="https://developer.spotify.com/documentation/web-api" target="_blank" rel="noreferrer">
+                Spotify for Developers, Web API documentation
+              </a>
+            </cite>
+          </blockquote>
+          <p>
+            Sleeve uses the Web API to request data about albums and artists from Spotify. Then it displays that data in
+            its own way:
+          </p>
+        </div>
+        <SpotifyDiagram />
+        <p className="pflow-caption">
+          Spotify supplies the data. Everything you see is Sleeve’s design. Your collection itself is kept by Sleeve,
+          not saved to Spotify.
+        </p>
+      </section>
+
+      {/* 4 · The app: three videos, staggered */}
+      <section className="pslide">
+        <div className="pslide-text">
+          <h2>The app</h2>
+          <p>Browsing the collection, playing a record, and making an artist page your own.</p>
+        </div>
+        <div className="pslide-trio">
+          <Media
+            name="app-collection"
+            kind="video"
+            vimeo="1255919528"
+            ratio={64.64}
+            label="Video"
+            caption="Exploring the collection, then opening an album and playing it."
+            className="trio-low"
+          />
+          <Media
+            name="app-artist"
+            kind="video"
+            vimeo="1255924850"
+            ratio={64.64}
+            label="Video"
+            caption="Making an artist page your own: adding notes, pinning records and favoriting tracks."
+            className="trio-lower"
+          />
+          <Media
+            name="app-search"
+            kind="video"
+            vimeo="1255927003"
+            ratio={64.64}
+            label="Video"
+            caption="Searching, then collecting an artist and an album."
+            className="trio-high"
+          />
+        </div>
+      </section>
+
+      {/* 5 · Powered by data: text left, data object right */}
+      <section className="pslide pslide-split">
+        <div className="pslide-text">
+          <h2>Powered by data</h2>
+          <p>
+            I realized while working on this that one of the aspects I have loved most as a coder is coding the UI:
+            taking data and then writing the code to show off that data in useful, and sometimes visually interesting,
+            ways.
+          </p>
+          <p>
+            I love and have gotten good at understanding how to structure and write the UI code based on the data fields
+            that are available.
+          </p>
+        </div>
+        <figure className="process-media">
+          <pre className="process-code">{SPOTIFY_ALBUM_OBJECT}</pre>
+          <figcaption>
+            Spotify album data object, from the{' '}
+            <a href="https://developer.spotify.com/documentation/web-api/reference/get-an-album" target="_blank" rel="noreferrer">
+              Web API reference
+            </a>
+          </figcaption>
+        </figure>
+      </section>
+
+      {/* 6 · Data → template → code → UI, for an album and an artist */}
+      <section className="pslide">
+        <h3 className="pflow-title">Album</h3>
+        <Flow steps={pipeline('album')} />
+        <h3 className="pflow-title">Artist</h3>
+        <Flow steps={pipeline('artist')} />
+      </section>
+
+      {/* 6b · The same four steps for whole screens: the album view and the artist page header */}
+      <ViewsPlayer>
+        <section className="pslide">
+          <h3 className="pflow-title">Album view</h3>
+          <Views render={(mode) => <AlbumView mode={mode} />} />
+          <h3 className="pflow-title">Artist page</h3>
+          <Views render={(mode) => <ArtistView mode={mode} />} />
+        </section>
+      </ViewsPlayer>
+
+      {/* 7 · In the app */}
+      <section className="pslide pslide-split">
+        <div className="pslide-text">
+          <h2>In the app</h2>
+          <p>
+            I wanted the app itself to show this process: how its underlying data becomes a design, then code, and
+            finally the screen you see. So I built a switch into Sleeve that shows its main screens four ways: UI, Code,
+            Wiring and Data.
+          </p>
+        </div>
+      </section>
+
+      {/* 8 · The modes in the app, 2 × 2 */}
+      <section className="pslide">
+        <div className="pslide-grid">
+          <Media name="modes-collection" kind="video" label="Video" caption="The album collection in UI, Code, Wiring and Data" />
+          <Media name="modes-album" kind="video" label="Video" caption="An open album in UI, Code, Wiring and Data" />
+          <Media name="modes-artists" kind="video" label="Video" caption="The artist collection in UI, Code, Wiring and Data" />
+          <Media name="modes-artist-page" kind="video" label="Video" caption="An artist page in UI, Code, Wiring and Data" />
+        </div>
+      </section>
+
+      {/* 9 · Ranges of representation */}
+      <section className="pslide">
+        <div className="pslide-text pslide-text-wide">
+          <h2>Ranges of representation</h2>
+          <p>
+            While building the app I had a revelation. I tied these different views to the concept of “ranges of
+            representation” I had learned in a graphic design course: the idea that one object or idea could be
+            displayed in multiple ways, ranging from concrete to abstract. In many ways, this is exactly what is
+            happening when we use any digital application. We can represent something real in the world with a digital
+            representation of it, or code, or a design mockup, or simply an underlying data structure.
+          </p>
+          <p>
+            In the digital realm, if we go even further, we can represent it in binary code. If we go down to the lowest
+            level of computing, this simply becomes pulsations of light.
+          </p>
+          <Note>Potential todo: show all the modes of representing in digital, binary, hex, machine code, etc.</Note>
+        </div>
+        <Flow steps={pipeline('album', 'range')} />
+        <p className="pflow-caption">The current range of representations in Sleeve</p>
+      </section>
+
+      {/* 10 · The range extended at both ends: binary ← data → … → UI → physical record */}
+      <section className="pslide">
+        <Ladder />
+      </section>
+
+      {/* 11 · The data as light */}
+      <section className="pslide pslide-split pslide-split-right">
+        <div />
+        <Media
+          name="light"
+          kind="video"
+          label="Simulation"
+          caption="The data as it is read through a computer processor. (Simulation of the binary code as pulsations of light.)"
+          accent
+          tall
+        />
+      </section>
+
+      {/* 12 · Conclusion */}
+      <section className="pslide">
+        <div className="pslide-text">
+          <h2>Conclusion</h2>
+          <Note>TODO</Note>
+        </div>
+        <footer className="process-end">
+          <a className="process-go process-go-lg" {...linkProps('/')}>
+            Go to the app <span aria-hidden>→</span>
+          </a>
+        </footer>
+      </section>
+    </div>
+  );
+}
+
+/** A note-to-self carried over from the mockup: shown, but clearly not final copy. */
+function Note({ children }: { children: ReactNode }) {
+  return <p className="process-note">{children}</p>;
+}
+
+type Step = { name: string; label: string; caption: string; live?: ReactNode };
+
+function pipeline(kind: 'album' | 'artist', id: string = kind): Step[] {
+  const album = kind === 'album';
+  return [
+    {
+      name: `${kind}-data`,
+      label: 'Data',
+      caption: `Spotify ${kind} data object (or Sleeve’s, with just the fields we need, or both)`,
+      live: album ? <StageData /> : <ArtistStageData />,
+    },
+    {
+      name: `${kind}-template`,
+      label: 'Template',
+      caption: 'UI template / design that shows how we want to display this data',
+      live: album ? <StageTemplate id={id} /> : <ArtistStageTemplate id={id} />,
+    },
+    {
+      name: `${kind}-code`,
+      label: 'Code',
+      caption: 'Code gets written to display the data in the intended way',
+      live: album ? <StageCode /> : <ArtistStageCode />,
+    },
+    { name: `${kind}-ui`, label: 'UI', caption: 'Final UI gets output', live: album ? <StageUI id={id} /> : <ArtistStageUI id={id} /> },
+  ];
+}
+
+const VIEW_STEPS: { mode: XrayMode; label: string }[] = [
+  { mode: 'data', label: 'Data' },
+  { mode: 'wiring', label: 'Template' },
+  { mode: 'code', label: 'Code' },
+  { mode: 'ui', label: 'UI' },
+];
+
+/** One screen in the four steps, two by two, in reading order. */
+function Views({ render }: { render: (mode: XrayMode) => ReactNode }) {
+  return (
+    <div className="process-views">
+      {VIEW_STEPS.map((s, i) => (
+        <figure key={s.mode} className="process-media process-live">
+          {render(s.mode)}
+          <figcaption>
+            {i + 1} · {s.label}
+          </figcaption>
+        </figure>
+      ))}
+    </div>
+  );
+}
+
+/** A row of steps joined by arrows. */
+function Flow({ steps }: { steps: Step[] }) {
+  return (
+    <div className="pflow" style={{ gridTemplateColumns: steps.map(() => 'minmax(0, 1fr)').join(' auto ') }}>
+      {steps.map((s, i) => (
+        <Fragment key={s.name}>
+          {i > 0 && (
+            <span className="pflow-arrow" aria-hidden>
+              →
+            </span>
+          )}
+          {s.live ? (
+            <figure className="process-media process-live">
+              {s.live}
+              <figcaption>{s.caption}</figcaption>
+            </figure>
+          ) : (
+            <Media name={s.name} kind="image" label={s.label} caption={s.caption} />
+          )}
+        </Fragment>
+      ))}
+    </div>
+  );
+}
+
+/**
+ * An image or video from public/process-media/. Images: <name>.png, videos: <name>.mp4.
+ * If the file isn't there yet, the frame says what goes in it.
+ */
+export function Media({
+  name,
+  kind,
+  label,
+  caption,
+  tall,
+  accent,
+  vimeo,
+  ratio = 64.64,
+  className = '',
+}: {
+  name: string;
+  kind: 'image' | 'video';
+  label: string;
+  caption?: string;
+  tall?: boolean;
+  accent?: boolean;
+  /** A Vimeo video id: embeds that video instead of a local file. */
+  vimeo?: string;
+  /** Height as a % of width for the Vimeo frame (Vimeo's embed code gives it). */
+  ratio?: number;
+  className?: string;
+}) {
+  const [missing, setMissing] = useState(false);
+  const src = `/process-media/${name}.${kind === 'video' ? 'mp4' : 'png'}`;
+  return (
+    <figure className={`process-media ${tall ? 'process-media-tall' : ''} ${accent ? 'process-media-accent' : ''} ${className}`}>
+      {vimeo ? (
+        <div className="process-vimeo" style={{ paddingTop: `${ratio}%` }}>
+          <iframe
+            src={`https://player.vimeo.com/video/${vimeo}?autoplay=1&muted=1&loop=1&autopause=0&byline=0&title=0&portrait=0`}
+            allow="autoplay; fullscreen; picture-in-picture"
+            referrerPolicy="strict-origin-when-cross-origin"
+            title={caption ?? label}
+          />
+        </div>
+      ) : missing ? (
+        <div className="process-slot">
+          <span>{label}</span>
+          <code>public{src}</code>
+        </div>
+      ) : kind === 'video' ? (
+        <video src={src} autoPlay muted loop playsInline onError={() => setMissing(true)} />
+      ) : (
+        <img src={src} alt={caption ?? label} onError={() => setMissing(true)} />
+      )}
+      {caption && <figcaption>{caption}</figcaption>}
+    </figure>
+  );
+}

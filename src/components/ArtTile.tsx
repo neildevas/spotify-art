@@ -85,29 +85,15 @@ export const ArtTile = memo(function ArtTile({
   const [xmode] = useXrayMode();
   if (xmode === 'code') {
     // The JSX below, as it renders for this item (same branches, live values)
-    const tileCls = `tile${featured ? ' tile-featured' : ''}${isPlayable(item) ? ' tile-playable' : ''}`;
-    const node = el(
-      'motion.li',
-      { className: tileCls, draggable: canReorder || undefined },
-      el(
-        'motion.button',
-        { className: 'tile-btn' },
-        ...Array.from({ length: stackDepth }, (_, i) => el('span', { className: `tile-stack tile-stack-${i + 1}` })),
-        el('motion.div', { className: 'tile-art' }, bound(el('img', { src: item.thumb }), 'item.thumb')),
-        item.rank && bound(el('span', { className: 'tile-rank' }, item.rank), 'item.rank'),
-        item.tracks && item.tracks.length > 1 && el('span', { className: 'tile-count' }, `${item.tracks.length} tracks`),
-        showMark && el('span', { className: 'tile-collected' }),
-        onCollectArtist && item.artists?.[0] && el('span', { role: 'button', className: 'collect-artist-btn' }, '+ Add artist'),
-        collectToggle && item.record && bound(el('span', { role: 'button', className: `add-btn ${collected ? 'is-in' : ''}`.trim() }, collected ? '✓' : '+'), 'collected'),
-        isPlayable(item) && el('PlayButton', { albumId: item.albumId }),
-        el(
-          'span',
-          { className: 'tile-caption' },
-          bound(el('span', { className: 'tile-title' }, item.title), 'item.title'),
-          bound(el('span', { className: 'tile-sub' }, item.subtitle), 'item.subtitle'),
-        ),
-      ),
-    );
+    const node = artTileNode(item, {
+      featured,
+      canReorder,
+      stackDepth,
+      showMark,
+      collectArtist: !!onCollectArtist,
+      collectToggle,
+      collected,
+    });
     return (
       <motion.li
         ref={liRef}
@@ -255,3 +241,41 @@ export const ArtTile = memo(function ArtTile({
     </motion.li>
   );
 });
+
+/** ArtTile's JSX as it renders for this item (same branches, live values), for Code mode. */
+export function artTileNode(
+  item: ArtItem,
+  o: {
+    featured?: boolean;
+    canReorder?: boolean;
+    stackDepth?: number;
+    showMark?: boolean;
+    collectArtist?: boolean;
+    collectToggle?: boolean;
+    collected?: boolean;
+  } = {},
+) {
+  const tileCls = `tile${o.featured ? ' tile-featured' : ''}${isPlayable(item) ? ' tile-playable' : ''}`;
+  return el(
+    'motion.li',
+    { className: tileCls, draggable: o.canReorder || undefined },
+    el(
+      'motion.button',
+      { className: 'tile-btn' },
+      ...Array.from({ length: o.stackDepth ?? 0 }, (_, i) => el('span', { className: `tile-stack tile-stack-${i + 1}` })),
+      el('motion.div', { className: 'tile-art' }, bound(el('img', { src: item.thumb }), 'item.thumb')),
+      item.rank && bound(el('span', { className: 'tile-rank' }, item.rank), 'item.rank'),
+      item.tracks && item.tracks.length > 1 && el('span', { className: 'tile-count' }, `${item.tracks.length} tracks`),
+      o.showMark && el('span', { className: 'tile-collected' }),
+      o.collectArtist && item.artists?.[0] && el('span', { role: 'button', className: 'collect-artist-btn' }, '+ Add artist'),
+      o.collectToggle && item.record && bound(el('span', { role: 'button', className: `add-btn ${o.collected ? 'is-in' : ''}`.trim() }, o.collected ? '✓' : '+'), 'collected'),
+      isPlayable(item) && el('PlayButton', { albumId: item.albumId }),
+      el(
+        'span',
+        { className: 'tile-caption' },
+        bound(el('span', { className: 'tile-title' }, item.title), 'item.title'),
+        bound(el('span', { className: 'tile-sub' }, item.subtitle), 'item.subtitle'),
+      ),
+    ),
+  );
+}

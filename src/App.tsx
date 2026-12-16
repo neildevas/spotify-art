@@ -9,6 +9,8 @@ import { NowPlayingBar } from './player/NowPlayingBar';
 import { PlayerProvider } from './player/PlayerContext';
 import { AfterRecordProvider } from './player/AfterRecord';
 import { Login } from './components/Login';
+import { ProcessPage } from './process/ProcessPage';
+import { isProcessPath, usePath } from './nav';
 import { SearchView } from './components/SearchView';
 import { type LikeRow, LikesView } from './components/LikesView';
 import { clearLikes, useLikes } from './hooks/useLikes';
@@ -83,6 +85,7 @@ function usePersisted<T>(key: string, initial: T) {
 }
 
 export default function App() {
+  const path = usePath();
   const isCallback = window.location.pathname === '/callback';
   const [authed, setAuthed] = useState(() => !isCallback && hasSession());
   const [authError, setAuthError] = useState<string | null>(null);
@@ -102,13 +105,24 @@ export default function App() {
     setAuthed(false);
   }, []);
 
-  if (!authed) return <Login error={authError} />;
+  // The process piece lives at /process and needs no sign-in. When signed in, the app stays
+  // mounted underneath (hidden) so music keeps playing and "Go to app" returns where you were.
+  const onProcess = isProcessPath(path);
   return (
-    <PlayerProvider>
-      <AfterRecordProvider>
-        <Wall onSignOut={signOut} />
-      </AfterRecordProvider>
-    </PlayerProvider>
+    <>
+      {onProcess && <ProcessPage />}
+      {authed ? (
+        <div style={onProcess ? { display: 'none' } : undefined}>
+          <PlayerProvider>
+            <AfterRecordProvider>
+              <Wall onSignOut={signOut} />
+            </AfterRecordProvider>
+          </PlayerProvider>
+        </div>
+      ) : (
+        !onProcess && <Login error={authError} />
+      )}
+    </>
   );
 }
 

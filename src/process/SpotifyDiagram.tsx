@@ -1,0 +1,83 @@
+import type { ReactNode } from 'react';
+
+/**
+ * How Sleeve gets its data from Spotify, for people who don't code.
+ * A worked example (Abbey Road): Sleeve asks through the Web API, Spotify answers with plain data,
+ * and Sleeve displays that data in its own design. Layout follows Neil's "example diagram.pdf".
+ */
+const ALBUM = {
+  name: 'Abbey Road',
+  artist: 'The Beatles',
+  year: '1969',
+  // Local copy (from Wikipedia), not Spotify's image URL: this page isn't a Spotify-attributed app view.
+  image: '/process-media/abbey-road.jpg',
+};
+
+export function SpotifyDiagram() {
+  return (
+    <figure
+      className="sdiag"
+      aria-label="Diagram: Sleeve asks Spotify's Web API for Abbey Road, Spotify answers with plain data, Sleeve displays it in its own design"
+    >
+      <figcaption className="sdiag-title">Example: getting Abbey Road through the Spotify Web API</figcaption>
+
+      <div className="sdiag-row">
+        {/* Sleeve */}
+        <div className="sdiag-node">
+          <span className="sdiag-kicker">Sleeve</span>
+          <div className="sdiag-box">
+            <Step n={3}>Sleeve takes the data from Spotify and displays it in its own way.</Step>
+            <div className="sdiag-tile">
+              <img className="sdiag-cover" src={ALBUM.image} alt="Abbey Road cover" />
+              <strong>{ALBUM.name}</strong>
+              <span>
+                {ALBUM.artist} · {ALBUM.year}
+              </span>
+            </div>
+          </div>
+        </div>
+
+        {/* The exchange */}
+        <div className="sdiag-wire">
+          <div className="sdiag-leg">
+            <Step n={1}>
+              Sleeve asks Spotify for data from its catalogue through the Web API:
+              <br />
+              <em>“Give me data about Abbey Road by The Beatles.”</em>
+            </Step>
+            <div className="sdiag-line sdiag-line-right" aria-hidden />
+          </div>
+          <div className="sdiag-leg">
+            <div className="sdiag-line sdiag-line-left" aria-hidden />
+            <Step n={2}>Spotify answers with plain data. No fonts, no colours, no layout:</Step>
+            <pre className="sdiag-data">{`name:   "${ALBUM.name}"
+artist: "${ALBUM.artist}"
+year:   "${ALBUM.year}"
+image:  "https://i.scdn.co/…"`}</pre>
+          </div>
+        </div>
+
+        {/* Spotify */}
+        <div className="sdiag-node">
+          <span className="sdiag-kicker">Spotify</span>
+          <div className="sdiag-box">
+            <div className="sdiag-api">Web API</div>
+            <div className="sdiag-store">
+              <strong>Data about music</strong>
+              <span>every album, artist and song: names, years, tracklists, cover images</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </figure>
+  );
+}
+
+function Step({ n, children }: { n: number; children: ReactNode }) {
+  return (
+    <div className="sdiag-step">
+      <span className="sdiag-n">{n}</span>
+      <p>{children}</p>
+    </div>
+  );
+}
