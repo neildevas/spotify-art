@@ -234,6 +234,9 @@ code { font-size: 0.9em; background: rgba(255,255,255,0.08); padding: 1px 5px; b
   backdrop-filter: blur(24px);
   transition: background 0.8s var(--ease);
   overflow: hidden;
+  /* clip, not just hidden: a hidden box can still be scrolled by script (Data mode scrolled it sideways,
+     and back in UI the cover sat off-screen) */
+  overflow: clip;
 }
 .overlay-bloom {
   position: absolute; inset: -20%;
