@@ -111,6 +111,8 @@ export function ProcessPage() {
           <Media
             name="app-artist"
             kind="video"
+            vimeo="1255924850"
+            ratio={64.64}
             label="Video"
             caption="Video showing the artist page, and “customizing” it by adding notes, pinning records, and favoriting tracks."
             className="trio-lower"
