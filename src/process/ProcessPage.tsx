@@ -63,13 +63,13 @@ export function ProcessPage() {
         <div className="pslide-text pslide-text-wide">
           <h2>How Sleeve works with Spotify</h2>
           <p>
-            Sleeve isn’t Spotify with a different font. It’s a separate app that I designed and built. Spotify keeps a
-            huge store of data about music, and through its Web API it lets other apps ask for that data. It’s the same
-            way a weather app gets its forecasts from a weather service and then shows them in its own design.
+            Sleeve is an app that I designed and built. Spotify keeps a huge store of data about music, and through its
+            Web API it lets other apps ask for that data. An API (application programming interface) is a fixed list of
+            questions one program is allowed to ask another, with answers that always come back in the same format.
           </p>
           <p>
-            You sign in with your Spotify account and give Sleeve permission to see your music. From then on, every
-            screen in Sleeve starts with a conversation like this one:
+            You sign in with your Spotify account and give Sleeve permission to see your music. Then, whenever Sleeve
+            needs to show an album, it asks Spotify for that album’s data and draws it in its own design:
           </p>
         </div>
         <SpotifyDiagram />
