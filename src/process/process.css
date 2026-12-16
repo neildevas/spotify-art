@@ -223,3 +223,5 @@
 .process-live .xj-card-square { aspect-ratio: 1; }
 .process-tile-grid { grid-template-columns: 1fr; --tile: 100%; }
 .process-live .process-tile-grid .tile { cursor: default; }
+.process-live .xj-card-portrait { aspect-ratio: 4 / 5; }
+.artists-grid.process-tile-grid { grid-template-columns: 1fr; }

@@ -4,7 +4,16 @@ import { linkProps } from '../nav';
 import { Ladder } from './Ladder';
 import { SpotifyDiagram } from './SpotifyDiagram';
 import { SPOTIFY_ALBUM_OBJECT } from './albumObject';
-import { StageCode, StageData, StageTemplate, StageUI } from './AlbumStages';
+import {
+  ArtistStageCode,
+  ArtistStageData,
+  ArtistStageTemplate,
+  ArtistStageUI,
+  StageCode,
+  StageData,
+  StageTemplate,
+  StageUI,
+} from './AlbumStages';
 import './process.css';
 
 /**
@@ -255,21 +264,21 @@ function pipeline(kind: 'album' | 'artist', id: string = kind): Step[] {
       name: `${kind}-data`,
       label: 'Data',
       caption: `Spotify ${kind} data object (or Sleeve’s, with just the fields we need, or both)`,
-      live: album ? <StageData /> : undefined,
+      live: album ? <StageData /> : <ArtistStageData />,
     },
     {
       name: `${kind}-template`,
       label: 'Template',
       caption: 'UI template / design that shows how we want to display this data',
-      live: album ? <StageTemplate id={id} /> : undefined,
+      live: album ? <StageTemplate id={id} /> : <ArtistStageTemplate id={id} />,
     },
     {
       name: `${kind}-code`,
       label: 'Code',
       caption: 'Code gets written to display the data in the intended way',
-      live: album ? <StageCode /> : undefined,
+      live: album ? <StageCode /> : <ArtistStageCode />,
     },
-    { name: `${kind}-ui`, label: 'UI', caption: 'Final UI gets output', live: album ? <StageUI id={id} /> : undefined },
+    { name: `${kind}-ui`, label: 'UI', caption: 'Final UI gets output', live: album ? <StageUI id={id} /> : <ArtistStageUI id={id} /> },
   ];
 }
 

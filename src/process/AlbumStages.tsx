@@ -1,7 +1,9 @@
 import { ArtTile, artTileNode } from '../components/ArtTile';
+import { ArtistCardButton, artistCardNode } from '../components/ArtistCards';
 import { CodeCard } from '../components/CodeView';
-import { JsonCard, Wiring, ann, dateTime } from '../components/DataView';
-import type { ArtItem } from '../spotify/types';
+import { ArtistCard, JsonCard, Wiring, ann, dateTime } from '../components/DataView';
+import type { SavedArtist } from '../collection/store';
+import type { ArtItem, FavTrack } from '../spotify/types';
 
 /**
  * One record (complementary by KALLITECHNIS) shown four ways with the app's own components:
@@ -74,4 +76,49 @@ export function StageCode() {
 
 export function StageUI({ id }: { id: string }) {
   return <Tile id={`${id}-ui`} />;
+}
+
+/* ---------- The same four stages for an artist card (KALLITECHNIS, 6th in the list) ---------- */
+
+/** Only the count of favourite tracks shows on the card, so these stand in for the two real ones. */
+const twoFavs = [0, 1].map((n) => ({ id: `fav-${n}`, title: '', duration: '', url: '', albumId: '', albumName: '' })) as FavTrack[];
+
+const artist: SavedArtist = {
+  id: '6i3sYlO1zUHf5IWHpXt4Sl',
+  name: 'KALLITECHNIS',
+  addedAt: 1797020480555,
+  favTracks: twoFavs,
+  image: 'https://i.scdn.co/image/ab6761610000e5eb6e227f4271c61a8709bce383',
+};
+const ARTIST_INDEX = 5; // shown as 06
+const ARTIST_RECORDS = 3;
+
+export function ArtistStageData() {
+  return <ArtistCard a={artist} n={ARTIST_INDEX + 1} owned={ARTIST_RECORDS} onOpen={noop} />;
+}
+
+function ArtistTile({ id }: { id: string }) {
+  return (
+    <ul className="artists-grid process-tile-grid">
+      <li>
+        <ArtistCardButton a={artist} i={ARTIST_INDEX} owned={ARTIST_RECORDS} onOpen={noop} layoutId={`process-artist-${id}`} />
+      </li>
+    </ul>
+  );
+}
+
+export function ArtistStageTemplate({ id }: { id: string }) {
+  return (
+    <Wiring on>
+      <ArtistTile id={`${id}-wiring`} />
+    </Wiring>
+  );
+}
+
+export function ArtistStageCode() {
+  return <CodeCard node={artistCardNode(artist, ARTIST_INDEX, ARTIST_RECORDS)} className="xj-card-portrait" />;
+}
+
+export function ArtistStageUI({ id }: { id: string }) {
+  return <ArtistTile id={`${id}-ui`} />;
 }
