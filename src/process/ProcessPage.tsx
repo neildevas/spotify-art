@@ -52,9 +52,9 @@ export function ProcessPage() {
           </p>
           <p>
             As I built it, the project turned into something else. I realized the part I enjoy most is the step between
-            data and design: taking raw information and deciding how it should look. So Sleeve grew a way to show its
-            own inner workings: the data, the template and the code behind every screen. That led me to think about all
-            the different forms one record can take, from the vinyl on a shelf down to the ones and zeros in a computer.
+            data and design: taking raw information and turning it into something visual and beautiful. So Sleeve grew
+            into a way to show off the data, design and code behind its screens. That led me to think about all the
+            different forms one record can take, from the vinyl on a shelf down to the ones and zeros in a computer.
           </p>
         </div>
       </section>
