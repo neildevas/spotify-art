@@ -120,6 +120,8 @@ export function ProcessPage() {
           <Media
             name="app-search"
             kind="video"
+            vimeo="1255927003"
+            ratio={64.64}
             label="Video (maybe)"
             caption="(Maybe) a video showing search: searching for an artist and adding them."
             className="trio-high"
