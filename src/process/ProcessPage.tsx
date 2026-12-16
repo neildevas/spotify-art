@@ -1,5 +1,5 @@
 import { motion } from 'framer-motion';
-import { type ReactNode, useState } from 'react';
+import { Fragment, type ReactNode, useState } from 'react';
 import { linkProps } from '../nav';
 import { Ladder } from './Ladder';
 import './process.css';
@@ -8,8 +8,11 @@ import './process.css';
  * The written portfolio piece about Sleeve, at /process.
  * Works without signing in, so it can be linked to directly.
  *
+ * Layout follows Neil's mockup ("spotify app writen piece.pdf"): one section per page of it.
+ * Text marked <Note> is still a note-to-self from the mockup, not final copy.
+ *
  * Screenshots and videos: drop files into public/process-media/ with the names used below
- * (e.g. public/process-media/mode-ui.png). Until a file exists, its frame shows what goes there.
+ * (e.g. public/process-media/app-collection.mp4). Until a file exists, its frame says what goes there.
  */
 export function ProcessPage() {
   return (
@@ -23,125 +26,210 @@ export function ProcessPage() {
         </a>
       </header>
 
-      <motion.article
-        className="process-article"
+      {/* 1 · Title */}
+      <motion.section
+        className="pslide pslide-title"
         initial={{ opacity: 0, y: 16 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
       >
         <p className="process-kicker">Process</p>
-        <h1 className="process-title">Four ways to look at a record</h1>
-        <p className="process-lede">
-          Sleeve is a digital record collection I built on Spotify’s Web API. It started as a way to look at album
-          art. It became a way to show how I think.
-        </p>
+        <h1 className="process-title">
+          Sleeve: Exploring the inner workings and range of representations in a computer application
+        </h1>
+      </motion.section>
 
-        <Media name="hero" kind="video" label="Video: browsing the collection and playing a record" wide />
+      {/* 2 · Motivation: text left, diagram right */}
+      <section className="pslide pslide-split">
+        <div className="pslide-text">
+          <h2>Motivation</h2>
+          <Note>Talk about the app here? Give a high level summary.</Note>
+          <Note>Explain how it’s an app I built with Spotify data. Make a simple diagram to explain how that works.</Note>
+          <Note>
+            (I think it’s worth spending the time to give a good explanation to people. That is the communication part,
+            and it might be a very underrated skill, and something that differentiates me if there are many people with
+            the same background as me.)
+          </Note>
+          <Note>
+            Consider and ask AI how much background to give, and what the simplest way of explaining this is. Would it be
+            worth it to do something live? Or make a coding thing? Or show a recording?
+          </Note>
+        </div>
+        <Media name="how-it-works" kind="image" label="Diagram: how Sleeve works with Spotify data" tall />
+      </section>
 
-        <section>
-          <h2>Where it started</h2>
+      {/* 3 · The app: text top left, three videos staggered below */}
+      <section className="pslide">
+        <div className="pslide-text">
+          <h2>The app</h2>
           <p>
-            I love album art. I wanted a digital record collection centred on the artwork more than on the albums
-            themselves: a wall of sleeves to browse, pick from and play.
+            Sleeve started out for me as a way to show appreciation for album cover art. In my mind I wanted to build a
+            “digital record collection” to show off and see some of my favorite albums I love and the artwork, similar
+            to the way people collect physical vinyl records now.
+          </p>
+        </div>
+        <div className="pslide-trio">
+          <Media
+            name="app-collection"
+            kind="video"
+            label="Video"
+            caption="Video exploring the album collection and viewing an album and playing it."
+            className="trio-low"
+          />
+          <Media
+            name="app-artist"
+            kind="video"
+            label="Video"
+            caption="Video showing the artist page, and “customizing” it by adding notes, pinning records, and favoriting tracks."
+            className="trio-lower"
+          />
+          <Media
+            name="app-search"
+            kind="video"
+            label="Video (maybe)"
+            caption="(Maybe) a video showing search: searching for an artist and adding them."
+            className="trio-high"
+          />
+        </div>
+      </section>
+
+      {/* 4 · Powered by data: text left, data object right */}
+      <section className="pslide pslide-split">
+        <div className="pslide-text">
+          <h2>Powered by data</h2>
+          <p>
+            I realized while working on this that one of the aspects I have loved most as a coder is coding the UI:
+            taking data and then writing the code to show off that data in useful, and sometimes visually interesting,
+            ways.
           </p>
           <p>
-            Two other ideas came along with it: listening to an album from start to finish, and giving music a visual
-            side.
+            I love and have gotten good at understanding how to structure and write the UI code based on the data fields
+            that are available.
           </p>
-        </section>
+        </div>
+        <Media name="album-data" kind="image" label="Image" caption="Spotify album data object" tall />
+      </section>
 
-        <section>
-          <h2>What building it taught me</h2>
+      {/* 5 · Data → template → code → UI, for an album and an artist */}
+      <section className="pslide">
+        <h3 className="pflow-title">Album</h3>
+        <Flow steps={pipeline('album')} />
+        <h3 className="pflow-title">Artist</h3>
+        <Flow steps={pipeline('artist')} />
+      </section>
+
+      {/* 6 · In the app */}
+      <section className="pslide pslide-split">
+        <div className="pslide-text">
+          <h2>In the app</h2>
           <p>
-            I worked as a software engineer for six years. While building Sleeve I noticed that the part I enjoy most is
-            the bridge between data and something visual and tangible that a person can interact with: working out the
-            structure, naming things, and deciding how the two connect.
+            I wanted to show in the app this process: how the app is built by transforming its underlying data into a
+            design, into code, and finally into the final product that the user sees on the screen. So I built an
+            “x-ray” mode into the app.
           </p>
+        </div>
+      </section>
+
+      {/* 7 · The modes in the app, 2 × 2 */}
+      <section className="pslide">
+        <div className="pslide-grid">
+          <Media name="modes-collection" kind="video" label="Video" caption="Showing album collection in data, wiring, code, UI view" />
+          <Media name="modes-album" kind="video" label="Video" caption="Opening album and showing in data, wiring, code, UI view" />
+          <Media name="modes-artists" kind="video" label="Video" caption="Showing artist collection in data, wiring, code, UI" />
+          <Media name="modes-artist-page" kind="video" label="Video" caption="Opening an artist page and showing in data, wiring, code, UI view" />
+        </div>
+      </section>
+
+      {/* 8 · Ranges of representation */}
+      <section className="pslide">
+        <div className="pslide-text pslide-text-wide">
+          <h2>Ranges of representation</h2>
           <p>
-            So I wanted the app to show what happens behind the scenes, as a way of showing where I come from and how I
-            think: in data, and in the underlying structure of things.
-          </p>
-        </section>
-
-        <section>
-          <h2>Four modes</h2>
-          <p>A switch at the top of the app shows the same screen four ways, from the surface down.</p>
-
-          <ol className="process-modes">
-            <Mode n={1} name="UI" media="mode-ui">
-              The finished product: the thing you see and interact with.
-            </Mode>
-            <Mode n={2} name="Code" media="mode-code">
-              The instructions the computer reads to draw the screen, with the real values filled in. Code describes a
-              hierarchy: elements nested inside other elements.
-            </Mode>
-            <Mode n={3} name="Wiring" media="mode-wiring">
-              The component as a template. Like a blank form, its fields are the same for everyone but get filled with
-              different data. Each value is replaced by the name of the field it comes from.
-            </Mode>
-            <Mode n={4} name="Data" media="mode-data">
-              The information itself, with no layout at all. This is the portable part: a small package that stands for
-              something real, the way a record does.
-            </Mode>
-          </ol>
-
-          <Media name="modes" kind="video" label="Video: flipping one screen through UI · Code · Wiring · Data" wide />
-        </section>
-
-        <section>
-          <h2>Modes of representation</h2>
-          <p>
-            Each mode shows the same album in a different form. I connected this to “modes of representation” from my
-            graphic design course: the same subject can be shown in many forms, some close to the real thing and some
-            far more abstract.
+            While building the app I had a revelation. I tied these different views to the concept of “ranges of
+            representation” I had learned in a graphic design course: the idea that one object or idea could be
+            displayed in multiple ways, ranging from concrete to abstract. In many ways, this is exactly what is
+            happening when we use any digital application. We can represent something real in the world with a digital
+            representation of it, or code, or a design mockup, or simply an underlying data structure.
           </p>
           <p>
-            That turns every part of the app into a ladder of representations, and the ladder keeps going at both ends:
-            back to the physical record, and down past the data to the binary the computer actually stores.
+            In the digital realm, if we go even further, we can represent it in binary code. If we go down to the lowest
+            level of computing, this simply becomes pulsations of light.
           </p>
-        </section>
-      </motion.article>
+          <Note>Potential todo: show all the modes of representing in digital, binary, hex, machine code, etc.</Note>
+        </div>
+        <Flow steps={pipeline('album')} />
+        <p className="pflow-caption">The current range of representations in Sleeve</p>
+      </section>
 
-      <Ladder />
+      {/* 9 · The range extended at both ends: binary ← data → … → UI → physical record */}
+      <section className="pslide">
+        <Ladder />
+      </section>
 
-      <article className="process-article">
-        <section>
-          <h2>What I tried and dropped</h2>
-          <p>Not every idea made it in. A few I built and took out again:</p>
-          <ul>
-            <li>A raw JSON view of the whole screen.</li>
-            <li>A separate X-ray switch on every section, before settling on one switch for the whole app.</li>
-            <li>Record tiles that flip over to show their data on the “back of the sleeve”.</li>
-            <li>Posters made from an album, first as code, then for print, then as an interactive digital poster.</li>
-            <li>Sharing an artist page as a small file that someone else could open in their own collection.</li>
-          </ul>
-        </section>
+      {/* 10 · The data as light */}
+      <section className="pslide pslide-split pslide-split-right">
+        <div />
+        <Media
+          name="light"
+          kind="video"
+          label="Simulation"
+          caption="The data as it is read through a computer processor. (Simulation of the binary code as pulsations of light.)"
+          accent
+          tall
+        />
+      </section>
 
-        <section>
-          <h2>What’s next</h2>
-          <p>I’d like to make posters for the bands I like. I’m still thinking it through.</p>
-        </section>
-
+      {/* 11 · Conclusion */}
+      <section className="pslide">
+        <div className="pslide-text">
+          <h2>Conclusion</h2>
+          <Note>TODO</Note>
+        </div>
         <footer className="process-end">
           <a className="process-go process-go-lg" {...linkProps('/')}>
             Go to the app <span aria-hidden>→</span>
           </a>
         </footer>
-      </article>
+      </section>
     </div>
   );
 }
 
-function Mode({ n, name, media, children }: { n: number; name: string; media: string; children: ReactNode }) {
+/** A note-to-self carried over from the mockup: shown, but clearly not final copy. */
+function Note({ children }: { children: ReactNode }) {
+  return <p className="process-note">{children}</p>;
+}
+
+type Step = { name: string; label: string; caption: string };
+
+function pipeline(kind: 'album' | 'artist'): Step[] {
+  return [
+    {
+      name: `${kind}-data`,
+      label: 'Data',
+      caption: `Spotify ${kind} data object (or Sleeve’s, with just the fields we need, or both)`,
+    },
+    { name: `${kind}-template`, label: 'Template', caption: 'UI template / design that shows how we want to display this data' },
+    { name: `${kind}-code`, label: 'Code', caption: 'Code gets written to display the data in the intended way' },
+    { name: `${kind}-ui`, label: 'UI', caption: 'Final UI gets output' },
+  ];
+}
+
+/** A row of steps joined by arrows. */
+function Flow({ steps }: { steps: Step[] }) {
   return (
-    <li className="process-mode">
-      <Media name={media} kind="image" label={`Screenshot: one album in ${name} mode`} />
-      <div className="process-mode-text">
-        <span className="process-mode-n">{n}</span>
-        <h3>{name}</h3>
-        <p>{children}</p>
-      </div>
-    </li>
+    <div className="pflow" style={{ gridTemplateColumns: steps.map(() => 'minmax(0, 1fr)').join(' auto ') }}>
+      {steps.map((s, i) => (
+        <Fragment key={s.name}>
+          {i > 0 && (
+            <span className="pflow-arrow" aria-hidden>
+              →
+            </span>
+          )}
+          <Media name={s.name} kind="image" label={s.label} caption={s.caption} />
+        </Fragment>
+      ))}
+    </div>
   );
 }
 
@@ -149,11 +237,27 @@ function Mode({ n, name, media, children }: { n: number; name: string; media: st
  * An image or video from public/process-media/. Images: <name>.png, videos: <name>.mp4.
  * If the file isn't there yet, the frame says what goes in it.
  */
-function Media({ name, kind, label, wide }: { name: string; kind: 'image' | 'video'; label: string; wide?: boolean }) {
+export function Media({
+  name,
+  kind,
+  label,
+  caption,
+  tall,
+  accent,
+  className = '',
+}: {
+  name: string;
+  kind: 'image' | 'video';
+  label: string;
+  caption?: string;
+  tall?: boolean;
+  accent?: boolean;
+  className?: string;
+}) {
   const [missing, setMissing] = useState(false);
   const src = `/process-media/${name}.${kind === 'video' ? 'mp4' : 'png'}`;
   return (
-    <figure className={`process-media ${wide ? 'process-media-wide' : ''}`}>
+    <figure className={`process-media ${tall ? 'process-media-tall' : ''} ${accent ? 'process-media-accent' : ''} ${className}`}>
       {missing ? (
         <div className="process-slot">
           <span>{label}</span>
@@ -162,8 +266,9 @@ function Media({ name, kind, label, wide }: { name: string; kind: 'image' | 'vid
       ) : kind === 'video' ? (
         <video src={src} autoPlay muted loop playsInline onError={() => setMissing(true)} />
       ) : (
-        <img src={src} alt={label} onError={() => setMissing(true)} />
+        <img src={src} alt={caption ?? label} onError={() => setMissing(true)} />
       )}
+      {caption && <figcaption>{caption}</figcaption>}
     </figure>
   );
 }
