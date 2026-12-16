@@ -178,9 +178,9 @@ export function ProcessPage() {
         <div className="pslide-text">
           <h2>In the app</h2>
           <p>
-            I wanted to show in the app this process: how the app is built by transforming its underlying data into a
-            design, into code, and finally into the final product that the user sees on the screen. So I built an
-            “x-ray” mode into the app.
+            I wanted the app itself to show this process: how its underlying data becomes a design, then code, and
+            finally the screen you see. So I built a switch into Sleeve that shows its main screens four ways: UI, Code,
+            Wiring and Data.
           </p>
         </div>
       </section>
