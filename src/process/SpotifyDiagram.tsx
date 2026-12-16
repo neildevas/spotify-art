@@ -9,7 +9,8 @@ const ALBUM = {
   name: 'Abbey Road',
   artist: 'The Beatles',
   year: '1969',
-  image: 'https://i.scdn.co/image/ab67616d00001e02dc30583ba717007b00cceb25',
+  // Local copy (from Wikipedia), not Spotify's image URL: this page isn't a Spotify-attributed app view.
+  image: '/process-media/abbey-road.jpg',
 };
 
 export function SpotifyDiagram() {
