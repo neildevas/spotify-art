@@ -106,7 +106,7 @@ export function ProcessPage() {
             vimeo="1255919528"
             ratio={64.64}
             label="Video"
-            caption="Video exploring the album collection and viewing an album and playing it."
+            caption="Exploring the collection, then opening an album and playing it."
             className="trio-low"
           />
           <Media
@@ -115,7 +115,7 @@ export function ProcessPage() {
             vimeo="1255924850"
             ratio={64.64}
             label="Video"
-            caption="Video showing the artist page, and “customizing” it by adding notes, pinning records, and favoriting tracks."
+            caption="Making an artist page your own: adding notes, pinning records and favoriting tracks."
             className="trio-lower"
           />
           <Media
