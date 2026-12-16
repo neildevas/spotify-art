@@ -46,7 +46,7 @@ export function ProcessPage() {
           <h2>Introduction</h2>
           <p>
             Sleeve started out as a way for me to appreciate and discover album cover art. I love album art, but I
-            don’t have any physical records. In my mind I wanted to build a “digital record collection” to show off and
+            don’t have any physical records. I wanted to build a “digital record collection” to show off and
             see some of my favorite albums and their artwork, similar to the way people collect physical vinyl records
             now.
           </p>
