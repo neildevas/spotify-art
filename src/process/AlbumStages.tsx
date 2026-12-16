@@ -52,10 +52,9 @@ export function StageData() {
   return <JsonCard value={value} className="xj-card-square" />;
 }
 
-function Tile({ id, captions }: { id: string; captions?: boolean }) {
+function Tile({ id }: { id: string }) {
   return (
-    // grid-captions: the app's captioned tile style (title and artist always visible, under the art)
-    <ul className={`grid process-tile-grid${captions ? ' grid-captions' : ''}`}>
+    <ul className="grid process-tile-grid">
       <ArtTile item={sampleItem(id)} index={0} onSelect={noop} tileWidth={300} />
     </ul>
   );
@@ -74,5 +73,5 @@ export function StageCode() {
 }
 
 export function StageUI({ id }: { id: string }) {
-  return <Tile id={`${id}-ui`} captions />;
+  return <Tile id={`${id}-ui`} />;
 }
