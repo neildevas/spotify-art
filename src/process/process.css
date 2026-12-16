@@ -218,3 +218,8 @@
   white-space: pre; tab-size: 2;
 }
 .process-media figcaption a { color: inherit; text-underline-offset: 3px; }
+
+/* Live stages: the app's own components, at diagram size */
+.process-live .xj-card-square { aspect-ratio: 1; }
+.process-tile-grid { grid-template-columns: 1fr; --tile: 100%; }
+.process-live .process-tile-grid .tile { cursor: default; }

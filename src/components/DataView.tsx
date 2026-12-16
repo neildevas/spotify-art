@@ -180,7 +180,7 @@ class Ann {
   ) {}
 }
 /** Attach display options to a value. */
-const ann = (value: unknown, o: Opts) => new Ann(value, o);
+export const ann = (value: unknown, o: Opts) => new Ann(value, o);
 const unwrap = (v: unknown): [unknown, Opts] => (v instanceof Ann ? [v.value, v.o] : [v, {}]);
 const isObj = (v: unknown): v is Record<string, unknown> => !!v && typeof v === 'object' && !Array.isArray(v);
 const isScalar = (v: unknown) => !isObj(unwrap(v)[0]) && !Array.isArray(unwrap(v)[0]);
@@ -390,7 +390,7 @@ function Json({ value, name, className = '' }: { value: unknown; name?: string; 
   return <div className={`xj data-mono ${className}`}>{blocks}</div>;
 }
 
-const dateTime = (ms: number) =>
+export const dateTime = (ms: number) =>
   new Date(ms).toLocaleString(undefined, { month: 'short', day: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit' });
 
 const loading = ann(null, { node: <span className="xray-dim">loading…</span> });
@@ -736,7 +736,7 @@ export function SearchArtistsXray({
 /* ---------- X-ray as cards: each tile's UI replaced by its data, at the same size ---------- */
 
 /** A block the size of the tile it replaces, holding that tile's data. */
-function JsonCard({
+export function JsonCard({
   value,
   onClick,
   className = '',

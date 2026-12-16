@@ -4,6 +4,7 @@ import { linkProps } from '../nav';
 import { Ladder } from './Ladder';
 import { SpotifyDiagram } from './SpotifyDiagram';
 import { SPOTIFY_ALBUM_OBJECT } from './albumObject';
+import { StageCode, StageData, StageTemplate, StageUI } from './AlbumStages';
 import './process.css';
 
 /**
@@ -202,7 +203,7 @@ export function ProcessPage() {
           </p>
           <Note>Potential todo: show all the modes of representing in digital, binary, hex, machine code, etc.</Note>
         </div>
-        <Flow steps={pipeline('album')} />
+        <Flow steps={pipeline('album', 'range')} />
         <p className="pflow-caption">The current range of representations in Sleeve</p>
       </section>
 
@@ -245,18 +246,30 @@ function Note({ children }: { children: ReactNode }) {
   return <p className="process-note">{children}</p>;
 }
 
-type Step = { name: string; label: string; caption: string };
+type Step = { name: string; label: string; caption: string; live?: ReactNode };
 
-function pipeline(kind: 'album' | 'artist'): Step[] {
+function pipeline(kind: 'album' | 'artist', id: string = kind): Step[] {
+  const album = kind === 'album';
   return [
     {
       name: `${kind}-data`,
       label: 'Data',
       caption: `Spotify ${kind} data object (or Sleeve’s, with just the fields we need, or both)`,
+      live: album ? <StageData /> : undefined,
     },
-    { name: `${kind}-template`, label: 'Template', caption: 'UI template / design that shows how we want to display this data' },
-    { name: `${kind}-code`, label: 'Code', caption: 'Code gets written to display the data in the intended way' },
-    { name: `${kind}-ui`, label: 'UI', caption: 'Final UI gets output' },
+    {
+      name: `${kind}-template`,
+      label: 'Template',
+      caption: 'UI template / design that shows how we want to display this data',
+      live: album ? <StageTemplate id={id} /> : undefined,
+    },
+    {
+      name: `${kind}-code`,
+      label: 'Code',
+      caption: 'Code gets written to display the data in the intended way',
+      live: album ? <StageCode /> : undefined,
+    },
+    { name: `${kind}-ui`, label: 'UI', caption: 'Final UI gets output', live: album ? <StageUI id={id} /> : undefined },
   ];
 }
 
@@ -271,7 +284,14 @@ function Flow({ steps }: { steps: Step[] }) {
               →
             </span>
           )}
-          <Media name={s.name} kind="image" label={s.label} caption={s.caption} />
+          {s.live ? (
+            <figure className="process-media process-live">
+              {s.live}
+              <figcaption>{s.caption}</figcaption>
+            </figure>
+          ) : (
+            <Media name={s.name} kind="image" label={s.label} caption={s.caption} />
+          )}
         </Fragment>
       ))}
     </div>
