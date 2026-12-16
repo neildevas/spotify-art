@@ -65,14 +65,21 @@ export function ProcessPage() {
           <p>
             Sleeve is an app that I designed and built. Spotify keeps a huge store of data about music, and shares it
             through its Web API. An API (application programming interface) is a fixed list of queries one program is
-            allowed to send another, with answers that always come back in the same format. The{' '}
-            <a href="https://developer.spotify.com/documentation/web-api" target="_blank" rel="noreferrer">
-              Spotify developer documentation
-            </a>{' '}
-            explains it best: “The Web API lets you read and write Spotify data — search the catalog, manage playlists,
-            and control playback. Whether you're building a music discovery app, a playlist tool, or integrating Spotify
-            into an existing product, this is where you start.”
+            allowed to send another, with answers that always come back in the same format. The Spotify developer
+            documentation explains it best:
           </p>
+          <blockquote className="process-quote">
+            <p>
+              “The Web API lets you read and write Spotify data — search the catalog, manage playlists, and control
+              playback. Whether you're building a music discovery app, a playlist tool, or integrating Spotify into an
+              existing product, this is where you start.”
+            </p>
+            <cite>
+              <a href="https://developer.spotify.com/documentation/web-api" target="_blank" rel="noreferrer">
+                Spotify for Developers, Web API documentation
+              </a>
+            </cite>
+          </blockquote>
           <p>
             Sleeve uses the Web API to request data about albums and artists from Spotify. Then it displays that data in
             its own way:

@@ -203,4 +203,7 @@
   .sdiag-wire { padding-top: 0; }
 }
 
-.process p a { color: var(--fg); text-underline-offset: 3px; }
+.process-quote { margin: 8px 0 24px; padding: 4px 0 4px 20px; border-left: 2px solid var(--fg); }
+.process .process-quote p { font-family: var(--serif); font-size: 22px; line-height: 1.4; color: var(--fg); margin: 0 0 10px; }
+.process-quote cite { font-style: normal; font-size: 13px; color: var(--fg-dim); }
+.process-quote cite a { color: inherit; text-underline-offset: 3px; }
