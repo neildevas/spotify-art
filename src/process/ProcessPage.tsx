@@ -65,7 +65,7 @@ export function ProcessPage() {
           <p>
             Sleeve is an app that I designed and built. Spotify keeps a huge store of data about music, and through its
             Web API it lets other apps ask for that data. An API (application programming interface) is a fixed list of
-            queries one program is allowed to ask another, with answers that always come back in the same format.
+            queries one program is allowed to send another, with answers that always come back in the same format.
           </p>
           <p>
             You sign in with your Spotify account and give Sleeve permission to see your music. Then, whenever Sleeve
