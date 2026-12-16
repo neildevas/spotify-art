@@ -63,11 +63,11 @@ export function ProcessPage() {
         <div className="pslide-text pslide-text-wide">
           <h2>How Sleeve works with Spotify</h2>
           <p>
-            Sleeve is an app that I designed and built. Spotify keeps a huge store of data about music, and through its
-            Web API developers can build their own apps on top of it: searching the catalog, managing playlists, even
-            controlling playback. Sleeve mostly reads: it searches the catalog and looks up albums, artists and your
-            listening. An API (application programming interface) is a fixed list of
-            queries one program is allowed to send another, with answers that always come back in the same format.
+            Sleeve is an app that I designed and built. Spotify keeps a huge store of data about music, and shares it
+            through its Web API. An API (application programming interface) is a fixed list of queries one program is
+            allowed to send another, with answers that always come back in the same format. Developers use Spotify’s
+            Web API to build their own apps on top of it: searching the catalog, managing playlists, even controlling
+            playback. Sleeve mostly reads: it searches the catalog and looks up albums, artists and your listening.
           </p>
           <p>
             You sign in with your Spotify account and give Sleeve permission to see your music. Then, whenever Sleeve
