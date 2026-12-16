@@ -102,6 +102,8 @@ export function ProcessPage() {
           <Media
             name="app-collection"
             kind="video"
+            vimeo="1255919528"
+            ratio={64.64}
             label="Video"
             caption="Video exploring the album collection and viewing an album and playing it."
             className="trio-low"
@@ -274,6 +276,8 @@ export function Media({
   caption,
   tall,
   accent,
+  vimeo,
+  ratio = 64.64,
   className = '',
 }: {
   name: string;
@@ -282,13 +286,26 @@ export function Media({
   caption?: string;
   tall?: boolean;
   accent?: boolean;
+  /** A Vimeo video id: embeds that video instead of a local file. */
+  vimeo?: string;
+  /** Height as a % of width for the Vimeo frame (Vimeo's embed code gives it). */
+  ratio?: number;
   className?: string;
 }) {
   const [missing, setMissing] = useState(false);
   const src = `/process-media/${name}.${kind === 'video' ? 'mp4' : 'png'}`;
   return (
     <figure className={`process-media ${tall ? 'process-media-tall' : ''} ${accent ? 'process-media-accent' : ''} ${className}`}>
-      {missing ? (
+      {vimeo ? (
+        <div className="process-vimeo" style={{ paddingTop: `${ratio}%` }}>
+          <iframe
+            src={`https://player.vimeo.com/video/${vimeo}?autoplay=1&muted=1&loop=1&autopause=0&byline=0&title=0&portrait=0`}
+            allow="autoplay; fullscreen; picture-in-picture"
+            referrerPolicy="strict-origin-when-cross-origin"
+            title={caption ?? label}
+          />
+        </div>
+      ) : missing ? (
         <div className="process-slot">
           <span>{label}</span>
           <code>public{src}</code>

@@ -53,7 +53,7 @@ export function Login({ error }: { error?: string | null }) {
         transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1] }}
       >
         <h1 className="wordmark">Sleeve</h1>
-        <p className="tagline">Your record collection, as a wall of art.</p>
+        <p className="tagline">Your digital record collection</p>
 
         {isConfigured ? (
           <motion.button
