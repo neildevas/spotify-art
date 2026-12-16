@@ -6,21 +6,21 @@ import type { SavedArtist } from '../collection/store';
 import type { ArtItem, FavTrack } from '../spotify/types';
 
 /**
- * One record (complementary by KALLITECHNIS) shown four ways with the app's own components:
+ * One record (Abbey Road by The Beatles) shown four ways with the app's own components:
  * Data (Data mode's JSON card), Template (the tile in Wiring), Code (Code mode's JSX) and UI (the tile).
  * The tiles respond to hover like in the app, but don't open anything.
  */
-const ADDED_AT = 1797448588241;
+const ADDED_AT = 1797359739241;
 
 const record = {
-  id: 'complementary',
-  name: 'complementary',
-  artists: [{ id: 'kallitechnis', name: 'KALLITECHNIS' }],
-  year: '2018',
-  type: 'single' as const,
-  totalTracks: 1,
-  image: 'https://i.scdn.co/image/ab67616d0000b273f054b91da5fca8b91ce50ddf',
-  thumb: 'https://i.scdn.co/image/ab67616d00001e02f054b91da5fca8b91ce50ddf',
+  id: 'abbey-road',
+  name: 'Abbey Road (Remastered 2009)',
+  artists: [{ id: '3WrFJ7ztbogyGnTHbHJFl2', name: 'The Beatles' }],
+  year: '1969',
+  type: 'album' as const,
+  totalTracks: 17,
+  image: 'https://i.scdn.co/image/ab67616d0000b273dc30583ba717007b00cceb25',
+  thumb: 'https://i.scdn.co/image/ab67616d00001e02dc30583ba717007b00cceb25',
   url: '',
 };
 
@@ -78,20 +78,19 @@ export function StageUI({ id }: { id: string }) {
   return <Tile id={`${id}-ui`} />;
 }
 
-/* ---------- The same four stages for an artist card (KALLITECHNIS, 6th in the list) ---------- */
+/* ---------- The same four stages for an artist card (The Beatles, first in the list) ---------- */
 
-/** Only the count of favourite tracks shows on the card, so these stand in for the two real ones. */
-const twoFavs = [0, 1].map((n) => ({ id: `fav-${n}`, title: '', duration: '', url: '', albumId: '', albumName: '' })) as FavTrack[];
+const noFavs: FavTrack[] = [];
 
 const artist: SavedArtist = {
-  id: '6i3sYlO1zUHf5IWHpXt4Sl',
-  name: 'KALLITECHNIS',
-  addedAt: 1797020480555,
-  favTracks: twoFavs,
-  image: 'https://i.scdn.co/image/ab6761610000e5eb6e227f4271c61a8709bce383',
+  id: '3WrFJ7ztbogyGnTHbHJFl2',
+  name: 'The Beatles',
+  addedAt: 1797449190684,
+  favTracks: noFavs,
+  image: 'https://i.scdn.co/image/ab6761610000e5eb357fdaf56c64a36a36741538',
 };
-const ARTIST_INDEX = 5; // shown as 06
-const ARTIST_RECORDS = 3;
+const ARTIST_INDEX = 0; // shown as 01
+const ARTIST_RECORDS = 1;
 
 export function ArtistStageData() {
   return <ArtistCard a={artist} n={ARTIST_INDEX + 1} owned={ARTIST_RECORDS} onOpen={noop} />;
