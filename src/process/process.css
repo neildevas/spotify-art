@@ -210,3 +210,11 @@
 
 .process-vimeo { position: relative; border-radius: var(--radius); overflow: hidden; border: 1px solid var(--line); background: var(--bg-raised); }
 .process-vimeo iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+
+.process-code {
+  margin: 0; max-height: 640px; overflow: auto; padding: 18px 20px; border-radius: var(--radius);
+  background: var(--bg-raised); border: 1px solid var(--line);
+  font-family: ui-monospace, 'SF Mono', Menlo, monospace; font-size: 12px; line-height: 1.65; color: #d9d6d0;
+  white-space: pre; tab-size: 2;
+}
+.process-media figcaption a { color: inherit; text-underline-offset: 3px; }

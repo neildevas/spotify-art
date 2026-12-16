@@ -3,6 +3,7 @@ import { Fragment, type ReactNode, useState } from 'react';
 import { linkProps } from '../nav';
 import { Ladder } from './Ladder';
 import { SpotifyDiagram } from './SpotifyDiagram';
+import { SPOTIFY_ALBUM_OBJECT } from './albumObject';
 import './process.css';
 
 /**
@@ -143,7 +144,15 @@ export function ProcessPage() {
             that are available.
           </p>
         </div>
-        <Media name="album-data" kind="image" label="Image" caption="Spotify album data object" tall />
+        <figure className="process-media">
+          <pre className="process-code">{SPOTIFY_ALBUM_OBJECT}</pre>
+          <figcaption>
+            Spotify album data object, from the{' '}
+            <a href="https://developer.spotify.com/documentation/web-api/reference/get-an-album" target="_blank" rel="noreferrer">
+              Web API reference
+            </a>
+          </figcaption>
+        </figure>
       </section>
 
       {/* 6 · Data → template → code → UI, for an album and an artist */}
