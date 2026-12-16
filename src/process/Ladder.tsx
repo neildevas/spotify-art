@@ -6,13 +6,13 @@ import type { ReactNode } from 'react';
  */
 
 // A sample record. The cover is a colour field (no Spotify sign-in needed on this page).
-const RECORD = {
+export const RECORD = {
   title: 'Is This It',
   subtitle: 'The Strokes',
   year: '2001',
   image: 'cover.jpg',
 };
-const COVER = 'linear-gradient(135deg, hsl(28 70% 52%), hsl(350 55% 22%))';
+export const COVER = 'linear-gradient(135deg, hsl(28 70% 52%), hsl(350 55% 22%))';
 
 const DATA = `{
   "title": "${RECORD.title}",

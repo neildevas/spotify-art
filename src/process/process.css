@@ -142,3 +142,42 @@
 @media (max-width: 720px) {
   .ladder-row { grid-template-columns: repeat(6, 180px); padding-left: 4px; }
 }
+
+/* How Sleeve works with Spotify */
+.sdiag { margin: 40px 0 0; }
+.sdiag-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr) minmax(0, 1fr); gap: clamp(16px, 3vw, 40px); align-items: stretch; }
+.sdiag-node { display: flex; flex-direction: column; gap: 12px; }
+.sdiag-kicker { font-family: var(--serif); font-size: 28px; line-height: 1; }
+.sdiag-box {
+  flex: 1; display: flex; flex-direction: column; gap: 12px;
+  padding: 18px; border-radius: var(--radius);
+  background: var(--bg-raised); border: 1px solid var(--line);
+}
+.sdiag-store { padding: 14px; border-radius: 4px; border: 1px solid var(--line); display: grid; gap: 4px; }
+.sdiag-store strong { font-weight: 600; font-size: 14px; }
+.sdiag-store span { color: var(--fg-dim); font-size: 13px; line-height: 1.5; }
+.sdiag-wire { display: flex; flex-direction: column; justify-content: center; gap: 28px; padding-top: 40px; }
+.sdiag-msg { position: relative; display: grid; grid-template-columns: auto 1fr; column-gap: 10px; align-items: start; }
+.sdiag-msg p { margin: 0 !important; font-size: 14px !important; line-height: 1.55 !important; }
+.sdiag-msg em { color: var(--fg); }
+.sdiag-n {
+  width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center;
+  background: var(--fg); color: var(--bg); font-size: 12px; font-weight: 600;
+}
+.sdiag-arrow { grid-column: 1 / -1; font-size: 26px; color: var(--fg-dim); text-align: center; line-height: 1; margin-top: 6px; }
+.sdiag-data {
+  grid-column: 2; margin: 10px 0 0; padding: 10px 12px; border-radius: 4px; border: 1px dashed rgba(255,255,255,0.18);
+  font-family: ui-monospace, 'SF Mono', Menlo, monospace; font-size: 12px; line-height: 1.6; color: #d9d6d0; white-space: pre-wrap;
+}
+.sdiag-msg-inline { margin-bottom: 4px; }
+.sdiag-tile { display: flex; flex-direction: column; gap: 4px; width: min(220px, 100%); align-self: center; font-size: 14px; }
+.sdiag-tile span { color: var(--fg-dim); font-size: 13px; }
+.sdiag-cover { aspect-ratio: 1; border-radius: 3px; margin-bottom: 8px; box-shadow: 0 18px 36px rgba(0,0,0,0.5); }
+.sdiag-api { margin-top: auto; padding: 12px 14px; border-radius: 4px; border: 1px dashed rgba(255,255,255,0.3); display: grid; gap: 4px; }
+.sdiag-api strong { font-family: ui-monospace, 'SF Mono', Menlo, monospace; font-size: 13px; font-weight: 500; }
+.sdiag-api span { color: var(--fg-dim); font-size: 13px; }
+@media (max-width: 820px) {
+  .sdiag-row { grid-template-columns: 1fr; }
+  .sdiag-wire { padding-top: 0; }
+  .sdiag-arrow { transform: rotate(90deg); }
+}

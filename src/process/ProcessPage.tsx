@@ -2,6 +2,7 @@ import { motion } from 'framer-motion';
 import { Fragment, type ReactNode, useState } from 'react';
 import { linkProps } from '../nav';
 import { Ladder } from './Ladder';
+import { SpotifyDiagram } from './SpotifyDiagram';
 import './process.css';
 
 /**
@@ -39,34 +40,50 @@ export function ProcessPage() {
         </h1>
       </motion.section>
 
-      {/* 2 · Motivation: text left, diagram right */}
-      <section className="pslide pslide-split">
-        <div className="pslide-text">
-          <h2>Motivation</h2>
-          <Note>Talk about the app here? Give a high level summary.</Note>
-          <Note>Explain how it’s an app I built with Spotify data. Make a simple diagram to explain how that works.</Note>
-          <Note>
-            (I think it’s worth spending the time to give a good explanation to people. That is the communication part,
-            and it might be a very underrated skill, and something that differentiates me if there are many people with
-            the same background as me.)
-          </Note>
-          <Note>
-            Consider and ask AI how much background to give, and what the simplest way of explaining this is. Would it be
-            worth it to do something live? Or make a coding thing? Or show a recording?
-          </Note>
+      {/* 2 · Introduction: how it started and where it went */}
+      <section className="pslide">
+        <div className="pslide-text pslide-text-wide">
+          <h2>Introduction</h2>
+          <p>
+            Sleeve started out for me as a way to show appreciation for album cover art. In my mind I wanted to build a
+            “digital record collection” to show off and see some of my favorite albums and their artwork, similar to the
+            way people collect physical vinyl records now.
+          </p>
+          <p>
+            As I built it, the project turned into something else. I realized the part I enjoy most is the step between
+            data and design: taking raw information and deciding how it should look. So Sleeve grew a way to show its
+            own inner workings: the data, the template and the code behind every screen. That led me to think about all
+            the different forms one record can take, from the vinyl on a shelf down to the ones and zeros in a computer.
+          </p>
         </div>
-        <Media name="how-it-works" kind="image" label="Diagram: how Sleeve works with Spotify data" tall />
       </section>
 
-      {/* 3 · The app: text top left, three videos staggered below */}
+      {/* 3 · How it works with Spotify, for non-technical readers */}
+      <section className="pslide">
+        <div className="pslide-text pslide-text-wide">
+          <h2>How Sleeve works with Spotify</h2>
+          <p>
+            Sleeve isn’t Spotify with a different font. It’s a separate app that I designed and built. Spotify keeps a
+            huge store of data about music, and through its Web API it lets other apps ask for that data. It’s the same
+            way a weather app gets its forecasts from a weather service and then shows them in its own design.
+          </p>
+          <p>
+            You sign in with your Spotify account and give Sleeve permission to see your music. From then on, every
+            screen in Sleeve starts with a conversation like this one:
+          </p>
+        </div>
+        <SpotifyDiagram />
+        <p className="pflow-caption">
+          Spotify supplies the data. Everything you see is Sleeve’s design. Your collection itself is kept by Sleeve,
+          not saved to Spotify.
+        </p>
+      </section>
+
+      {/* 4 · The app: three videos, staggered */}
       <section className="pslide">
         <div className="pslide-text">
           <h2>The app</h2>
-          <p>
-            Sleeve started out for me as a way to show appreciation for album cover art. In my mind I wanted to build a
-            “digital record collection” to show off and see some of my favorite albums I love and the artwork, similar
-            to the way people collect physical vinyl records now.
-          </p>
+          <p>Browsing the collection, playing a record, and making an artist page your own.</p>
         </div>
         <div className="pslide-trio">
           <Media
@@ -93,7 +110,7 @@ export function ProcessPage() {
         </div>
       </section>
 
-      {/* 4 · Powered by data: text left, data object right */}
+      {/* 5 · Powered by data: text left, data object right */}
       <section className="pslide pslide-split">
         <div className="pslide-text">
           <h2>Powered by data</h2>
@@ -110,7 +127,7 @@ export function ProcessPage() {
         <Media name="album-data" kind="image" label="Image" caption="Spotify album data object" tall />
       </section>
 
-      {/* 5 · Data → template → code → UI, for an album and an artist */}
+      {/* 6 · Data → template → code → UI, for an album and an artist */}
       <section className="pslide">
         <h3 className="pflow-title">Album</h3>
         <Flow steps={pipeline('album')} />
@@ -118,7 +135,7 @@ export function ProcessPage() {
         <Flow steps={pipeline('artist')} />
       </section>
 
-      {/* 6 · In the app */}
+      {/* 7 · In the app */}
       <section className="pslide pslide-split">
         <div className="pslide-text">
           <h2>In the app</h2>
@@ -130,7 +147,7 @@ export function ProcessPage() {
         </div>
       </section>
 
-      {/* 7 · The modes in the app, 2 × 2 */}
+      {/* 8 · The modes in the app, 2 × 2 */}
       <section className="pslide">
         <div className="pslide-grid">
           <Media name="modes-collection" kind="video" label="Video" caption="Showing album collection in data, wiring, code, UI view" />
@@ -140,7 +157,7 @@ export function ProcessPage() {
         </div>
       </section>
 
-      {/* 8 · Ranges of representation */}
+      {/* 9 · Ranges of representation */}
       <section className="pslide">
         <div className="pslide-text pslide-text-wide">
           <h2>Ranges of representation</h2>
@@ -161,12 +178,12 @@ export function ProcessPage() {
         <p className="pflow-caption">The current range of representations in Sleeve</p>
       </section>
 
-      {/* 9 · The range extended at both ends: binary ← data → … → UI → physical record */}
+      {/* 10 · The range extended at both ends: binary ← data → … → UI → physical record */}
       <section className="pslide">
         <Ladder />
       </section>
 
-      {/* 10 · The data as light */}
+      {/* 11 · The data as light */}
       <section className="pslide pslide-split pslide-split-right">
         <div />
         <Media
@@ -179,7 +196,7 @@ export function ProcessPage() {
         />
       </section>
 
-      {/* 11 · Conclusion */}
+      {/* 12 · Conclusion */}
       <section className="pslide">
         <div className="pslide-text">
           <h2>Conclusion</h2>
