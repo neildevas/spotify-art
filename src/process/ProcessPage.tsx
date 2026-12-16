@@ -14,6 +14,8 @@ import {
   StageTemplate,
   StageUI,
 } from './AlbumStages';
+import { AlbumView, ArtistView, ViewsPlayer } from './ViewStages';
+import type { XrayMode } from '../components/DataView';
 import './process.css';
 
 /**
@@ -173,6 +175,16 @@ export function ProcessPage() {
         <Flow steps={pipeline('artist')} />
       </section>
 
+      {/* 6b · The same four steps for whole screens: the album view and the artist page header */}
+      <ViewsPlayer>
+        <section className="pslide">
+          <h3 className="pflow-title">Album view</h3>
+          <Views render={(mode) => <AlbumView mode={mode} />} />
+          <h3 className="pflow-title">Artist page</h3>
+          <Views render={(mode) => <ArtistView mode={mode} />} />
+        </section>
+      </ViewsPlayer>
+
       {/* 7 · In the app */}
       <section className="pslide pslide-split">
         <div className="pslide-text">
@@ -280,6 +292,29 @@ function pipeline(kind: 'album' | 'artist', id: string = kind): Step[] {
     },
     { name: `${kind}-ui`, label: 'UI', caption: 'Final UI gets output', live: album ? <StageUI id={id} /> : <ArtistStageUI id={id} /> },
   ];
+}
+
+const VIEW_STEPS: { mode: XrayMode; label: string }[] = [
+  { mode: 'data', label: 'Data' },
+  { mode: 'wiring', label: 'Template' },
+  { mode: 'code', label: 'Code' },
+  { mode: 'ui', label: 'UI' },
+];
+
+/** One screen in the four steps, two by two, in reading order. */
+function Views({ render }: { render: (mode: XrayMode) => ReactNode }) {
+  return (
+    <div className="process-views">
+      {VIEW_STEPS.map((s, i) => (
+        <figure key={s.mode} className="process-media process-live">
+          {render(s.mode)}
+          <figcaption>
+            {i + 1} · {s.label}
+          </figcaption>
+        </figure>
+      ))}
+    </div>
+  );
 }
 
 /** A row of steps joined by arrows. */

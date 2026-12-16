@@ -5,12 +5,12 @@ import { PlayButton } from '../player/PlayButton';
 import { usePlayer } from '../player/PlayerContext';
 import { CollectButton } from './CollectButton';
 import { useAfterRecord } from '../player/AfterRecord';
-import { savedArtists, useSavedArtist } from '../collection/store';
+import { type SavedArtist, savedArtists, useSavedArtist } from '../collection/store';
 import { useDominantColor } from '../hooks/useDominantColor';
 import { useTilt } from '../hooks/useTilt';
-import type { ArtItem } from '../spotify/types';
+import type { ArtItem, TrackEntry } from '../spotify/types';
 import { isPlayable } from '../spotify/api';
-import { AlbumXray, Bind, StateNote, Wiring, XraySwitch, useXrayMode } from './DataView';
+import { AlbumXray, Bind, StateNote, Wiring, XraySwitch, type XrayMode, useXrayMode } from './DataView';
 import { useInCollection } from '../collection/store';
 import { Code, bound, el, expr, shows } from './CodeView';
 
@@ -42,7 +42,6 @@ export function DetailOverlay({ item, onClose, onStep, onArtist }: Props) {
   const playable = isPlayable(item) && !player.needsReconnect;
   // Songs can be hearted on albums by an artist you've collected.
   const favArtist = useSavedArtist(item.albumId ? item.artists?.[0]?.id : undefined);
-  const favIds = new Set((favArtist?.favTracks ?? []).map((t) => t.id));
   useEffect(() => {
     listRef.current?.querySelector('.is-current')?.scrollIntoView({ block: 'nearest' });
   }, [tracklist]);
@@ -50,87 +49,7 @@ export function DetailOverlay({ item, onClose, onStep, onArtist }: Props) {
   // X-ray here is the view's own state: it lasts while the view is open, and the next album opens styled.
   // (Not the shared store: changing that as the overlay unmounts left its invisible layer over the page.)
   const [mode] = useXrayMode();
-  const xray = mode === 'data';
-  // Code: the info column as the JSX it renders (the cover folds away, as in Data)
-  const code = mode === 'code';
-  // Songs open their record; their title and artists come from the track, records' from the album.
-  const src = item.details[0]?.startsWith('From ') ? 'track' : 'album';
-  const inCollection = useInCollection(item.record?.id);
-
   const color = useDominantColor(item.thumb);
-  // Same hover tilt + glare as the grid tiles, a little gentler at this size.
-  const tilt = useTilt(6);
-
-  // The JSX of the stage below: the cover, then the info column, with this album's values and branches
-  const stageCode = () =>
-    el(
-      'div',
-      { className: 'overlay-stage' },
-      el(
-        'motion.div',
-        { className: 'overlay-art', layoutId: item.key },
-        bound(el('img', { src: item.thumb, alt: '' }), 'item.thumb'),
-        bound(el('motion.img', { src: item.image, alt: `${item.title} artwork` }), 'item.image'),
-      ),
-      infoCode(),
-    );
-  const infoCode = () => {
-    const playingId = player.nowPlaying?.trackId;
-    return el(
-      'motion.div',
-      { className: 'overlay-info' },
-      item.rank && bound(el('p', { className: 'eyebrow' }, `${item.tracks ? 'Best rank · No. ' : 'No. '}${item.rank}`), 'item.rank'),
-      bound(el('h2', null, item.title), 'item.title'),
-      onArtist && item.artists?.length
-        ? el(
-            'p',
-            { className: 'overlay-artist' },
-            ...item.artists.map((a, i) => el('span', null, i > 0 && ', ', bound(el('button', { className: 'artist-link' }, a.name), `item.artists[${i}].name`))),
-          )
-        : bound(el('p', { className: 'overlay-artist' }, item.subtitle), 'item.subtitle'),
-      el(
-        'ul',
-        { className: 'overlay-meta' },
-        item.year && bound(el('li', null, item.year), 'item.year'),
-        ...item.details.map((d, i) => bound(el('li', null, d), `item.details[${i}]`)),
-      ),
-      tracklist?.length &&
-        el(
-          'ol',
-          { className: 'tracklist' },
-          ...tracklist.map((t) => {
-            const cls = [
-              t.id && t.id === item.highlightTrackId ? 'is-current' : '',
-              playable ? 'is-playable' : '',
-              t.id && t.id === playingId ? 'is-playing' : '',
-              t.id && item.likedTrackIds?.includes(t.id) ? 'is-liked' : '',
-            ].filter(Boolean).join(' ');
-            const fav = !!t.id && favIds.has(t.id);
-            return el(
-              'li',
-              { className: cls || undefined },
-              t.id && t.id === playingId && !player.nowPlaying?.paused
-                ? el('span', { className: 'tl-rank' }, el('span', { className: 'eq eq-sm' }))
-                : bound(el('span', { className: 'tl-rank' }, t.rank), 't.rank'),
-              playable
-                ? bound(el('span', { className: 'tl-title' }, t.title), 't.title')
-                : bound(el('a', { href: t.url, className: 'tl-title' }, t.title), 't.title'),
-              bound(el('span', { className: 'tl-dur' }, t.duration), 't.duration'),
-              favArtist && t.id && el('button', { className: `tl-fav${fav ? ' is-fav' : ''}` }, el('HeartIcon', { filled: fav })),
-            );
-          }),
-        ),
-      el(
-        'div',
-        { className: 'overlay-actions' },
-        isPlayable(item) && el('PlayButton', { albumId: item.albumId, variant: 'large' }),
-        isPlayable(item) && item.record && el('SuggestNextButton', { record: expr('item.record') }),
-        item.record &&
-          shows(el('CollectButton', { record: expr('item.record'), isSong: item.highlightTrackId ? true : undefined }), inCollection ? '"✓ In your collection"' : '"+ Add record"'),
-        bound(el('a', { className: 'btn-ghost', href: item.url }, 'Open in Spotify ↗'), 'item.url'),
-      ),
-    );
-  };
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -165,6 +84,146 @@ export function DetailOverlay({ item, onClose, onStep, onArtist }: Props) {
         transition={{ duration: 1.2, ease }}
       />
 
+      <AlbumStage
+        item={item}
+        tracklist={tracklist}
+        mode={mode}
+        playable={playable}
+        playingId={player.nowPlaying?.trackId ?? undefined}
+        paused={player.nowPlaying?.paused}
+        onPlay={(i) => player.playAlbum(item.albumId!, i)}
+        onArtist={onArtist}
+        favArtist={favArtist}
+        listRef={listRef}
+      />
+
+      <XraySwitch className="overlay-xray" />
+      <button className="overlay-close" onClick={onClose} aria-label="Close">
+        ×
+      </button>
+      <div className="overlay-hint">← → to browse · esc to close</div>
+    </motion.div>
+  );
+}
+
+/**
+ * The album view's stage: cover and info column, in the given mode (UI, Wiring, Code or Data).
+ * Used by the overlay, and by the process page with fixed data.
+ */
+export function AlbumStage({
+  item,
+  tracklist,
+  mode,
+  playable,
+  playingId,
+  paused,
+  onPlay,
+  onArtist,
+  favArtist,
+  listRef,
+  fixedInCollection,
+}: {
+  item: ArtItem;
+  tracklist: TrackEntry[] | null | undefined;
+  mode: XrayMode;
+  playable: boolean;
+  playingId?: string;
+  paused?: boolean;
+  onPlay: (index: number) => void;
+  onArtist?: (artist: { id: string; name: string }) => void;
+  /** The record's artist, when collected: its songs can be hearted. */
+  favArtist?: SavedArtist | null;
+  listRef?: React.RefObject<HTMLOListElement>;
+  /** Show the record as in (or out of) the collection whatever this browser has saved; the button does nothing. */
+  fixedInCollection?: boolean;
+}) {
+  const favIds = new Set((favArtist?.favTracks ?? []).map((t) => t.id));
+  // X-ray here is the view's own state: it lasts while the view is open, and the next album opens styled.
+  // (Not the shared store: changing that as the overlay unmounts left its invisible layer over the page.)
+  const xray = mode === 'data';
+  // Code: the info column as the JSX it renders (the cover folds away, as in Data)
+  const code = mode === 'code';
+  // Songs open their record; their title and artists come from the track, records' from the album.
+  const src = item.details[0]?.startsWith('From ') ? 'track' : 'album';
+  const storedIn = useInCollection(item.record?.id);
+  const inCollection = fixedInCollection ?? storedIn;
+
+
+  // Same hover tilt + glare as the grid tiles, a little gentler at this size.
+  const tilt = useTilt(6);
+
+  // The JSX of the stage below: the cover, then the info column, with this album's values and branches
+  const stageCode = () =>
+    el(
+      'div',
+      { className: 'overlay-stage' },
+      el(
+        'motion.div',
+        { className: 'overlay-art', layoutId: item.key },
+        bound(el('img', { src: item.thumb, alt: '' }), 'item.thumb'),
+        bound(el('motion.img', { src: item.image, alt: `${item.title} artwork` }), 'item.image'),
+      ),
+      infoCode(),
+    );
+  const infoCode = () => {
+    
+    return el(
+      'motion.div',
+      { className: 'overlay-info' },
+      item.rank && bound(el('p', { className: 'eyebrow' }, `${item.tracks ? 'Best rank · No. ' : 'No. '}${item.rank}`), 'item.rank'),
+      bound(el('h2', null, item.title), 'item.title'),
+      onArtist && item.artists?.length
+        ? el(
+            'p',
+            { className: 'overlay-artist' },
+            ...item.artists.map((a, i) => el('span', null, i > 0 && ', ', bound(el('button', { className: 'artist-link' }, a.name), `item.artists[${i}].name`))),
+          )
+        : bound(el('p', { className: 'overlay-artist' }, item.subtitle), 'item.subtitle'),
+      el(
+        'ul',
+        { className: 'overlay-meta' },
+        item.year && bound(el('li', null, item.year), 'item.year'),
+        ...item.details.map((d, i) => bound(el('li', null, d), `item.details[${i}]`)),
+      ),
+      tracklist?.length &&
+        el(
+          'ol',
+          { className: 'tracklist' },
+          ...tracklist.map((t) => {
+            const cls = [
+              t.id && t.id === item.highlightTrackId ? 'is-current' : '',
+              playable ? 'is-playable' : '',
+              t.id && t.id === playingId ? 'is-playing' : '',
+              t.id && item.likedTrackIds?.includes(t.id) ? 'is-liked' : '',
+            ].filter(Boolean).join(' ');
+            const fav = !!t.id && favIds.has(t.id);
+            return el(
+              'li',
+              { className: cls || undefined },
+              t.id && t.id === playingId && !paused
+                ? el('span', { className: 'tl-rank' }, el('span', { className: 'eq eq-sm' }))
+                : bound(el('span', { className: 'tl-rank' }, t.rank), 't.rank'),
+              playable
+                ? bound(el('span', { className: 'tl-title' }, t.title), 't.title')
+                : bound(el('a', { href: t.url, className: 'tl-title' }, t.title), 't.title'),
+              bound(el('span', { className: 'tl-dur' }, t.duration), 't.duration'),
+              favArtist && t.id && el('button', { className: `tl-fav${fav ? ' is-fav' : ''}` }, el('HeartIcon', { filled: fav })),
+            );
+          }),
+        ),
+      el(
+        'div',
+        { className: 'overlay-actions' },
+        isPlayable(item) && el('PlayButton', { albumId: item.albumId, variant: 'large' }),
+        isPlayable(item) && item.record && el('SuggestNextButton', { record: expr('item.record') }),
+        item.record &&
+          shows(el('CollectButton', { record: expr('item.record'), isSong: item.highlightTrackId ? true : undefined }), inCollection ? '"✓ In your collection"' : '"+ Add record"'),
+        bound(el('a', { className: 'btn-ghost', href: item.url }, 'Open in Spotify ↗'), 'item.url'),
+      ),
+    );
+  };
+
+  return (
       <Wiring on={mode === 'wiring'}>
       <div className={`overlay-stage${xray || code ? ' is-xray' : ''}${mode === 'wiring' ? ' is-wiring' : ''}`} onClick={(e) => e.stopPropagation()}>
         {/* Tilt lives on wrappers so it doesn't fight the shared-layout zoom on .overlay-art */}
@@ -200,11 +259,11 @@ export function DetailOverlay({ item, onClose, onStep, onArtist }: Props) {
         {xray && (
           <AlbumXray
             item={item}
-            tracks={tracklist}
+            tracks={tracklist ?? null}
             inCollection={!!inCollection}
-            playingId={player.nowPlaying?.trackId ?? undefined}
+            playingId={playingId}
             playable={playable}
-            onPlay={(i) => player.playAlbum(item.albumId!, i)}
+            onPlay={onPlay}
             onArtist={onArtist}
             suggest={isPlayable(item) && item.record ? <SuggestNextButton record={item.record} plain /> : undefined}
             fav={favArtist ? { ids: favIds } : undefined}
@@ -264,13 +323,13 @@ export function DetailOverlay({ item, onClose, onStep, onArtist }: Props) {
                     className={[
                       t.id && t.id === item.highlightTrackId ? 'is-current' : '',
                       playable ? 'is-playable' : '',
-                      t.id && t.id === player.nowPlaying?.trackId ? 'is-playing' : '',
+                      t.id && t.id === playingId ? 'is-playing' : '',
                       t.id && item.likedTrackIds?.includes(t.id) ? 'is-liked' : '',
                     ].join(' ')}
-                    onClick={playable ? () => player.playAlbum(item.albumId!, i) : undefined}
+                    onClick={playable ? () => onPlay(i) : undefined}
                   >
                     <span className="tl-rank">
-                      {t.id && t.id === player.nowPlaying?.trackId && !player.nowPlaying.paused ? (
+                      {t.id && t.id === playingId && !paused ? (
                         <span className="eq eq-sm" aria-label="Playing">
                           <i />
                           <i />
@@ -325,7 +384,7 @@ export function DetailOverlay({ item, onClose, onStep, onArtist }: Props) {
               {isPlayable(item) && item.record && <SuggestNextButton record={item.record} />}
               {item.record && (
                 <Bind path="inCollection" from="collection.has(record.id)" kind="slot">
-                  <CollectButton record={item.record} isSong={!!item.highlightTrackId} />
+                  <CollectButton record={item.record} isSong={!!item.highlightTrackId} fixedIn={fixedInCollection} />
                 </Bind>
               )}
               <Bind path="item.url" from={`${src}.external_urls.spotify`} kind="slot">
@@ -355,13 +414,6 @@ export function DetailOverlay({ item, onClose, onStep, onArtist }: Props) {
         </motion.div>
       </div>
       </Wiring>
-
-      <XraySwitch className="overlay-xray" />
-      <button className="overlay-close" onClick={onClose} aria-label="Close">
-        ×
-      </button>
-      <div className="overlay-hint">← → to browse · esc to close</div>
-    </motion.div>
   );
 }
 

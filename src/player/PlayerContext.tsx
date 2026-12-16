@@ -99,7 +99,8 @@ function toNowPlaying(s: Spotify.PlaybackState): NowPlaying {
 
 const VOLUME_KEY = 'sleeve.volume';
 
-export function PlayerProvider({ children }: { children: React.ReactNode }) {
+/** `preview`: for samples on the process page. Shows the Play button even when signed out (nothing there can press it). */
+export function PlayerProvider({ children, preview }: { children: React.ReactNode; preview?: boolean }) {
   const [status, setStatus] = useState<Status>('idle');
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
@@ -113,7 +114,7 @@ export function PlayerProvider({ children }: { children: React.ReactNode }) {
     const v = Number(localStorage.getItem(VOLUME_KEY));
     return Number.isFinite(v) && v > 0 ? v : 0.6;
   });
-  const needsReconnect = !hasScopes(PLAYBACK_SCOPES);
+  const needsReconnect = !preview && !hasScopes(PLAYBACK_SCOPES);
 
   const player = useRef<Spotify.Player | null>(null);
   const device = useRef<Promise<string> | null>(null);

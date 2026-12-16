@@ -4,9 +4,9 @@ import { savedArtists, useSavedArtist } from '../collection/store';
 import type { Artist } from '../spotify/types';
 
 /** Save / unsave an artist page. Unsaving asks first when there are liner notes to lose. */
-export function SaveArtistButton({ artist }: { artist: Artist }) {
+export function SaveArtistButton({ artist, fixedSaved }: { artist: Artist; /** Show as saved (or not) whatever is stored; clicking does nothing. */ fixedSaved?: boolean }) {
   const saved = useSavedArtist(artist.id);
-  const isSaved = !!saved;
+  const isSaved = fixedSaved ?? !!saved;
   // Right after saving, the cursor is still on the button — don't flip straight to "Remove".
   const [fresh, setFresh] = useState(false);
   const [confirming, setConfirming] = useState(false);
@@ -15,6 +15,7 @@ export function SaveArtistButton({ artist }: { artist: Artist }) {
   const wouldLose = [hasNote && 'your liner notes'].filter(Boolean);
 
   const onClick = () => {
+    if (fixedSaved !== undefined) return;
     if (isSaved && wouldLose.length) return setConfirming(true);
     setFresh(!isSaved);
     savedArtists.toggle(artist);

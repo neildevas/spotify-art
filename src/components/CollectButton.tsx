@@ -4,8 +4,9 @@ import { collection, useInCollection } from '../collection/store';
 import type { RecordInfo } from '../spotify/types';
 
 /** Add / remove a record from the local collection, with a little "pressed into the crate" moment. */
-export function CollectButton({ record, isSong }: { record: RecordInfo; isSong?: boolean }) {
-  const inCollection = useInCollection(record.id);
+export function CollectButton({ record, isSong, fixedIn }: { record: RecordInfo; isSong?: boolean; /** Show this state and ignore clicks (process page). */ fixedIn?: boolean }) {
+  const stored = useInCollection(record.id);
+  const inCollection = fixedIn ?? stored;
   // Right after adding, the cursor is still on the button — don't flip straight to "Remove".
   const [fresh, setFresh] = useState(false);
   const addLabel = isSong ? 'Add this record' : 'Add record';
@@ -14,6 +15,7 @@ export function CollectButton({ record, isSong }: { record: RecordInfo; isSong?:
     <motion.button
       className={`btn-collect ${inCollection ? 'is-in' : ''} ${fresh ? 'fresh' : ''}`}
       onClick={() => {
+        if (fixedIn !== undefined) return;
         setFresh(!inCollection);
         collection.toggle(record);
       }}

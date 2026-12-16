@@ -225,3 +225,23 @@
 .process-live .process-tile-grid .tile { cursor: default; }
 .process-live .xj-card-portrait { aspect-ratio: 4 / 5; }
 .artists-grid.process-tile-grid { grid-template-columns: 1fr; }
+
+/* ---------- Album view and artist page header, four ways (ViewStages.tsx) ---------- */
+.process-views { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 36px 28px; margin-bottom: 56px; }
+.process-view {
+  border-radius: 10px; overflow: hidden;
+  background: radial-gradient(circle at 30% 35%, rgba(70, 110, 140, 0.22), transparent 70%), #101012;
+  border: 1px solid var(--line);
+}
+.process-scaled { width: 100%; }
+/* Samples, not the app: nothing here plays, saves or navigates */
+.process-view button, .process-view a { pointer-events: none; }
+.process-view .overlay-stage { max-width: none; padding: 48px; align-items: center; }
+.process-view .overlay-art { width: 480px; }
+.process-view .overlay-info h2 { font-size: 60px; }
+.process-view .tracklist { max-height: 330px; }
+.process-view .overlay-stage.is-xray .xray-album-info .xj { max-height: 640px; }
+.process-view .artist-hero { margin: 0; padding: 48px; }
+@media (max-width: 820px) {
+  .process-views { grid-template-columns: 1fr; }
+}
