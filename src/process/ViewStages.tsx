@@ -92,8 +92,8 @@ const saved: SavedArtist = {
   favTracks: [],
 };
 
-/** Not in the sample data: what the header's "N releases" line shows. */
-export const SAMPLE_RELEASES = 13;
+/** What the header's stats line shows in the app: "10+ releases · 1 in your collection". */
+const SAMPLE_RELEASES = { count: 10, more: true };
 
 const noop = () => {};
 
@@ -144,7 +144,7 @@ export function ArtistView({ mode }: { mode: XrayMode }) {
           artist={artist}
           saved={saved}
           mode={mode}
-          releases={{ count: SAMPLE_RELEASES, more: false }}
+          releases={SAMPLE_RELEASES}
           owned={1}
           fixedSaved
           layoutId={`process-artist-hero-${mode}`}

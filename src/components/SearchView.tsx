@@ -390,7 +390,7 @@ export function ArtistHero({
     </Bind>
     {xArtist && (
       <div className="artist-hero-text">
-        <ArtistXray artist={artist} saved={saved} />
+        <ArtistXray artist={artist} saved={saved} releases={releases} yours={owned} />
       </div>
     )}
     {cArtist && (

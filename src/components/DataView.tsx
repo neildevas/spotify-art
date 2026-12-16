@@ -470,7 +470,19 @@ export function AlbumXray({
 }
 
 /** The artist header in X-ray: what Spotify says about them and what you've kept. */
-export function ArtistXray({ artist: a, saved }: { artist: Artist; saved?: SavedArtist }) {
+export function ArtistXray({
+  artist: a,
+  saved,
+  releases,
+  yours,
+}: {
+  artist: Artist;
+  saved?: SavedArtist;
+  /** Their releases loaded so far (albums.items.length), and whether more are still to come (shown as "N+"). */
+  releases?: { count: number; more: boolean };
+  /** Your records by them (yours.length). */
+  yours?: number;
+}) {
   // Spotify also sends type, uri and href; the app's Artist type doesn't list them.
   const artist = a as Artist & { type?: string; uri?: string; href?: string; genres?: string[] };
   const value = {
@@ -481,6 +493,10 @@ export function ArtistXray({ artist: a, saved }: { artist: Artist; saved?: Saved
     url: artist.external_urls?.spotify || undefined,
     image: ann(pickImageSet(artist.images ?? []).image, { comment: 'the largest of images[]' }),
     genres: artist.genres?.length ? artist.genres : undefined,
+    releases: releases
+      ? ann(releases.count, { comment: releases.more ? `loaded so far, more to come: shows "${releases.count}+ releases"` : `shows "${releases.count} releases"` })
+      : undefined,
+    yours: yours !== undefined ? ann(yours, { comment: yours ? `your records by them: "${yours} in your collection"` : 'none of their records collected yet' }) : undefined,
     // The page reads this as `saved` (useSavedArtist(artist.id)): null until you add them
     saved: saved
       ? {
