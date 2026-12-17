@@ -218,12 +218,6 @@ export function ProcessPage() {
             physical album in the real world can be represented as a digital record, a design mockup, code, or an
             underlying data structure.
           </p>
-          <p>
-            That data can be written in binary code, as 1s and 0s. Inside a computer those bits are electrical:
-            billions of tiny switches turning on and off. On the way from Spotify’s servers to my laptop they travel as
-            flashes of light through fiber-optic cable.
-          </p>
-          <Note>Potential todo: show all the modes of representing in digital, binary, hex, machine code, etc.</Note>
         </div>
         <Flow steps={pipeline('album', 'range')} />
         <p className="pflow-caption">The current range of representations in Sleeve</p>
@@ -233,6 +227,11 @@ export function ProcessPage() {
       <section className="pslide">
         <div className="pslide-text pslide-text-wide">
           <h2>Extending the range</h2>
+          <p>
+            We can go further still. That data can be written in binary code, as 1s and 0s. Inside a computer those
+            bits are electrical: billions of tiny switches turning on and off. On the way from Spotify’s servers to my
+            laptop they travel as flashes of light through fiber-optic cable.
+          </p>
         </div>
         <Ladder />
       </section>
