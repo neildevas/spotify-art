@@ -280,3 +280,19 @@
 }
 .pulses-source { font-family: ui-monospace, 'SF Mono', Menlo, monospace; font-size: 13px; color: var(--fg-dim); margin-bottom: -12px; }
 .pulses-source span { color: #e6c07b; }
+
+/* The data object beside its bits */
+.databin { margin: 0 0 56px; display: grid; gap: 16px; }
+.databin-panels { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: 16px; align-items: start; }
+.databin-panel {
+  display: grid; align-content: start; gap: 12px; padding: 18px 20px;
+  border: 1px solid var(--line); border-radius: var(--radius); background: var(--bg-raised);
+}
+.databin-label { font-size: 12px; color: var(--fg-faint); }
+.databin-json, .databin-bits { margin: 0; font-family: ui-monospace, 'SF Mono', Menlo, monospace; line-height: 1.7; }
+.databin-json { font-size: 13px; color: var(--fg); white-space: pre; overflow-x: auto; }
+.databin-bits { display: flex; flex-wrap: wrap; gap: 2px 10px; font-size: 11.5px; color: #9fd6ff; }
+.databin figcaption { color: var(--fg-faint); font-size: 13px; line-height: 1.5; }
+@media (max-width: 820px) {
+  .databin-panels { grid-template-columns: 1fr; }
+}

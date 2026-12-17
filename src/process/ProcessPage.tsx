@@ -3,6 +3,7 @@ import { Fragment, type ReactNode, useState } from 'react';
 import { linkProps } from '../nav';
 import { Ladder } from './Ladder';
 import { Pulses } from './Pulses';
+import { DataBinary } from './DataBinary';
 import { SpotifyDiagram } from './SpotifyDiagram';
 import { SPOTIFY_ALBUM_OBJECT } from './albumObject';
 import {
@@ -236,8 +237,13 @@ export function ProcessPage() {
         <Ladder />
       </section>
 
-      {/* 11 · The data as electrical pulses */}
+      {/* 11 · The data as binary and electrical pulses */}
       <section className="pslide">
+        <div className="pslide-text pslide-text-wide">
+          <h2>The data as binary and electrical pulses</h2>
+          <p>The same data object, written as 1s and 0s, and those 1s and 0s as pulses of electricity.</p>
+        </div>
+        <DataBinary />
         <Pulses />
       </section>
 

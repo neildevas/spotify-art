@@ -15,7 +15,7 @@ export const RECORD = {
 // Abbey Road's colours: blue sky over dark trees, then the grey road
 export const COVER = 'linear-gradient(180deg, hsl(204 62% 66%) 0%, hsl(206 45% 46%) 38%, hsl(160 22% 24%) 62%, hsl(210 6% 42%) 100%)';
 
-const DATA = `{
+export const DATA = `{
   "title": "${RECORD.title}",
   "subtitle": "${RECORD.subtitle}",
   "year": "${RECORD.year}",
