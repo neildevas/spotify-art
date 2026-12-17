@@ -156,9 +156,8 @@ export function ProcessPage() {
         <div className="pslide-text">
           <h2>Powered by data</h2>
           <p>
-            I realized while working on this that one of the aspects I have loved most as a coder is coding the UI:
-            taking data and then writing the code to show off that data in useful, and sometimes visually interesting,
-            ways.
+            I realized while working on this that one of the parts I have loved most as a coder is coding the UI: taking
+            raw data and giving it a visual form, in ways that are useful and visually appealing.
           </p>
           <p>
             I wanted the app itself to show this process: how its underlying data becomes a design, then code, and
@@ -196,8 +195,8 @@ export function ProcessPage() {
         <div className="pslide-text pslide-text-wide">
           <h2>How it works</h2>
           <p>
-            Under the hood, almost every app, from a music player to an AI chat tool, turns data into what you see in a
-            few steps. The data is the “what”: the raw facts the app works with, such as names, dates, images or
+            Under the hood, almost every app, from a music player, to a banking app, to an AI chat tool, turns data into
+            what you see in a few steps. The data is the “what”: the raw facts the app works with, such as names, dates, images or
             messages. A UI design (the template) sets out how that data will be shown. The code tells the computer how
             to display it in the intended way. And finally, the UI is the screen you see.
           </p>
@@ -254,8 +253,8 @@ export function ProcessPage() {
         <div className="pslide-text pslide-text-wide">
           <h2 className="process-part-title">Ranges of representation</h2>
           <p>
-            While building the app, I connected these views to the “range of representation,” an idea from a graphic
-            design course: one object or idea can be shown in many ways, from concrete to abstract. In Sleeve, a
+            While building the app, I connected these views to the “range of representation,” an idea I learned about in a
+            graphic design course: one object or idea can be shown in many ways, from concrete to abstract. In Sleeve, a
             physical album in the real world can be represented as a digital record, a design mockup, code, or an
             underlying data structure.
           </p>
@@ -276,9 +275,11 @@ export function ProcessPage() {
           <p className="process-part-of">Ranges of representation</p>
           <h3 className="process-sub-title">Extending the range</h3>
           <p>
-            We can go further still. That data can be written in binary code, as 1s and 0s. Inside a computer those
-            bits are electrical: billions of tiny switches turning on and off. On the way from Spotify’s servers to my
-            laptop they travel as flashes of light through fiber-optic cable.
+            We can go further still, in both directions. Toward the concrete, the digital record in Sleeve stands in for
+            a physical one: the vinyl record that many albums are pressed on, and that Sleeve’s collection is modelled
+            after. Toward the abstract, the data behind that digital record can be written in binary code, as 1s and
+            0s. Inside a computer those bits are electrical: billions of tiny switches turning on and off. On the way
+            from Spotify’s servers to my laptop, they travel as flashes of light through fiber-optic cable.
           </p>
         </div>
         <Ladder />
@@ -298,19 +299,19 @@ export function ProcessPage() {
         </div>
       </section>
 
-      {/* 12 · Conclusion. DRAFT: a mock-up for Neil to rewrite in his own words. */}
+      {/* 12 · Conclusion */}
       <section className="pslide">
         <div className="pslide-text pslide-text-wide">
           <h2>Conclusion</h2>
           <p>
-            Sleeve started as a way to collect album art I couldn’t hold. Building it, I found that the part I cared
-            about most was underneath the art: the data, the design and the code that turn a few fields from Spotify
-            into a record on a screen. Making those layers visible in the app changed how I see my own work.
+            There’s still more I want to do with Sleeve. I’d love to explore the data structures and code behind the
+            music itself, the audio that plays through the app. I’d also love to let people share their collections
+            with each other.
           </p>
           <p>
-            Following one record through every form it takes, from vinyl to voltage, taught me that data is a design
-            material too. The same object can be shown many ways, and each one is a choice about what to reveal. That
-            is the part of building software I want to keep doing.
+            Making this app was a rewarding process, especially exposing its underlying workings. While building Sleeve,
+            I realized they can also serve as design material, shown in a way that’s as visually compelling as the app
+            itself. I hope to explore this idea in future projects.
           </p>
         </div>
         <footer className="process-end">
