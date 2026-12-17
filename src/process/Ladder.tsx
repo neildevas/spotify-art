@@ -64,7 +64,7 @@ const RUNGS: { name: string; note: string; arrow?: '←' | '→'; arrowAccent?: 
   },
   {
     name: 'Data',
-    note: 'Spotify album data object (or Sleeve’s, with just the fields we need, or both).',
+    note: 'Sleeve’s album data object: the fields it takes from Spotify.',
     arrow: '←',
     arrowAccent: true,
     body: <pre className="rung-code">{DATA}</pre>,

@@ -286,7 +286,7 @@ function pipeline(kind: 'album' | 'artist', id: string = kind): Step[] {
     {
       name: `${kind}-data`,
       label: 'Data',
-      caption: `Spotify ${kind} data object (or Sleeve’s, with just the fields we need, or both)`,
+      caption: `Sleeve’s ${kind} data object: the fields it takes from Spotify, plus its own, like when you added it`,
       live: album ? <StageData /> : <ArtistStageData />,
     },
     {
