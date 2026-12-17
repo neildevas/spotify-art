@@ -5,6 +5,7 @@ import { Ladder } from './Ladder';
 import { Pulses } from './Pulses';
 import { DataBinary } from './DataBinary';
 import { SpotifyDiagram } from './SpotifyDiagram';
+import { HowItWorksDiagram } from './HowItWorks';
 import { SPOTIFY_ALBUM_OBJECT } from './albumObject';
 import {
   ArtistStageCode,
@@ -101,7 +102,12 @@ export function ProcessPage() {
             its own way:
           </p>
         </div>
-        <SpotifyDiagram />
+        {PRINT ? (
+          // The PDF uses Neil's image of the diagram
+          <img className="process-shot sdiag-shot" src="/process-media/spotify-diagram.png" alt="Diagram: Sleeve asks Spotify's Web API for Abbey Road, Spotify answers with plain data, Sleeve displays it in its own design" />
+        ) : (
+          <SpotifyDiagram />
+        )}
         <p className="pflow-caption">
           Spotify supplies the data. Everything you see is Sleeve’s design. Your collection itself is kept by Sleeve,
           not saved to Spotify.
@@ -180,10 +186,20 @@ export function ProcessPage() {
         <div className="pslide-text pslide-text-wide">
           <h2>How it works</h2>
         </div>
-        <h3 className="pflow-title">Album</h3>
-        <Flow steps={pipeline('album')} />
-        <h3 className="pflow-title">Artist</h3>
-        <Flow steps={pipeline('artist')} />
+        {PRINT ? (
+          // The PDF draws the steps as diagrams, not the app's live components
+          <div className="hiw-pair">
+            <HowItWorksDiagram kind="album" />
+            <HowItWorksDiagram kind="artist" />
+          </div>
+        ) : (
+          <>
+            <h3 className="pflow-title">Album</h3>
+            <Flow steps={pipeline('album')} />
+            <h3 className="pflow-title">Artist</h3>
+            <Flow steps={pipeline('artist')} />
+          </>
+        )}
       </section>
 
       {/* 6b · The same four steps for whole screens: the album view and the artist page header */}
