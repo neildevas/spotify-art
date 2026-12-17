@@ -79,7 +79,7 @@ export function ProcessPage() {
         <div className="pslide-text pslide-text-wide">
           <h2>How Sleeve works with Spotify</h2>
           <p>
-            Sleeve is an app that I designed and built, with help from Claude, an AI assistant. Spotify keeps a huge store of data about music, and shares it
+            Sleeve is an app that I designed and built on top of Spotify’s music data, with help from Claude, an AI assistant. Spotify keeps a huge store of data about music, and shares it
             through its Web API. An API (application programming interface) is a fixed list of queries one program is
             allowed to send another, with answers that always come back in the same format. The Spotify developer
             documentation explains it best:
@@ -190,9 +190,13 @@ export function ProcessPage() {
       <ViewsPlayer>
         <section className="pslide">
           <h3 className="pflow-title">Album view</h3>
-          <Views render={(mode) => <AlbumView mode={mode} />} />
+          <PrintShot name="views-album">
+            <Views render={(mode) => <AlbumView mode={mode} />} />
+          </PrintShot>
           <h3 className="pflow-title">Artist page</h3>
-          <Views render={(mode) => <ArtistView mode={mode} />} />
+          <PrintShot name="views-artist">
+            <Views render={(mode) => <ArtistView mode={mode} />} />
+          </PrintShot>
         </section>
       </ViewsPlayer>
 
@@ -432,5 +436,22 @@ function VideoStill({ name, ratio }: { name: string; ratio: number }) {
         </div>
       )}
     </div>
+  );
+}
+
+/**
+ * In print, shows public/process-media/<name>.png (or .jpg) in place of the live component when that
+ * screenshot exists, for parts too detailed to read at page size. Otherwise, and on screen, the live component.
+ */
+function PrintShot({ name, children }: { name: string; children: ReactNode }) {
+  const [ext, setExt] = useState<'png' | 'jpg' | null>(PRINT ? 'png' : null);
+  if (!ext) return <>{children}</>;
+  return (
+    <img
+      className="process-shot"
+      src={`/process-media/${name}.${ext}`}
+      alt=""
+      onError={() => setExt(ext === 'png' ? 'jpg' : null)}
+    />
   );
 }

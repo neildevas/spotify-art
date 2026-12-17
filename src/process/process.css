@@ -338,8 +338,14 @@ html.process-print { zoom: 0.78; }
 .process-print .pulses-bytes { grid-template-columns: repeat(10, minmax(0, 1fr)); }
 .process-print .ladder-row { grid-template-columns: repeat(7, minmax(130px, 1fr)); }
 /* Page breaks for sections taller than a page */
-.process-print .sdiag { break-before: page; margin-top: 56px; }
-.process-print .pflow-title ~ .pflow-title { break-before: page; margin-top: 0; padding-top: 56px; }
+/* The Spotify diagram shares the page with its text: drawn a little smaller */
+.process-print .sdiag { zoom: 0.66; }
+.process-print .pslide-text-wide { margin-bottom: 28px; }
+/* How it works: album and artist rows share a page; the views each get their own */
+.process-print .pflow { zoom: 0.64; }
+.process-print .pflow-title:not(:first-child) { margin-top: 32px; }
+.process-print .process-views ~ .pflow-title { break-before: page; margin-top: 0; padding-top: 56px; }
+.process-shot { display: block; width: 100%; height: auto; border-radius: var(--radius); }
 .process-print .pslide-grid { max-width: 1060px; gap: 28px 40px; }
 .process-print .process-views { max-width: 960px; }
 .process-print .process-code { white-space: pre-wrap; word-break: break-all; }
