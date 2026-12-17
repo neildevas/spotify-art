@@ -51,7 +51,7 @@ export function ProcessPage() {
       >
         <p className="process-kicker">Process</p>
         <h1 className="process-title">
-          Sleeve: Exploring the inner workings and range of representations in a computer application
+          Sleeve: Exploring the layers and range of representations in a Record Collection App
         </h1>
       </motion.section>
 
