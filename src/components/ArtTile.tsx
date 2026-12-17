@@ -7,6 +7,7 @@ import type { ArtItem } from '../spotify/types';
 import { isPlayable } from '../spotify/api';
 import { Bind, RecordCard, WireOverlay, useWiring, useXrayMode } from './DataView';
 import { CodeCard, bound, el } from './CodeView';
+import { useLayoutMode } from './LayoutMode';
 
 type Props = {
   item: ArtItem;
@@ -82,7 +83,17 @@ export const ArtTile = memo(function ArtTile({
   // Albums with several of your top tracks get a bigger slot on the wall.
   const featured = (item.tracks?.length ?? 0) >= 3;
 
+  // While its album is open, a tile that switched to its Data or Code card leaves the cover to the
+  // album view when it comes back: taking the shared layoutId then would fly the open cover into
+  // this tile and hide it. It takes the layoutId again as the view closes, so the cover still zooms back.
+  const open = useLayoutMode().selectedKey === item.key;
   const [xmode] = useXrayMode();
+  const asCard = xmode === 'code' || !!xray;
+  const [leftWhileOpen, setLeftWhileOpen] = useState(false);
+  if (open && asCard && !leftWhileOpen) setLeftWhileOpen(true);
+  if (!open && leftWhileOpen) setLeftWhileOpen(false);
+  const quiet = open && leftWhileOpen;
+
   if (xmode === 'code') {
     // The JSX below, as it renders for this item (same branches, live values)
     const node = artTileNode(item, {
@@ -156,8 +167,9 @@ export const ArtTile = memo(function ArtTile({
         ))}
 
         <motion.div
+          key={quiet ? 'art-quiet' : 'art'}
           className="tile-art"
-          layoutId={item.key}
+          layoutId={quiet ? undefined : item.key}
           transition={{ type: 'spring', stiffness: 300, damping: 32 }}
         >
           <img

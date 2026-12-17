@@ -233,6 +233,8 @@ export function AlbumStage({
             <motion.div
               className="overlay-art"
               layoutId={item.key}
+              // Only the open/close zoom animates; switching modes just shows or hides the cover
+              layoutDependency={item.key}
               transition={{ type: 'spring', stiffness: 300, damping: 32 }}
             >
               {/* thumb is already cached → instant; full-res fades in over it */}
