@@ -47,7 +47,8 @@ export function ProcessPage() {
       {/* 1 · Title */}
       <motion.section
         className="pslide pslide-title"
-        initial={{ opacity: 0, y: 16 }}
+        // No fade in the PDF: Chrome would print the title mid-fade, greyed out
+        initial={PRINT ? false : { opacity: 0, y: 16 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
       >
@@ -81,9 +82,7 @@ export function ProcessPage() {
           <h2>How Sleeve works with Spotify</h2>
           <p>
             Sleeve is an app that I designed and built on top of Spotify’s music data, with help from Claude, an AI assistant. Spotify keeps a huge store of data about music, and shares it
-            through its Web API. An API (application programming interface) is a fixed list of queries one program is
-            allowed to send another, with answers that always come back in the same format. The Spotify developer
-            documentation explains it best:
+            through its Web API: a set of rules that lets two pieces of software talk to each other and share data. The Spotify developer documentation explains it best:
           </p>
           <blockquote className="process-quote">
             <p>
@@ -159,10 +158,6 @@ export function ProcessPage() {
             ways.
           </p>
           <p>
-            I love and have gotten good at understanding how to structure and write the UI code based on the data fields
-            that are available.
-          </p>
-          <p>
             I wanted the app itself to show this process: how its underlying data becomes a design, then code, and
             finally the screen you see. So I built a switch into Sleeve that shows its main screens four ways: UI, Code,
             Wiring and Data.
@@ -196,6 +191,12 @@ export function ProcessPage() {
       <section className="pslide">
         <div className="pslide-text pslide-text-wide">
           <h2>How it works</h2>
+          <p>
+            Under the hood, Sleeve works in four layers, each turning the data into something closer to what you see.
+            The data is the “what”: the facts about a record, pulled from Spotify. The template sets out how that data
+            will be shown. The code tells the computer how to display it in the intended way. And finally, the UI is
+            the screen you see.
+          </p>
         </div>
         {PRINT ? (
           // The PDF draws the steps as diagrams, not the app's live components
