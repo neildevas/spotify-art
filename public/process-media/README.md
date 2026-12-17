@@ -12,3 +12,13 @@ Videos (.mp4):
   app-search              (maybe) searching for an artist and adding them
   modes-collection, modes-album, modes-artists, modes-artist-page   each in data, wiring, code, UI
   light                   simulation of the binary as pulsations of light
+
+PDF (/process?print)
+  The PDF version of the page shows each Vimeo video as a still with its link under it.
+  Stills (.png or .jpg), same names as the videos:
+    app-collection, app-artist, app-search,
+    modes-collection, modes-album, modes-artists, modes-artist-page
+  Until a still exists, its frame says "Video still".
+
+  Make the PDF: npm run pdf (see docs/PROCESS.md for editing the piece).
+  spotify-diagram.png  Neil's screenshot of the Spotify diagram (kept for reference; the PDF now draws it live)
