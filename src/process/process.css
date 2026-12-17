@@ -25,6 +25,8 @@
   border-bottom: 1px solid var(--line);
 }
 .pslide:last-child { border-bottom: 0; }
+/* A section that carries on into the next one: no rule between them */
+.pslide-joined { border-bottom: 0; padding-bottom: 0; }
 .pslide-title { min-height: 62vh; display: flex; flex-direction: column; justify-content: center; }
 .pslide-split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(32px, 6vw, 96px); align-items: start; }
 .pslide-text { max-width: 560px; }
@@ -345,7 +347,7 @@ html.process-print { zoom: 0.78; }
 .process-print .pflow-title:not(:first-child) { margin-top: 32px; }
 .process-print .process-views ~ .pflow-title { break-before: page; margin-top: 0; padding-top: 56px; }
 .process-shot { display: block; width: 100%; height: auto; border-radius: var(--radius); }
-.process-print .pslide-grid { max-width: 1060px; gap: 28px 40px; }
+.process-print .pslide-grid { gap: 28px 40px; }
 .process-print .process-views { max-width: 960px; }
 .process-print .process-code { white-space: pre-wrap; word-break: break-all; }
 /* Big soft shadows print as black boxes */

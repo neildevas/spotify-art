@@ -187,15 +187,16 @@ export function ProcessPage() {
         )}
       </section>
 
-      {/* 6 · Data → template → code → UI, for an album and an artist */}
-      <section className="pslide">
+      {/* 6 · Data → template → code → UI, for an album and an artist (the album view and artist page follow on
+          the website, as part of the same section) */}
+      <section className="pslide pslide-joined">
         <div className="pslide-text pslide-text-wide">
           <h2>How it works</h2>
           <p>
             Under the hood, Sleeve works in four layers, each turning the data into something closer to what you see.
-            The data is the “what”: the facts about a record, pulled from Spotify. The template sets out how that data
-            will be shown. The code tells the computer how to display it in the intended way. And finally, the UI is
-            the screen you see.
+            The data is the “what”: the facts about albums, artists and tracks, pulled from Spotify. The template sets
+            out how that data will be shown. The code tells the computer how to display it in the intended way. And
+            finally, the UI is the screen you see.
           </p>
         </div>
         {PRINT ? (
