@@ -1,4 +1,5 @@
 import { DATA } from './Ladder';
+import { PRINT } from './print';
 
 /** The ladder's data object, and the same text written out as its bits: one byte (8 bits) per character. */
 const BYTES = Array.from(new TextEncoder().encode(DATA));
@@ -6,6 +7,7 @@ const BYTES = Array.from(new TextEncoder().encode(DATA));
 export function DataBinary() {
   return (
     <figure className="databin">
+      {PRINT && <div className="sdiag-title">Example: Abbey Road’s data, written as binary</div>}
       <div className="databin-panels">
         <div className="databin-panel">
           <span className="databin-label">Data</span>

@@ -350,8 +350,9 @@ const DIAGRAMS: Record<HowKind, { title: string; steps: [Step, Step, Step, Step]
 
 const LABELS = ['Data', 'Template', 'Code', 'UI'];
 
-export function HowItWorksDiagram({ kind }: { kind: HowKind }) {
+export function HowItWorksDiagram({ kind, row, title }: { kind: HowKind; row?: boolean; title?: string }) {
   const d = DIAGRAMS[kind];
+  const label = title ?? d.title;
   const node = (i: number) => {
     const s = d.steps[i];
     return (
@@ -373,23 +374,38 @@ export function HowItWorksDiagram({ kind }: { kind: HowKind }) {
     </div>
   );
   return (
-    <figure className={`sdiag hiw hiw-${kind}`} aria-label={`Diagram: ${d.title}: data, template, code, UI`}>
-      <figcaption className="sdiag-title">{d.title}</figcaption>
-      <div className="hiw-grid">
-        {[0, 1].map((r) => (
-          <Fragment key={r}>
-            {r === 1 && (
-              <div className="hiw-return" aria-hidden>
-                <span className="hiw-return-a" />
-                <span className="hiw-return-b" />
-              </div>
-            )}
-            {node(r * 2)}
-            {arrow}
-            {node(r * 2 + 1)}
-          </Fragment>
-        ))}
-      </div>
+    <figure
+      className={`sdiag hiw hiw-${kind}${row ? ' hiw-in-row' : ''}`}
+      aria-label={`Diagram: ${label}: data, template, code, UI`}
+    >
+      <figcaption className="sdiag-title">{label}</figcaption>
+      {row ? (
+        // All four in one row: the range, read left to right
+        <div className="hiw-row">
+          {[0, 1, 2, 3].map((i) => (
+            <Fragment key={i}>
+              {i > 0 && arrow}
+              {node(i)}
+            </Fragment>
+          ))}
+        </div>
+      ) : (
+        <div className="hiw-grid">
+          {[0, 1].map((r) => (
+            <Fragment key={r}>
+              {r === 1 && (
+                <div className="hiw-return" aria-hidden>
+                  <span className="hiw-return-a" />
+                  <span className="hiw-return-b" />
+                </div>
+              )}
+              {node(r * 2)}
+              {arrow}
+              {node(r * 2 + 1)}
+            </Fragment>
+          ))}
+        </div>
+      )}
     </figure>
   );
 }

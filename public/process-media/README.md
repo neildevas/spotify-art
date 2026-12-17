@@ -20,10 +20,5 @@ PDF (/process?print)
     modes-collection, modes-album, modes-artists, modes-artist-page
   Until a still exists, its frame says "Video still".
 
-  Make the PDF (dev server running):
-    "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" --headless=new --disable-gpu \
-      --no-pdf-header-footer --window-size=1354,1046 --virtual-time-budget=20000 \
-      --print-to-pdf="Sleeve process.pdf" "http://localhost:5173/process?print"
-
-  How it works (cards, album view, artist page) prints as diagrams drawn in src/process/HowItWorks.tsx.
-  spotify-diagram  Neil's image of the Spotify diagram, used in place of the live one in the PDF
+  Make the PDF: npm run pdf (see docs/PROCESS.md for editing the piece).
+  spotify-diagram.png  Neil's screenshot of the Spotify diagram (kept for reference; the PDF now draws it live)

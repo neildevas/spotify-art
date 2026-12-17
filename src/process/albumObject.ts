@@ -96,3 +96,31 @@ export const SPOTIFY_ALBUM_OBJECT = `{
   },
   "label": "string"
 }`;
+
+/** For the PDF: the same object's top level, with nested parts folded (…) so it fits a page. */
+export const SPOTIFY_ALBUM_EXCERPT = `{
+  "album_type": "compilation",
+  "total_tracks": 9,
+  "available_markets": ["CA", "BR", "IT"],
+  "external_urls": { "spotify": "string" },
+  "href": "string",
+  "id": "2up3OPMp9Tb4dAKM2erWXQ",
+  "images": [
+    {
+      "url": "https://i.scdn.co/image/ab67616d00…",
+      "height": 300,
+      "width": 300
+    }
+  ],
+  "name": "string",
+  "release_date": "1981-12",
+  "release_date_precision": "year",
+  "restrictions": { "reason": "market" },
+  "type": "album",
+  "uri": "spotify:album:2up3OPMp9Tb4dAKM2erWXQ",
+  "artists": [{ "name": "string", "id": "string", … }],
+  "tracks": { "total": 4, "items": [ … ], … },
+  "copyrights": [{ "text": "string", "type": "string" }],
+  "external_ids": { "isrc": "string", … },
+  "label": "string"
+}`;

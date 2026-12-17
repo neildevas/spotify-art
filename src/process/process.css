@@ -339,7 +339,6 @@ html.process-print { zoom: 0.78; }
 .process-print .ladder-row { grid-template-columns: repeat(7, minmax(130px, 1fr)); }
 /* Page breaks for sections taller than a page */
 /* The Spotify diagram shares the page with its text: drawn a little smaller */
-.process-print .sdiag { zoom: 0.66; }
 .process-print .pslide-text-wide { margin-bottom: 28px; }
 /* How it works: album and artist rows share a page; the views each get their own */
 .process-print .pflow { zoom: 0.64; }
@@ -352,7 +351,7 @@ html.process-print { zoom: 0.78; }
 /* Big soft shadows print as black boxes */
 .process-print .artists-photo { box-shadow: 0 0 0 1px rgba(255,255,255,0.05); }
 /* The bits simulation starts its own page when it doesn't fit under the binary */
-.process-print .pulses { break-before: page; padding-top: 56px; }
+.process-print .pfig-page { break-before: page; padding-top: 44px; }
 
 /* Ranges of representation is a part of its own: a bigger opening, and its two follow-on sections sit under it */
 .pslide-part { border-top: 1px solid rgba(255, 255, 255, 0.22); }
@@ -368,8 +367,6 @@ html.process-print { zoom: 0.78; }
   letter-spacing: -0.01em; margin: 0 0 18px;
 }
 
-/* Neil's image of the Spotify diagram is too tall to share the page with the text: it gets its own page */
-.process-print .sdiag-shot { break-before: page; padding-top: 56px; box-sizing: content-box; }
 
 /* How it works in the PDF (HowItWorks.tsx): one diagram per page, drawn like the Spotify diagram.
    Two by two: 1 → 2, a line back down to 3, then 3 → 4. No gradient patterns: Chrome prints them as coarse tiles. */
@@ -460,3 +457,70 @@ html.process-print { zoom: 0.78; }
 /* The artist card has its page to itself (no heading): a little taller */
 .hiw-artist { --art-h: 290px; }
 .hiw-artist .hiw-tile { width: 168px; }
+
+/* ---------- Every figure in the PDF as a framed graphic, in the Spotify diagram's style ---------- */
+.process-print .ladder, .process-print .databin, .process-print .pulses, .pfig {
+  border: 1px solid var(--line); border-radius: var(--radius); background: #0e0e10; padding: 22px 26px 24px;
+}
+.process-print .ladder .sdiag-title, .process-print .databin .sdiag-title, .process-print .pulses .sdiag-title,
+.pfig .sdiag-title { font-size: 13px; margin-bottom: 18px; }
+
+/* How Sleeve works with Spotify: the diagram on a page of its own, full size */
+.process-print .sdiag-page { break-before: page; padding-top: 44px; }
+.process-print .sdiag-page .sdiag { margin: 0; background-image: none; zoom: 1.35; }
+.process-print .sdiag-cover { box-shadow: none; }
+
+/* Powered by data: the object's top level, beside the text */
+.pfig { margin: 0; background-image: none; }
+.pfig-code {
+  margin: 0; font-family: ui-monospace, 'SF Mono', Menlo, monospace; font-size: 14px; line-height: 1.6;
+  color: #d9d6d0; white-space: pre;
+}
+.pfig-note { margin: 16px 0 0 !important; font-size: 12px !important; line-height: 1.5 !important; color: var(--fg-dim) !important; }
+.pfig-note a { color: inherit; }
+.pfig-note code { font-family: ui-monospace, 'SF Mono', Menlo, monospace; }
+
+/* The current range: the album card's four steps in one row */
+.hiw-row { display: grid; grid-template-columns: minmax(0, 1fr) 40px minmax(0, 1fr) 40px minmax(0, 1fr) 40px minmax(0, 1fr); }
+.hiw-in-row { --art-h: 300px; }
+.hiw-in-row .hiw-code { font-size: 12px; padding: 8px 10px; }
+.hiw-in-row .hiw-tile { width: 150px; }
+.hiw-in-row .sdiag-step p { font-size: 14px !important; }
+
+/* Extending the range: seven taller steps, no glows or fades (Chrome prints them as images) */
+.process-print .ladder-row { gap: 28px; padding: 0; overflow: visible; }
+.process-print .ladder-stage { aspect-ratio: auto; height: 380px; padding: 12px; border-color: rgba(255,255,255,0.22); }
+.process-print .ladder-rung-accent .ladder-stage { border-color: rgba(255,138,128,0.7); }
+.process-print .ladder-arrow { font-size: 22px; left: -25px; }
+.process-print .ladder-label { font-size: 14px; }
+.process-print .rung-code { font-size: 11.5px; }
+.process-print .rung-binary { font-size: 10.5px !important; mask-image: none; -webkit-mask-image: none; }
+.process-print .rung-pulses { gap: 22px; }
+.process-print .rung-pulses svg { height: 40px; }
+.process-print .rung-pulses path { filter: none; stroke-width: 2; }
+.process-print .rung-tile { width: 88%; font-size: 14px; }
+.process-print .rung-tile span { font-size: 13px; }
+.process-print .rung-sleeve { box-shadow: none; }
+.process-print .rung-disc {
+  background: radial-gradient(circle, #d8c7a8 0 14%, #111 15% 17%, #262626 18%);
+  box-shadow: inset 0 0 0 1px rgba(255,255,255,0.1);
+}
+.process-print .ladder figcaption { font-size: 14px; color: var(--fg-dim); }
+
+/* The data as binary */
+.process-print .databin-panel { border-color: rgba(255,255,255,0.22); }
+.process-print .databin-label { font-size: 13px; }
+.process-print .databin-json { font-size: 17px; }
+.process-print .databin-bits { font-size: 15px; gap: 4px 12px; }
+.process-print .databin figcaption { font-size: 14px; color: var(--fg-dim); }
+
+/* The electrical pulses: bigger, and the signal without its glow */
+.process-print .pulses-source { font-size: 16px; margin-bottom: 0; background: none; padding: 0; }
+.process-print .pulses-byte { padding: 18px 4px 16px; gap: 8px; border-color: rgba(255,255,255,0.22); }
+.process-print .pulses-char { font-size: 44px; }
+.process-print .pulses-num { font-size: 14px; }
+.process-print .pulses-bits { font-size: 14px; }
+.process-print .pulses-axis { font-size: 13px; }
+.process-print .pulses-wire svg { height: 300px; }
+.process-print .pulses-wave { filter: none; stroke-width: 2.5; }
+.process-print .pulses figcaption { font-size: 15px; color: var(--fg-dim); max-width: 900px; }

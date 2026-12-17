@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { PRINT } from './print';
 
 /**
  * The ladder of representations: one record, from the physical object down to binary.
@@ -127,6 +128,7 @@ const RUNGS: { name: string; note: string; arrow?: '←' | '→'; arrowAccent?: 
 export function Ladder() {
   return (
     <figure className="ladder" aria-label="One record shown seven ways, from electrical pulses to physical record">
+      {PRINT && <div className="sdiag-title">Example: Abbey Road, from electrical pulses to the record you can hold</div>}
       <ol className="ladder-row">
         {RUNGS.map((r) => (
           <li key={r.name} className={`ladder-rung ${r.accent ? 'ladder-rung-accent' : ''}`}>

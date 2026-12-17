@@ -53,6 +53,7 @@ export function Pulses() {
 
   return (
     <figure className="pulses" ref={box} aria-label={`“${TEXT}” as bytes, bits and electrical pulses`}>
+      {PRINT && <div className="sdiag-title">Example: “{TEXT}” as characters, numbers, bits and electrical pulses</div>}
       <code className="pulses-source">
         title: <span>"{TEXT}"</span>
       </code>

@@ -6,7 +6,7 @@ import { Pulses } from './Pulses';
 import { DataBinary } from './DataBinary';
 import { SpotifyDiagram } from './SpotifyDiagram';
 import { HowItWorksDiagram } from './HowItWorks';
-import { SPOTIFY_ALBUM_OBJECT } from './albumObject';
+import { SPOTIFY_ALBUM_EXCERPT, SPOTIFY_ALBUM_OBJECT } from './albumObject';
 import {
   ArtistStageCode,
   ArtistStageData,
@@ -102,12 +102,10 @@ export function ProcessPage() {
             its own way:
           </p>
         </div>
-        {PRINT ? (
-          // The PDF uses Neil's image of the diagram
-          <img className="process-shot sdiag-shot" src="/process-media/spotify-diagram.png" alt="Diagram: Sleeve asks Spotify's Web API for Abbey Road, Spotify answers with plain data, Sleeve displays it in its own design" />
-        ) : (
+        {/* In the PDF the diagram gets a page of its own, drawn full size */}
+        <div className="sdiag-page">
           <SpotifyDiagram />
-        )}
+        </div>
         <p className="pflow-caption">
           Spotify supplies the data. Everything you see is Sleeve’s design. Your collection itself is kept by Sleeve,
           not saved to Spotify.
@@ -170,15 +168,28 @@ export function ProcessPage() {
             Wiring and Data.
           </p>
         </div>
-        <figure className="process-media">
-          <pre className="process-code">{SPOTIFY_ALBUM_OBJECT}</pre>
-          <figcaption>
-            Spotify album data object, from the{' '}
-            <a href="https://developer.spotify.com/documentation/web-api/reference/get-an-album" target="_blank" rel="noreferrer">
-              Web API reference
-            </a>
-          </figcaption>
-        </figure>
+        {PRINT ? (
+          // The full object is too long for a page: the PDF shows its top level, nested parts folded
+          <figure className="sdiag pfig pfig-object">
+            <figcaption className="sdiag-title">Spotify’s album data object (excerpt)</figcaption>
+            <pre className="pfig-code">{SPOTIFY_ALBUM_EXCERPT}</pre>
+            <p className="pfig-note">
+              Folded: <code>…</code> marks nested parts left out. The full object is in Spotify’s{' '}
+              <a href="https://developer.spotify.com/documentation/web-api/reference/get-an-album">Web API reference</a>{' '}
+              (developer.spotify.com/documentation/web-api/reference/get-an-album).
+            </p>
+          </figure>
+        ) : (
+          <figure className="process-media">
+            <pre className="process-code">{SPOTIFY_ALBUM_OBJECT}</pre>
+            <figcaption>
+              Spotify album data object, from the{' '}
+              <a href="https://developer.spotify.com/documentation/web-api/reference/get-an-album" target="_blank" rel="noreferrer">
+                Web API reference
+              </a>
+            </figcaption>
+          </figure>
+        )}
       </section>
 
       {/* 6 · Data → template → code → UI, for an album and an artist */}
@@ -243,8 +254,14 @@ export function ProcessPage() {
             underlying data structure.
           </p>
         </div>
-        <Flow steps={pipeline('album', 'range')} />
-        <p className="pflow-caption">The current range of representations in Sleeve</p>
+        {PRINT ? (
+          <HowItWorksDiagram kind="album" row title="The current range of representations in Sleeve" />
+        ) : (
+          <>
+            <Flow steps={pipeline('album', 'range')} />
+            <p className="pflow-caption">The current range of representations in Sleeve</p>
+          </>
+        )}
       </section>
 
       {/* 10 · The range extended at both ends: binary ← data → … → UI → physical record */}
@@ -269,7 +286,10 @@ export function ProcessPage() {
           <p>The same data object, written as 1s and 0s, and those 1s and 0s as pulses of electricity.</p>
         </div>
         <DataBinary />
-        <Pulses />
+        {/* In the PDF the pulses start a page of their own */}
+        <div className="pfig-page">
+          <Pulses />
+        </div>
       </section>
 
       {/* 12 · Conclusion. DRAFT: a mock-up for Neil to rewrite in his own words. */}
