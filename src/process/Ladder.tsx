@@ -22,18 +22,44 @@ export const DATA = `{
   "image": "${RECORD.image}"
 }`;
 
+/** The first bytes of the data as a voltage over time: high for 1, low for 0. */
+function PulseWave() {
+  const bits = Array.from(new TextEncoder().encode(DATA))
+    .slice(0, 4)
+    .flatMap((b) => b.toString(2).padStart(8, '0').split('').map(Number));
+  const y = (b: number) => (b ? 6 : 34);
+  const d = bits.map((b, i) => `${i === 0 ? `M0 ${y(b)}` : bits[i - 1] !== b ? `L${i} ${y(b)}` : ''} L${i + 1} ${y(b)}`).join(' ');
+  return (
+    <div className="rung-pulses">
+      {[0, 1, 2, 3].map((row) => (
+        <svg key={row} viewBox={`${row * 8} 0 8 40`} preserveAspectRatio="none" aria-hidden>
+          <path d={d} vectorEffect="non-scaling-stroke" />
+        </svg>
+      ))}
+    </div>
+  );
+}
+
 function toBinary(text: string) {
   return Array.from(new TextEncoder().encode(text))
     .map((b) => b.toString(2).padStart(8, '0'))
     .join(' ');
 }
 
-// Order and captions follow the mockup: binary ← data → template → code → UI → physical record.
+// Order and captions follow the mockup, extended: electrical pulses ← binary ← data → template → code → UI → physical record.
 // The arrow before each rung points left (←) or right (→); arrowAccent marks the two arrows that extend the range, accent the new physical end.
 const RUNGS: { name: string; note: string; arrow?: '←' | '→'; arrowAccent?: boolean; accent?: boolean; body: ReactNode }[] = [
   {
+    name: 'Electrical pulses',
+    note: 'The binary as electricity: high voltage for 1, low for 0.',
+    accent: true,
+    body: <PulseWave />,
+  },
+  {
     name: 'Binary',
     note: 'The data as binary code.',
+    arrow: '←',
+    arrowAccent: true,
     body: <p className="rung-binary">{toBinary(DATA)}</p>,
   },
   {
@@ -100,7 +126,7 @@ const RUNGS: { name: string; note: string; arrow?: '←' | '→'; arrowAccent?: 
 
 export function Ladder() {
   return (
-    <figure className="ladder" aria-label="One record shown six ways, from binary to physical record">
+    <figure className="ladder" aria-label="One record shown seven ways, from electrical pulses to physical record">
       <ol className="ladder-row">
         {RUNGS.map((r) => (
           <li key={r.name} className={`ladder-rung ${r.accent ? 'ladder-rung-accent' : ''}`}>
