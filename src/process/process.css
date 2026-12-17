@@ -245,3 +245,38 @@
 @media (max-width: 820px) {
   .process-views { grid-template-columns: 1fr; }
 }
+
+/* The title as electrical pulses: bytes on top, the signal on its wire below */
+.pulses { margin: 0; display: grid; gap: 28px; }
+.pulses-bytes {
+  list-style: none; margin: 0; padding: 0;
+  display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 10px;
+}
+.pulses-byte {
+  display: grid; justify-items: center; gap: 6px; padding: 14px 4px 12px;
+  border: 1px solid var(--line); border-radius: var(--radius); background: var(--bg-raised);
+  transition: border-color 0.2s, background 0.2s;
+}
+.pulses-byte.is-on { border-color: rgba(125, 200, 255, 0.7); background: rgba(125, 200, 255, 0.06); }
+.pulses-char { font-family: var(--serif); font-size: 28px; line-height: 1; color: var(--fg); }
+.pulses-num { font-family: ui-monospace, 'SF Mono', Menlo, monospace; font-size: 11px; color: var(--fg-faint); }
+.pulses-bits { display: flex; gap: 1px; font-family: ui-monospace, 'SF Mono', Menlo, monospace; font-size: 11px; }
+.pulses-bits i { font-style: normal; width: 1ch; text-align: center; color: var(--fg-faint); transition: color 0.15s, text-shadow 0.15s; }
+.pulses-bits i.is-sent.b1 { color: #9fd6ff; }
+.pulses-bits i.is-sent.b0 { color: var(--fg-dim); }
+.pulses-bits i.is-now { color: #fff; text-shadow: 0 0 8px #7dc8ff, 0 0 16px #7dc8ff; }
+.pulses-wire { position: relative; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 14px; align-items: stretch; }
+.pulses-axis {
+  display: flex; flex-direction: column; justify-content: space-between;
+  font-family: ui-monospace, 'SF Mono', Menlo, monospace; font-size: 11px; color: var(--fg-faint); white-space: nowrap;
+}
+.pulses-wire svg { width: 100%; height: 90px; overflow: visible; }
+.pulses-wave-ghost { fill: none; stroke: rgba(255, 255, 255, 0.1); stroke-width: 1.5; }
+.pulses-wave { fill: none; stroke: #7dc8ff; stroke-width: 2; filter: drop-shadow(0 0 4px #7dc8ff); }
+.pulses-head { stroke: rgba(255, 255, 255, 0.6); stroke-width: 1; }
+.pulses figcaption { color: var(--fg-faint); font-size: 13px; line-height: 1.5; max-width: 640px; }
+@media (max-width: 720px) {
+  .pulses-bytes { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+}
+.pulses-source { font-family: ui-monospace, 'SF Mono', Menlo, monospace; font-size: 13px; color: var(--fg-dim); margin-bottom: -12px; }
+.pulses-source span { color: #e6c07b; }

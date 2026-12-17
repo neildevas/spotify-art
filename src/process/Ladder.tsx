@@ -7,12 +7,13 @@ import type { ReactNode } from 'react';
 
 // A sample record. The cover is a colour field (no Spotify sign-in needed on this page).
 export const RECORD = {
-  title: 'Is This It',
-  subtitle: 'The Strokes',
-  year: '2001',
-  image: 'cover.jpg',
+  title: 'Abbey Road',
+  subtitle: 'The Beatles',
+  year: '1969',
+  image: 'abbey-road.jpg',
 };
-export const COVER = 'linear-gradient(135deg, hsl(28 70% 52%), hsl(350 55% 22%))';
+// Abbey Road's colours: blue sky over dark trees, then the grey road
+export const COVER = 'linear-gradient(180deg, hsl(204 62% 66%) 0%, hsl(206 45% 46%) 38%, hsl(160 22% 24%) 62%, hsl(210 6% 42%) 100%)';
 
 const DATA = `{
   "title": "${RECORD.title}",

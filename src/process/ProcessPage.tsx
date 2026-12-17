@@ -2,6 +2,7 @@ import { motion } from 'framer-motion';
 import { Fragment, type ReactNode, useState } from 'react';
 import { linkProps } from '../nav';
 import { Ladder } from './Ladder';
+import { Pulses } from './Pulses';
 import { SpotifyDiagram } from './SpotifyDiagram';
 import { SPOTIFY_ALBUM_OBJECT } from './albumObject';
 import {
@@ -212,15 +213,15 @@ export function ProcessPage() {
         <div className="pslide-text pslide-text-wide">
           <h2>Ranges of representation</h2>
           <p>
-            While building the app I had a revelation. I tied these different views to the concept of “ranges of
-            representation” I had learned in a graphic design course: the idea that one object or idea could be
-            displayed in multiple ways, ranging from concrete to abstract. In many ways, this is exactly what is
-            happening when we use any digital application. We can represent something real in the world with a digital
-            representation of it, or code, or a design mockup, or simply an underlying data structure.
+            While building the app, I connected these views to the “range of representation,” an idea from a graphic
+            design course: one object or idea can be shown in many ways, from concrete to abstract. In Sleeve, a
+            physical album in the real world can be represented as a digital record, a design mockup, code, or an
+            underlying data structure.
           </p>
           <p>
-            In the digital realm, if we go even further, we can represent it in binary code. If we go down to the lowest
-            level of computing, this simply becomes pulsations of light.
+            That data can be written in binary code, as 1s and 0s. Inside a computer those bits are electrical:
+            billions of tiny switches turning on and off. On the way from Spotify’s servers to my laptop they travel as
+            flashes of light through fiber-optic cable.
           </p>
           <Note>Potential todo: show all the modes of representing in digital, binary, hex, machine code, etc.</Note>
         </div>
@@ -230,20 +231,15 @@ export function ProcessPage() {
 
       {/* 10 · The range extended at both ends: binary ← data → … → UI → physical record */}
       <section className="pslide">
+        <div className="pslide-text pslide-text-wide">
+          <h2>Extending the range</h2>
+        </div>
         <Ladder />
       </section>
 
-      {/* 11 · The data as light */}
-      <section className="pslide pslide-split pslide-split-right">
-        <div />
-        <Media
-          name="light"
-          kind="video"
-          label="Simulation"
-          caption="The data as it is read through a computer processor. (Simulation of the binary code as pulsations of light.)"
-          accent
-          tall
-        />
+      {/* 11 · The data as electrical pulses */}
+      <section className="pslide">
+        <Pulses />
       </section>
 
       {/* 12 · Conclusion */}
