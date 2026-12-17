@@ -188,10 +188,14 @@ export function ProcessPage() {
         </div>
         {PRINT ? (
           // The PDF draws the steps as diagrams, not the app's live components
-          <div className="hiw-pair">
+          <>
             <HowItWorksDiagram kind="album" />
-            <HowItWorksDiagram kind="artist" />
-          </div>
+            {(['artist', 'albumView', 'artistPage'] as const).map((k) => (
+              <div key={k} className="hiw-page">
+                <HowItWorksDiagram kind={k} />
+              </div>
+            ))}
+          </>
         ) : (
           <>
             <h3 className="pflow-title">Album</h3>
@@ -203,18 +207,17 @@ export function ProcessPage() {
       </section>
 
       {/* 6b · The same four steps for whole screens: the album view and the artist page header */}
-      <ViewsPlayer>
-        <section className="pslide">
-          <h3 className="pflow-title">Album view</h3>
-          <PrintShot name="views-album">
+      {/* In the PDF, How it works above draws these two as diagrams instead */}
+      {!PRINT && (
+        <ViewsPlayer>
+          <section className="pslide">
+            <h3 className="pflow-title">Album view</h3>
             <Views render={(mode) => <AlbumView mode={mode} />} />
-          </PrintShot>
-          <h3 className="pflow-title">Artist page</h3>
-          <PrintShot name="views-artist">
+            <h3 className="pflow-title">Artist page</h3>
             <Views render={(mode) => <ArtistView mode={mode} />} />
-          </PrintShot>
-        </section>
-      </ViewsPlayer>
+          </section>
+        </ViewsPlayer>
+      )}
 
       {/* 8 · In the app: the modes, 2 × 2 */}
       <section className="pslide">
@@ -452,22 +455,5 @@ function VideoStill({ name, ratio }: { name: string; ratio: number }) {
         </div>
       )}
     </div>
-  );
-}
-
-/**
- * In print, shows public/process-media/<name>.png (or .jpg) in place of the live component when that
- * screenshot exists, for parts too detailed to read at page size. Otherwise, and on screen, the live component.
- */
-function PrintShot({ name, children }: { name: string; children: ReactNode }) {
-  const [ext, setExt] = useState<'png' | 'jpg' | null>(PRINT ? 'png' : null);
-  if (!ext) return <>{children}</>;
-  return (
-    <img
-      className="process-shot"
-      src={`/process-media/${name}.${ext}`}
-      alt=""
-      onError={() => setExt(ext === 'png' ? 'jpg' : null)}
-    />
   );
 }

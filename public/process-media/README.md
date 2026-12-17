@@ -25,6 +25,5 @@ PDF (/process?print)
       --no-pdf-header-footer --window-size=1354,1046 --virtual-time-budget=20000 \
       --print-to-pdf="Sleeve process.pdf" "http://localhost:5173/process?print"
 
-  Screenshots that replace a live part in the PDF only (when the file exists):
-    views-album    the Album view's four modes (Data, Template, Code, UI), as one image
-    views-artist   the Artist page's four modes, as one image
+  How it works (cards, album view, artist page) prints as diagrams drawn in src/process/HowItWorks.tsx.
+  spotify-diagram  Neil's image of the Spotify diagram, used in place of the live one in the PDF
