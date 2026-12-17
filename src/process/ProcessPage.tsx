@@ -63,15 +63,18 @@ export function ProcessPage() {
         <div className="pslide-text pslide-text-wide">
           <h2>Introduction</h2>
           <p>
-            Sleeve started out as a way for me to appreciate and discover album cover art. I love album art, but I
-            don’t have any physical records. I wanted to build a “digital record collection”: a place to keep my favorite
-            albums and their artwork, the way people collect physical vinyl records now.
+            Sleeve started as a way to appreciate my favorite album covers. Album art is often beautifully designed and
+            unique, and it’s part of the story an artist tells with a record. But with streaming, where anyone can
+            release music at any time, not every cover exists as something you can buy and keep. So I wanted to build a
+            “digital record collection”: a place to keep my favorite albums and their artwork, the way people collect
+            vinyl.
           </p>
           <p>
-            As I built it, the project turned into something else. I realized the part I enjoy most is the step between
-            data and design: taking raw information and turning it into something visual and beautiful. So Sleeve grew
-            into a way to show the data, design and code behind its screens. That led me to think about all the
-            different forms one record can take, from the vinyl on a shelf down to the ones and zeros in a computer.
+            As I built it, the project became something else. As a software engineer, I realized I enjoyed building the
+            app as much as using it, especially taking raw information and giving it a visual form. So Sleeve grew into
+            a way to reveal the data, design and code behind its screens. That led me to think about all the forms one
+            record can take, from a physical object down to the ones and zeros in a computer, which I explore at the end
+            of this piece.
           </p>
         </div>
       </section>
