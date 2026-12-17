@@ -193,11 +193,12 @@ export function ProcessPage() {
         <div className="pslide-text pslide-text-wide">
           <h2>How it works</h2>
           <p>
-            Under the hood, Sleeve works in four layers, each turning the data into something closer to what you see.
-            The data is the “what”: the facts about albums, artists and tracks, pulled from Spotify. The template sets
-            out how that data will be shown. The code tells the computer how to display it in the intended way. And
-            finally, the UI is the screen you see.
+            Under the hood, almost every app, from a music player to an AI chat tool, turns data into what you see in a
+            few steps. The data is the “what”: the raw facts the app works with, such as names, dates, images or
+            messages. A UI design (the template) sets out how that data will be shown. The code tells the computer how
+            to display it in the intended way. And finally, the UI is the screen you see.
           </p>
+          <p>Here’s how that process looks in Sleeve, where the data about albums, artists and tracks comes from Spotify:</p>
         </div>
         {PRINT ? (
           // The PDF draws the steps as diagrams, not the app's live components

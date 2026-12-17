@@ -528,6 +528,10 @@ html.process-print { zoom: 0.78; }
 .process-print .pulses figcaption { font-size: 15px; color: var(--fg-dim); max-width: 900px; }
 /* The album card shares its page with the heading and intro: a little shorter */
 .process-print .hiw-album:not(.hiw-in-row) { --art-h: 180px; }
-.process-print .hiw-album:not(.hiw-in-row) { --art-h: 214px; }
-.process-print .hiw-album:not(.hiw-in-row) .hiw-tile { width: 118px; }
-.process-print .hiw-album:not(.hiw-in-row) .hiw-code { font-size: 16px; line-height: 1.5; }
+.process-print .hiw-album:not(.hiw-in-row) { --art-h: 204px; }
+.process-print .hiw-album:not(.hiw-in-row) .hiw-tile { width: 120px; }
+.process-print .hiw-album:not(.hiw-in-row) .hiw-code { font-size: 15px; line-height: 1.45; }
+/* How it works: the intro runs wider in the PDF, so the album card diagram fits under it */
+.process-print .pslide-joined .pslide-text-wide { max-width: 1000px; }
+.process-print .hiw-album:not(.hiw-in-row) .hiw-tile { gap: 3px; }
+.process-print .hiw-album:not(.hiw-in-row) .hiw-pill { font-size: 12px; padding: 1px 7px; }
