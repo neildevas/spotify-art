@@ -310,8 +310,8 @@ export function ProcessPage() {
           </p>
           <p>
             Making this app was a rewarding process, especially exposing its underlying workings. While building Sleeve,
-            I realized they can also serve as design material, shown in a way that’s as visually compelling as the app
-            itself. I hope to explore this idea in future projects.
+            I realized that the code and data can also serve as design material, shown in a way that’s as visually
+            compelling as the app itself. I hope to explore this idea in future projects.
           </p>
         </div>
         <footer className="process-end">
