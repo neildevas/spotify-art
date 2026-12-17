@@ -339,10 +339,25 @@ html.process-print { zoom: 0.78; }
 .process-print .ladder-row { grid-template-columns: repeat(7, minmax(130px, 1fr)); }
 /* Page breaks for sections taller than a page */
 .process-print .sdiag { break-before: page; margin-top: 56px; }
-.process-print .pflow-title:not(:first-child) { break-before: page; margin-top: 0; padding-top: 56px; }
+.process-print .pflow-title ~ .pflow-title { break-before: page; margin-top: 0; padding-top: 56px; }
+.process-print .pslide-grid { max-width: 1060px; gap: 28px 40px; }
 .process-print .process-views { max-width: 960px; }
 .process-print .process-code { white-space: pre-wrap; word-break: break-all; }
 /* Big soft shadows print as black boxes */
 .process-print .artists-photo { box-shadow: 0 0 0 1px rgba(255,255,255,0.05); }
 /* The bits simulation starts its own page when it doesn't fit under the binary */
 .process-print .pulses { break-before: page; padding-top: 56px; }
+
+/* Ranges of representation is a part of its own: a bigger opening, and its two follow-on sections sit under it */
+.pslide-part { border-top: 1px solid rgba(255, 255, 255, 0.22); }
+.process .process-part-title {
+  font-size: clamp(48px, 6vw, 72px); line-height: 1.02; letter-spacing: -0.02em; margin-bottom: 28px;
+}
+.process .process-part-of {
+  margin: 0 0 10px; color: var(--fg-faint);
+  text-transform: uppercase; letter-spacing: 0.14em; font-size: 11px; font-weight: 500;
+}
+.process .process-sub-title {
+  font-family: var(--serif); font-weight: 400; font-size: clamp(26px, 3vw, 34px);
+  letter-spacing: -0.01em; margin: 0 0 18px;
+}

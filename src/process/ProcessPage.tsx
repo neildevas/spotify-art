@@ -112,7 +112,7 @@ export function ProcessPage() {
       <section className="pslide">
         <div className="pslide-text">
           <h2>The app</h2>
-          <p>Browsing the collection, playing a record, and making an artist page your own.</p>
+          <p>The main features of Sleeve: browsing the collection, playing a record, and making an artist page your own.</p>
         </div>
         <div className="pslide-trio">
           <Media
@@ -158,6 +158,11 @@ export function ProcessPage() {
             I love and have gotten good at understanding how to structure and write the UI code based on the data fields
             that are available.
           </p>
+          <p>
+            I wanted the app itself to show this process: how its underlying data becomes a design, then code, and
+            finally the screen you see. So I built a switch into Sleeve that shows its main screens four ways: UI, Code,
+            Wiring and Data.
+          </p>
         </div>
         <figure className="process-media">
           <pre className="process-code">{SPOTIFY_ALBUM_OBJECT}</pre>
@@ -172,6 +177,9 @@ export function ProcessPage() {
 
       {/* 6 · Data → template → code → UI, for an album and an artist */}
       <section className="pslide">
+        <div className="pslide-text pslide-text-wide">
+          <h2>How it works</h2>
+        </div>
         <h3 className="pflow-title">Album</h3>
         <Flow steps={pipeline('album')} />
         <h3 className="pflow-title">Artist</h3>
@@ -188,20 +196,11 @@ export function ProcessPage() {
         </section>
       </ViewsPlayer>
 
-      {/* 7 · In the app */}
-      <section className="pslide pslide-split">
-        <div className="pslide-text">
-          <h2>In the app</h2>
-          <p>
-            I wanted the app itself to show this process: how its underlying data becomes a design, then code, and
-            finally the screen you see. So I built a switch into Sleeve that shows its main screens four ways: UI, Code,
-            Wiring and Data.
-          </p>
-        </div>
-      </section>
-
-      {/* 8 · The modes in the app, 2 × 2 */}
+      {/* 8 · In the app: the modes, 2 × 2 */}
       <section className="pslide">
+        <div className="pslide-text pslide-text-wide">
+          <h2>In the app</h2>
+        </div>
         <div className="pslide-grid">
           <Media name="modes-collection" kind="video" vimeo="1256215648" ratio={64.52} label="Video" caption="The album collection in UI, Code, Wiring and Data" />
           <Media name="modes-album" kind="video" vimeo="1256222868" ratio={64.52} label="Video" caption="An open album in UI, Code, Wiring and Data" />
@@ -211,9 +210,9 @@ export function ProcessPage() {
       </section>
 
       {/* 9 · Ranges of representation */}
-      <section className="pslide">
+      <section className="pslide pslide-part">
         <div className="pslide-text pslide-text-wide">
-          <h2>Ranges of representation</h2>
+          <h2 className="process-part-title">Ranges of representation</h2>
           <p>
             While building the app, I connected these views to the “range of representation,” an idea from a graphic
             design course: one object or idea can be shown in many ways, from concrete to abstract. In Sleeve, a
@@ -228,7 +227,8 @@ export function ProcessPage() {
       {/* 10 · The range extended at both ends: binary ← data → … → UI → physical record */}
       <section className="pslide">
         <div className="pslide-text pslide-text-wide">
-          <h2>Extending the range</h2>
+          <p className="process-part-of">Ranges of representation</p>
+          <h3 className="process-sub-title">Extending the range</h3>
           <p>
             We can go further still. That data can be written in binary code, as 1s and 0s. Inside a computer those
             bits are electrical: billions of tiny switches turning on and off. On the way from Spotify’s servers to my
@@ -241,7 +241,8 @@ export function ProcessPage() {
       {/* 11 · The data as binary and electrical pulses */}
       <section className="pslide">
         <div className="pslide-text pslide-text-wide">
-          <h2>The data as binary and electrical pulses</h2>
+          <p className="process-part-of">Ranges of representation</p>
+          <h3 className="process-sub-title">The data as binary and electrical pulses</h3>
           <p>The same data object, written as 1s and 0s, and those 1s and 0s as pulses of electricity.</p>
         </div>
         <DataBinary />
