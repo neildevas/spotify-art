@@ -19,6 +19,7 @@ import {
 import { AlbumView, ArtistView, ViewsPlayer } from './ViewStages';
 import type { XrayMode } from '../components/DataView';
 import './process.css';
+import { PRINT } from './print';
 
 /**
  * The written portfolio piece about Sleeve, at /process.
@@ -51,7 +52,7 @@ export function ProcessPage() {
       >
         <p className="process-kicker">Process</p>
         <h1 className="process-title">
-          Sleeve: Exploring the layers and range of representations in a Record Collection App
+          Sleeve: Exploring the layers and range of representations in a record collection app
         </h1>
       </motion.section>
 
@@ -247,11 +248,20 @@ export function ProcessPage() {
         <Pulses />
       </section>
 
-      {/* 12 · Conclusion */}
+      {/* 12 · Conclusion. DRAFT: a mock-up for Neil to rewrite in his own words. */}
       <section className="pslide">
-        <div className="pslide-text">
+        <div className="pslide-text pslide-text-wide">
           <h2>Conclusion</h2>
-          <Note>TODO</Note>
+          <p>
+            Sleeve started as a way to collect album art I couldn’t hold. Building it, I found that the part I cared
+            about most was underneath the art: the data, the design and the code that turn a few fields from Spotify
+            into a record on a screen. Making those layers visible in the app changed how I see my own work.
+          </p>
+          <p>
+            Following one record through every form it takes, from vinyl to voltage, taught me that data is a design
+            material too. The same object can be shown many ways, and each one is a choice about what to reveal. That
+            is the part of building software I want to keep doing.
+          </p>
         </div>
         <footer className="process-end">
           <a className="process-go process-go-lg" {...linkProps('/')}>
@@ -261,11 +271,6 @@ export function ProcessPage() {
       </section>
     </div>
   );
-}
-
-/** A note-to-self carried over from the mockup: shown, but clearly not final copy. */
-function Note({ children }: { children: ReactNode }) {
-  return <p className="process-note">{children}</p>;
 }
 
 type Step = { name: string; label: string; caption: string; live?: ReactNode };
@@ -374,7 +379,9 @@ export function Media({
   const src = `/process-media/${name}.${kind === 'video' ? 'mp4' : 'png'}`;
   return (
     <figure className={`process-media ${tall ? 'process-media-tall' : ''} ${accent ? 'process-media-accent' : ''} ${className}`}>
-      {vimeo ? (
+      {vimeo && PRINT ? (
+        <VideoStill name={name} ratio={ratio} />
+      ) : vimeo ? (
         <div className="process-vimeo" style={{ paddingTop: `${ratio}%` }}>
           <iframe
             src={`https://player.vimeo.com/video/${vimeo}?autoplay=1&muted=1&loop=1&autopause=0&byline=0&title=0&portrait=0`}
@@ -393,7 +400,36 @@ export function Media({
       ) : (
         <img src={src} alt={caption ?? label} onError={() => setMissing(true)} />
       )}
-      {caption && <figcaption>{caption}</figcaption>}
+      {caption && (
+        <figcaption>
+          {caption}
+          {vimeo && PRINT && (
+            <>
+              {' '}
+              <a className="process-video-link" href={`https://vimeo.com/${vimeo}`}>
+                Watch: vimeo.com/{vimeo}
+              </a>
+            </>
+          )}
+        </figcaption>
+      )}
     </figure>
+  );
+}
+
+/** In print, a video is a still: public/process-media/<name>.png (or .jpg), or a labelled frame until there is one. */
+function VideoStill({ name, ratio }: { name: string; ratio: number }) {
+  const [ext, setExt] = useState<'png' | 'jpg' | null>('png');
+  return (
+    <div className="process-vimeo process-still" style={{ paddingTop: `${ratio}%` }}>
+      {ext ? (
+        <img src={`/process-media/${name}.${ext}`} alt="" onError={() => setExt(ext === 'png' ? 'jpg' : null)} />
+      ) : (
+        <div className="process-slot">
+          <span>Video still</span>
+          <code>public/process-media/{name}.png</code>
+        </div>
+      )}
+    </div>
   );
 }

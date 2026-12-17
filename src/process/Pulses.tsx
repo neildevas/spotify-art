@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { RECORD } from './Ladder';
+import { PRINT } from './print';
 
 /**
  * A simulation of the album title as a computer carries it: each character is a byte (8 bits),
@@ -30,7 +31,7 @@ export function Pulses() {
 
   // Runs only while on screen, and not at all for reduced motion (then it shows the whole signal)
   useEffect(() => {
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    if (PRINT || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
       setStep(BITS.length);
       return;
     }

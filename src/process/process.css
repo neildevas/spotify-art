@@ -301,3 +301,48 @@
 .rung-pulses { width: 100%; display: grid; gap: 14px; }
 .rung-pulses svg { width: 100%; height: 28px; overflow: visible; }
 .rung-pulses path { fill: none; stroke: #7dc8ff; stroke-width: 1.5; filter: drop-shadow(0 0 3px #7dc8ff); }
+
+/* ---------- Print: /process?print, the layout of the PDF (landscape US Letter, dark) ---------- */
+@page { size: 11in 8.5in; margin: 0; }
+html.process-print, html.process-print body {
+  background: var(--bg);
+  -webkit-print-color-adjust: exact; print-color-adjust: exact;
+}
+/* Lay the page out about 1350px wide, scaled onto the 11in page */
+html.process-print { zoom: 0.78; }
+.process-print .process-bar, .process-print .process-end { display: none; }
+.process-print .process { min-height: 0; padding-bottom: 0; }
+/* One section per page, like the mockup's slides */
+.process-print .pslide {
+  max-width: none; border-bottom: 0; padding: 56px 72px;
+  break-before: page; break-inside: avoid;
+}
+.process-print .pslide:first-of-type { break-before: auto; }
+.process-print .pslide-title { min-height: 1000px; }
+.process-print figure, .process-print .pflow, .process-print .ladder, .process-print .pulses, .process-print .databin,
+.process-print .process-media { break-inside: avoid; }
+.process-print .process-still img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.process-print .process-still .process-slot { position: absolute; inset: 0; aspect-ratio: auto; }
+.process-video-link { display: inline-block; color: #9fd6ff !important; }
+/* Print lays out on a narrow (Letter) viewport before the zoom, so the phone layouts above would kick in:
+   keep the desktop grids */
+.process-print .pslide-split { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+.process-print .pslide-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.process-print .pslide-trio { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.process-print .trio-low { margin-top: 24px; }
+.process-print .trio-lower { margin-top: 72px; }
+.process-print .process-views { grid-template-columns: repeat(2, minmax(0, 1fr)); break-inside: avoid; }
+.process-print .sdiag-row { grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.3fr) minmax(0, 0.9fr); }
+.process-print .sdiag-wire { padding-top: 42px; }
+.process-print .databin-panels { grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); }
+.process-print .pulses-bytes { grid-template-columns: repeat(10, minmax(0, 1fr)); }
+.process-print .ladder-row { grid-template-columns: repeat(7, minmax(130px, 1fr)); }
+/* Page breaks for sections taller than a page */
+.process-print .sdiag { break-before: page; margin-top: 56px; }
+.process-print .pflow-title:not(:first-child) { break-before: page; margin-top: 0; padding-top: 56px; }
+.process-print .process-views { max-width: 960px; }
+.process-print .process-code { white-space: pre-wrap; word-break: break-all; }
+/* Big soft shadows print as black boxes */
+.process-print .artists-photo { box-shadow: 0 0 0 1px rgba(255,255,255,0.05); }
+/* The bits simulation starts its own page when it doesn't fit under the binary */
+.process-print .pulses { break-before: page; padding-top: 56px; }
