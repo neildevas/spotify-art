@@ -200,7 +200,7 @@ export function ProcessPage() {
       {/* 8 · The modes in the app, 2 × 2 */}
       <section className="pslide">
         <div className="pslide-grid">
-          <Media name="modes-collection" kind="video" label="Video" caption="The album collection in UI, Code, Wiring and Data" />
+          <Media name="modes-collection" kind="video" vimeo="1256215648" ratio={64.52} label="Video" caption="The album collection in UI, Code, Wiring and Data" />
           <Media name="modes-album" kind="video" label="Video" caption="An open album in UI, Code, Wiring and Data" />
           <Media name="modes-artists" kind="video" label="Video" caption="The artist collection in UI, Code, Wiring and Data" />
           <Media name="modes-artist-page" kind="video" label="Video" caption="An artist page in UI, Code, Wiring and Data" />
