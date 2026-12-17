@@ -203,7 +203,7 @@ export function ProcessPage() {
           <Media name="modes-collection" kind="video" vimeo="1256215648" ratio={64.52} label="Video" caption="The album collection in UI, Code, Wiring and Data" />
           <Media name="modes-album" kind="video" vimeo="1256222868" ratio={64.52} label="Video" caption="An open album in UI, Code, Wiring and Data" />
           <Media name="modes-artists" kind="video" vimeo="1256225526" ratio={64.52} label="Video" caption="The artist collection in UI, Code, Wiring and Data" />
-          <Media name="modes-artist-page" kind="video" label="Video" caption="An artist page in UI, Code, Wiring and Data" />
+          <Media name="modes-artist-page" kind="video" vimeo="1256229917" ratio={64.52} label="Video" caption="An artist page in UI, Code, Wiring and Data" />
         </div>
       </section>
 
