@@ -55,7 +55,7 @@ export function ProcessPage() {
       >
         <p className="process-kicker">Process</p>
         <h1 className="process-title">
-          Sleeve: Exploring the range of representation in a record collection app
+          Sleeve: Exploring the range of representations in a record collection app
         </h1>
         {PRINT && (
           <div className="process-live-note">
