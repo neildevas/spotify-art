@@ -63,9 +63,9 @@ export function ProcessPage() {
         {PRINT && (
           <div className="process-live-note">
             <p>
-              A live, interactive version of this piece is online at{' '}
-              <a href="https://sleeve-9oo8.onrender.com/process">sleeve-9oo8.onrender.com/process</a>. There, the
-              diagrams are built from the app’s code, and the videos play automatically.
+              For the full experience, visit{' '}
+              <a href="https://sleeve-9oo8.onrender.com/process">sleeve-9oo8.onrender.com/process</a>: a live,
+              interactive version of this document, with diagrams built from the app’s own UI components.
             </p>
             {CONTACT_EMAIL && (
               <p>
