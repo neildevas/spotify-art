@@ -23,9 +23,6 @@ import type { XrayMode } from '../components/DataView';
 import './process.css';
 import { PRINT } from './print';
 
-/** For the PDF's title page. Kept out of the repo (it's public): set VITE_CONTACT_EMAIL in .env.local. */
-const CONTACT_EMAIL = import.meta.env.VITE_CONTACT_EMAIL as string | undefined;
-
 /**
  * The written portfolio piece about Sleeve, at /process.
  * Works without signing in, so it can be linked to directly.
@@ -67,12 +64,6 @@ export function ProcessPage() {
               <a href="https://sleeve-9oo8.onrender.com/process">sleeve-9oo8.onrender.com/process</a>: a live,
               interactive version of this document, with diagrams built from the app’s own UI components.
             </p>
-            {CONTACT_EMAIL && (
-              <p>
-                If you’d like to use the app, feel free to email me at{' '}
-                <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>.
-              </p>
-            )}
           </div>
         )}
       </motion.section>
