@@ -64,7 +64,7 @@ export function ProcessPage() {
             <p>
               A live, interactive version of this piece is online at{' '}
               <a href="https://sleeve-9oo8.onrender.com/process">sleeve-9oo8.onrender.com/process</a>. There, the
-              diagrams are built from the app’s live code, and the videos play automatically.
+              diagrams are built from the app’s code, and the videos play automatically.
             </p>
             {CONTACT_EMAIL && (
               <p>
