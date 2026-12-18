@@ -560,3 +560,6 @@ html.process-print { zoom: 0.78; }
 .mswitch-list div { display: grid; grid-template-columns: 64px 1fr; gap: 12px; align-items: baseline; }
 .mswitch-list dt { font-family: ui-monospace, 'SF Mono', Menlo, monospace; font-size: 13px; color: var(--fg); }
 .mswitch-list dd { margin: 0; font-size: 14px; color: var(--fg-dim); line-height: 1.45; }
+/* The switch's own sample: the Abbey Road card in the chosen mode */
+.mswitch { width: 100%; }
+.mswitch-stage { width: min(100%, 320px); margin: 4px 0 0; }
