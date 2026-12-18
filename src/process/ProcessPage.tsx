@@ -6,6 +6,7 @@ import { Pulses } from './Pulses';
 import { DataBinary } from './DataBinary';
 import { SpotifyDiagram } from './SpotifyDiagram';
 import { HowItWorksDiagram } from './HowItWorks';
+import { ModeSwitch } from './ModeSwitch';
 import { SPOTIFY_ALBUM_EXCERPT, SPOTIFY_ALBUM_OBJECT } from './albumObject';
 import {
   ArtistStageCode,
@@ -182,6 +183,7 @@ export function ProcessPage() {
             finally the screen you see. So I built a switch into Sleeve that shows its main screens four ways: UI, Code,
             Wiring and Data.
           </p>
+          <ModeSwitch />
         </div>
         {PRINT ? (
           // The full object is too long for a page: the PDF shows its top level, nested parts folded

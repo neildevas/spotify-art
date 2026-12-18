@@ -543,3 +543,20 @@ html.process-print { zoom: 0.78; }
 .process .process-live-note { margin-top: 36px; max-width: 640px; }
 .process .process-live-note p { margin: 0 0 10px; font-size: 15px; line-height: 1.55; color: var(--fg-dim); }
 .process .process-live-note a { color: #9fd6ff; text-underline-offset: 3px; }
+
+/* Powered by data: Sleeve's mode switch, under the paragraph about it */
+.mswitch { margin: 28px 0 0; display: grid; gap: 12px; justify-items: start; }
+.mswitch-big { padding: 4px; gap: 3px; }
+.mswitch .xray-switch.mswitch-big button, .mswitch-big .mswitch-seg {
+  font-family: ui-monospace, 'SF Mono', Menlo, monospace; font-size: 14px; padding: 6px 16px; border-radius: 999px; color: var(--fg-dim);
+}
+.mswitch-big .mswitch-seg.is-active { background: var(--fg); color: var(--bg); }
+.mswitch figcaption { font-size: 13px; color: var(--fg-dim); line-height: 1.5; }
+.mswitch figcaption strong { color: var(--fg); font-weight: 600; }
+/* In the PDF: a framed figure, each mode described */
+.pfig-switch { margin-top: 28px; }
+.pfig-switch .mswitch-big .mswitch-seg { font-size: 16px; padding: 7px 18px; }
+.mswitch-list { margin: 22px 0 0; display: grid; gap: 10px; }
+.mswitch-list div { display: grid; grid-template-columns: 64px 1fr; gap: 12px; align-items: baseline; }
+.mswitch-list dt { font-family: ui-monospace, 'SF Mono', Menlo, monospace; font-size: 13px; color: var(--fg); }
+.mswitch-list dd { margin: 0; font-size: 14px; color: var(--fg-dim); line-height: 1.45; }
