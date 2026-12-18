@@ -471,10 +471,17 @@ export function Media({
 /** In print, a video is a still: public/process-media/<name>.png (or .jpg), or a labelled frame until there is one. */
 function VideoStill({ name, ratio }: { name: string; ratio: number }) {
   const [ext, setExt] = useState<'png' | 'jpg' | null>('png');
+  // Once the still loads, the frame takes its shape, so nothing is cropped
+  const [shape, setShape] = useState(ratio);
   return (
-    <div className="process-vimeo process-still" style={{ paddingTop: `${ratio}%` }}>
+    <div className="process-vimeo process-still" style={{ paddingTop: `${shape}%` }}>
       {ext ? (
-        <img src={`/process-media/${name}.${ext}`} alt="" onError={() => setExt(ext === 'png' ? 'jpg' : null)} />
+        <img
+          src={`/process-media/${name}.${ext}`}
+          alt=""
+          onLoad={(e) => setShape((e.currentTarget.naturalHeight / e.currentTarget.naturalWidth) * 100)}
+          onError={() => setExt(ext === 'png' ? 'jpg' : null)}
+        />
       ) : (
         <div className="process-slot">
           <span>Video still</span>

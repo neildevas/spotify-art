@@ -535,3 +535,7 @@ html.process-print { zoom: 0.78; }
 .process-print .pslide-joined .pslide-text-wide { max-width: 1000px; }
 .process-print .hiw-album:not(.hiw-in-row) .hiw-tile { gap: 3px; }
 .process-print .hiw-album:not(.hiw-in-row) .hiw-pill { font-size: 12px; padding: 1px 7px; }
+/* In the app: four stills two by two on one page. The frames are a little shorter than the screenshots,
+   which sit inside them whole (contain), centred on the page colour */
+.process-print .pslide-grid .process-still { padding-top: 58% !important; background: var(--bg); }
+.process-print .pslide-grid .process-still img { object-fit: contain; }
