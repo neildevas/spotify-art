@@ -13,7 +13,7 @@ const ABBEY = '/process-media/abbey-road.jpg';
 const BEATLES_PHOTO = 'https://i.scdn.co/image/ab6761610000e5eb357fdaf56c64a36a36741538';
 
 /** Code with {expressions} picked out (the data going in) and tags dimmed. */
-function Code({ children }: { children: string }) {
+export function Code({ children }: { children: string }) {
   const parts = children.split(/(\{[^{}]*\}|<\/?[A-Za-z][\w.]*|\/?>)/g);
   return (
     <pre className="hiw-code">
@@ -350,7 +350,18 @@ const DIAGRAMS: Record<HowKind, { title: string; steps: [Step, Step, Step, Step]
 
 const LABELS = ['Data', 'Template', 'Code', 'UI'];
 
-export function HowItWorksDiagram({ kind, row, title }: { kind: HowKind; row?: boolean; title?: string }) {
+export function HowItWorksDiagram({
+  kind,
+  row,
+  title,
+  captions,
+}: {
+  kind: HowKind;
+  row?: boolean;
+  title?: string;
+  /** Captions in place of the steps' own, e.g. for the range of representations */
+  captions?: string[];
+}) {
   const d = DIAGRAMS[kind];
   const label = title ?? d.title;
   const node = (i: number) => {
@@ -362,7 +373,7 @@ export function HowItWorksDiagram({ kind, row, title }: { kind: HowKind; row?: b
           <div className="hiw-art">{s.art}</div>
           <div className="sdiag-step">
             <span className="sdiag-n">{i + 1}</span>
-            <p>{s.caption}</p>
+            <p>{captions?.[i] ?? s.caption}</p>
           </div>
         </div>
       </div>

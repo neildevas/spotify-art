@@ -6,6 +6,7 @@ import { Pulses } from './Pulses';
 import { DataBinary } from './DataBinary';
 import { SpotifyDiagram } from './SpotifyDiagram';
 import { HowItWorksDiagram } from './HowItWorks';
+import { ModeSwitch } from './ModeSwitch';
 import { SPOTIFY_ALBUM_EXCERPT, SPOTIFY_ALBUM_OBJECT } from './albumObject';
 import {
   ArtistStageCode,
@@ -54,8 +55,17 @@ export function ProcessPage() {
       >
         <p className="process-kicker">Process</p>
         <h1 className="process-title">
-          Sleeve: Exploring the layers and range of representations in a record collection app
+          Sleeve: Exploring the range of representations in a record collection app
         </h1>
+        {PRINT && (
+          <div className="process-live-note">
+            <p>
+              For the full experience, visit{' '}
+              <a href="https://sleeve-9oo8.onrender.com/process">sleeve-9oo8.onrender.com/process</a>: a live,
+              interactive version of this document, with diagrams built from the app’s own UI components.
+            </p>
+          </div>
+        )}
       </motion.section>
 
       {/* 2 · Introduction: how it started and where it went */}
@@ -63,11 +73,9 @@ export function ProcessPage() {
         <div className="pslide-text pslide-text-wide">
           <h2>Introduction</h2>
           <p>
-            Sleeve started as a way to appreciate my favorite album covers. Album art is often beautifully designed and
-            unique, and it’s part of the story an artist tells with a record. But with streaming, where anyone can
-            release music at any time, not every cover exists as something you can buy and keep. So I wanted to build a
-            “digital record collection”: a place to keep my favorite albums and their artwork, the way people collect
-            vinyl.
+            Sleeve began as a music app centered around cover art. I wanted a way to recreate the feeling of having a
+            physical record collection, where I could collect and display my favorite records, the way people
+            collect vinyl today.
           </p>
           <p>
             As I built it, the project became something else. As a software engineer, I realized I enjoyed building the
@@ -85,7 +93,13 @@ export function ProcessPage() {
           <h2>How Sleeve works with Spotify</h2>
           <p>
             Sleeve is an app that I designed and built on top of Spotify’s music data, with help from Claude, an AI assistant. Spotify keeps a huge store of data about music, and shares it
-            through its Web API: a set of rules that lets two pieces of software talk to each other and share data. The Spotify developer documentation explains it best:
+            through its Web API.
+            <sup className="process-fnref">
+              <a href="#fn-api" id="fnref-api" aria-label="Footnote 1">
+                1
+              </a>
+            </sup>{' '}
+            The Spotify developer documentation explains it best:
           </p>
           <blockquote className="process-quote">
             <p>
@@ -102,6 +116,13 @@ export function ProcessPage() {
           <p>
             Sleeve uses the Web API to request data about albums and artists from Spotify. Then it displays that data in
             its own way:
+          </p>
+          <p className="process-footnote" id="fn-api">
+            <a href="#fnref-api" aria-label="Back to the text">
+              1
+            </a>{' '}
+            API stands for application programming interface: a set of rules that lets two pieces of software talk to
+            each other and share data.
           </p>
         </div>
         {/* In the PDF the diagram gets a page of its own, drawn full size */}
@@ -156,15 +177,15 @@ export function ProcessPage() {
         <div className="pslide-text">
           <h2>Powered by data</h2>
           <p>
-            I realized while working on this that one of the aspects I have loved most as a coder is coding the UI:
-            taking data and then writing the code to show off that data in useful, and sometimes visually interesting,
-            ways.
+            While working on Sleeve, I realized that one of the parts I liked most was how it worked underneath:
+            giving raw data visual form and turning it into something striking.
           </p>
           <p>
             I wanted the app itself to show this process: how its underlying data becomes a design, then code, and
-            finally the screen you see. So I built a switch into Sleeve that shows its main screens four ways: UI, Code,
-            Wiring and Data.
+            finally the screen you see. So I built a switch into Sleeve that shows its main screens in four ways: UI,
+            Code, Wiring, and Data.
           </p>
+          <ModeSwitch />
         </div>
         {PRINT ? (
           // The full object is too long for a page: the PDF shows its top level, nested parts folded
@@ -196,8 +217,8 @@ export function ProcessPage() {
         <div className="pslide-text pslide-text-wide">
           <h2>How it works</h2>
           <p>
-            Under the hood, almost every app, from a music player to an AI chat tool, turns data into what you see in a
-            few steps. The data is the “what”: the raw facts the app works with, such as names, dates, images or
+            Most applications, from music players, to banking apps, to AI chat tools, turn data into what you see in
+            a few steps. The data is the “what”: the raw facts the app works with, such as names, dates, images or
             messages. A UI design (the template) sets out how that data will be shown. The code tells the computer how
             to display it in the intended way. And finally, the UI is the screen you see.
           </p>
@@ -206,10 +227,17 @@ export function ProcessPage() {
         {PRINT ? (
           // The PDF draws the steps as diagrams, not the app's live components
           <>
-            <HowItWorksDiagram kind="album" />
-            {(['artist', 'albumView', 'artistPage'] as const).map((k) => (
+            {/* Captions as on the website: the album card's for the album view, the artist card's for the artist page */}
+            <HowItWorksDiagram kind="album" captions={stepCaptions('album')} />
+            {(
+              [
+                ['artist', 'artist'],
+                ['albumView', 'album'],
+                ['artistPage', 'artist'],
+              ] as const
+            ).map(([k, of]) => (
               <div key={k} className="hiw-page">
-                <HowItWorksDiagram kind={k} />
+                <HowItWorksDiagram kind={k} captions={stepCaptions(of)} />
               </div>
             ))}
           </>
@@ -249,22 +277,27 @@ export function ProcessPage() {
         </div>
       </section>
 
-      {/* 9 · Ranges of representation */}
+      {/* 9 · Ranges of representations */}
       <section className="pslide pslide-part">
         <div className="pslide-text pslide-text-wide">
-          <h2 className="process-part-title">Ranges of representation</h2>
+          <h2 className="process-part-title">Ranges of representations</h2>
           <p>
-            While building the app, I connected these views to the “range of representation,” an idea from a graphic
-            design course: one object or idea can be shown in many ways, from concrete to abstract. In Sleeve, a
+            While building the app, I connected these views to the “range of representations,” an idea I learned about in a
+            graphic design course: one object or idea can be shown in many ways, from concrete to abstract. In Sleeve, a
             physical album in the real world can be represented as a digital record, a design mockup, code, or an
             underlying data structure.
           </p>
         </div>
         {PRINT ? (
-          <HowItWorksDiagram kind="album" row title="The current range of representations in Sleeve" />
+          <HowItWorksDiagram
+            kind="album"
+            row
+            title="The current range of representations in Sleeve"
+            captions={RANGE_CAPTIONS}
+          />
         ) : (
           <>
-            <Flow steps={pipeline('album', 'range')} />
+            <Flow steps={pipeline('album', 'range', RANGE_CAPTIONS)} />
             <p className="pflow-caption">The current range of representations in Sleeve</p>
           </>
         )}
@@ -273,12 +306,13 @@ export function ProcessPage() {
       {/* 10 · The range extended at both ends: binary ← data → … → UI → physical record */}
       <section className="pslide">
         <div className="pslide-text pslide-text-wide">
-          <p className="process-part-of">Ranges of representation</p>
+          <p className="process-part-of">Ranges of representations</p>
           <h3 className="process-sub-title">Extending the range</h3>
           <p>
-            We can go further still. That data can be written in binary code, as 1s and 0s. Inside a computer those
-            bits are electrical: billions of tiny switches turning on and off. On the way from Spotify’s servers to my
-            laptop they travel as flashes of light through fiber-optic cable.
+            We can go further still, in both directions. Toward the concrete, the digital record in Sleeve stands in for
+            a physical one: the vinyl record that many albums are pressed on, and that Sleeve’s collection is modelled
+            after. Toward the abstract, the data behind that digital record can be written in binary code, as 1s and
+            0s. Inside a computer, those bits are electrical: tiny switches turning a current on and off.
           </p>
         </div>
         <Ladder />
@@ -287,7 +321,7 @@ export function ProcessPage() {
       {/* 11 · The data as binary and electrical pulses */}
       <section className="pslide">
         <div className="pslide-text pslide-text-wide">
-          <p className="process-part-of">Ranges of representation</p>
+          <p className="process-part-of">Ranges of representations</p>
           <h3 className="process-sub-title">The data as binary and electrical pulses</h3>
           <p>The same data object, written as 1s and 0s, and those 1s and 0s as pulses of electricity.</p>
         </div>
@@ -298,19 +332,19 @@ export function ProcessPage() {
         </div>
       </section>
 
-      {/* 12 · Conclusion. DRAFT: a mock-up for Neil to rewrite in his own words. */}
+      {/* 12 · Conclusion */}
       <section className="pslide">
         <div className="pslide-text pslide-text-wide">
           <h2>Conclusion</h2>
           <p>
-            Sleeve started as a way to collect album art I couldn’t hold. Building it, I found that the part I cared
-            about most was underneath the art: the data, the design and the code that turn a few fields from Spotify
-            into a record on a screen. Making those layers visible in the app changed how I see my own work.
+            There’s still more I want to do with Sleeve. I’d love to explore the data, code and UI behind the music
+            itself: the audio that plays through the app. I’d also love to add a social aspect, so people can share
+            their collections with each other.
           </p>
           <p>
-            Following one record through every form it takes, from vinyl to voltage, taught me that data is a design
-            material too. The same object can be shown many ways, and each one is a choice about what to reveal. That
-            is the part of building software I want to keep doing.
+            Making this app was a rewarding process, especially exposing its underlying workings. While building Sleeve,
+            I realized that the code and data can also serve as design material, shown in a way that’s as visually
+            compelling as the app itself. I hope to explore this idea in future projects.
           </p>
         </div>
         <footer className="process-end">
@@ -325,9 +359,22 @@ export function ProcessPage() {
 
 type Step = { name: string; label: string; caption: string; live?: ReactNode };
 
-function pipeline(kind: 'album' | 'artist', id: string = kind): Step[] {
+/** The range of representations: the same four steps, captioned as forms of the album */
+const RANGE_CAPTIONS = [
+  'The album as a data object',
+  'The album as a UI design',
+  'The album as code',
+  'The album in its final, digital form',
+];
+
+/** The website's captions for the four steps, for the PDF's diagrams */
+function stepCaptions(kind: 'album' | 'artist'): string[] {
+  return pipeline(kind).map((st) => st.caption);
+}
+
+function pipeline(kind: 'album' | 'artist', id: string = kind, captions?: string[]): Step[] {
   const album = kind === 'album';
-  return [
+  const steps: Step[] = [
     {
       name: `${kind}-data`,
       label: 'Data',
@@ -348,6 +395,7 @@ function pipeline(kind: 'album' | 'artist', id: string = kind): Step[] {
     },
     { name: `${kind}-ui`, label: 'UI', caption: 'Final UI gets output', live: album ? <StageUI id={id} /> : <ArtistStageUI id={id} /> },
   ];
+  return captions ? steps.map((st, i) => ({ ...st, caption: captions[i] ?? st.caption })) : steps;
 }
 
 const VIEW_STEPS: { mode: XrayMode; label: string }[] = [
@@ -470,10 +518,17 @@ export function Media({
 /** In print, a video is a still: public/process-media/<name>.png (or .jpg), or a labelled frame until there is one. */
 function VideoStill({ name, ratio }: { name: string; ratio: number }) {
   const [ext, setExt] = useState<'png' | 'jpg' | null>('png');
+  // Once the still loads, the frame takes its shape, so nothing is cropped
+  const [shape, setShape] = useState(ratio);
   return (
-    <div className="process-vimeo process-still" style={{ paddingTop: `${ratio}%` }}>
+    <div className="process-vimeo process-still" style={{ paddingTop: `${shape}%` }}>
       {ext ? (
-        <img src={`/process-media/${name}.${ext}`} alt="" onError={() => setExt(ext === 'png' ? 'jpg' : null)} />
+        <img
+          src={`/process-media/${name}.${ext}`}
+          alt=""
+          onLoad={(e) => setShape((e.currentTarget.naturalHeight / e.currentTarget.naturalWidth) * 100)}
+          onError={() => setExt(ext === 'png' ? 'jpg' : null)}
+        />
       ) : (
         <div className="process-slot">
           <span>Video still</span>

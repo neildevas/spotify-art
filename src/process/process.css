@@ -527,11 +527,58 @@ html.process-print { zoom: 0.78; }
 .process-print .pulses-wave { filter: none; stroke-width: 2.5; }
 .process-print .pulses figcaption { font-size: 15px; color: var(--fg-dim); max-width: 900px; }
 /* The album card shares its page with the heading and intro: a little shorter */
-.process-print .hiw-album:not(.hiw-in-row) { --art-h: 180px; }
-.process-print .hiw-album:not(.hiw-in-row) { --art-h: 204px; }
+.process-print .hiw-album:not(.hiw-in-row) { --art-h: 186px; }
 .process-print .hiw-album:not(.hiw-in-row) .hiw-tile { width: 120px; }
+.process-print .hiw-album:not(.hiw-in-row) .hiw-tile .hiw-img, .process-print .hiw-album:not(.hiw-in-row) .hiw-tile .hiw-ph { width: 96px; }
 .process-print .hiw-album:not(.hiw-in-row) .hiw-code { font-size: 15px; line-height: 1.45; }
 /* How it works: the intro runs wider in the PDF, so the album card diagram fits under it */
 .process-print .pslide-joined .pslide-text-wide { max-width: 1000px; }
 .process-print .hiw-album:not(.hiw-in-row) .hiw-tile { gap: 3px; }
 .process-print .hiw-album:not(.hiw-in-row) .hiw-pill { font-size: 12px; padding: 1px 7px; }
+/* In the app: four stills two by two on one page. The frames are a little shorter than the screenshots,
+   which sit inside them whole (contain), centred on the page colour */
+.process-print .pslide-grid .process-still { padding-top: 58% !important; background: var(--bg); }
+.process-print .pslide-grid .process-still img { object-fit: contain; }
+/* The PDF's title page points to the live page */
+.process .process-live-note { margin-top: 36px; max-width: 640px; }
+.process .process-live-note p { margin: 0 0 10px; font-size: 15px; line-height: 1.55; color: var(--fg-dim); }
+.process .process-live-note a { color: #9fd6ff; text-underline-offset: 3px; }
+
+/* Powered by data: Sleeve's mode switch, under the paragraph about it */
+.mswitch { margin: 28px 0 0; display: grid; gap: 12px; justify-items: start; }
+.mswitch-big { padding: 4px; gap: 3px; }
+.mswitch .xray-switch.mswitch-big button, .mswitch-big .mswitch-seg {
+  font-family: ui-monospace, 'SF Mono', Menlo, monospace; font-size: 14px; padding: 6px 16px; border-radius: 999px; color: var(--fg-dim);
+}
+.mswitch-big .mswitch-seg.is-active { background: var(--fg); color: var(--bg); }
+.mswitch figcaption { font-size: 13px; color: var(--fg-dim); line-height: 1.5; }
+.mswitch figcaption strong { color: var(--fg); font-weight: 600; }
+/* In the PDF: a framed figure, each mode described */
+.pfig-switch { margin-top: 28px; }
+.pfig-switch .mswitch-big .mswitch-seg { font-size: 16px; padding: 7px 18px; }
+.mswitch-list { margin: 22px 0 0; display: grid; gap: 10px; }
+.mswitch-list div { display: grid; grid-template-columns: 64px 1fr; gap: 12px; align-items: baseline; }
+.mswitch-list dt { font-family: ui-monospace, 'SF Mono', Menlo, monospace; font-size: 13px; color: var(--fg); }
+.mswitch-list dd { margin: 0; font-size: 14px; color: var(--fg-dim); line-height: 1.45; }
+/* The switch's own sample: the Abbey Road card in the chosen mode */
+.mswitch { width: 100%; }
+.mswitch-stage { width: min(100%, 320px); margin: 4px 0 0; }
+/* PDF: the switch set to Code, with the card's code under it */
+.pfig-switch .mswitch-code { margin-top: 20px; border: 0; padding: 0; background: none; }
+.process-print .pfig-switch .mswitch-code .hiw-code { font-size: 15px; line-height: 1.5; padding: 14px 18px; margin: 0; }
+.process .mswitch-note { margin: 14px 0 0; font-size: 13px; line-height: 1.45; color: var(--fg-dim); }
+.mswitch-note strong { color: var(--fg); font-weight: 600; }
+
+/* Footnotes: a small numbered link in the text, the note under the section's text */
+.process-fnref { font-size: 0.65em; line-height: 0; margin-left: 1px; }
+.process-fnref a { color: #9fd6ff; text-decoration: none; }
+.process .process-footnote {
+  margin-top: 28px; padding-top: 12px; border-top: 1px solid var(--line); max-width: 560px;
+  font-size: 13px; line-height: 1.5; color: var(--fg-dim);
+}
+.process-footnote a { color: #9fd6ff; text-decoration: none; margin-right: 2px; }
+
+/* Spotify diagram: step 1 shows the request itself */
+.sdiag-leg > .sdiag-request { margin-top: 10px; margin-bottom: 10px; }
+.sdiag-verb { color: #9fd6ff; font-weight: 600; }
+.sdiag-comment { color: var(--fg-dim); }
