@@ -217,8 +217,8 @@ export function ProcessPage() {
         <div className="pslide-text pslide-text-wide">
           <h2>How it works</h2>
           <p>
-            Under the hood, almost every app, from a music player, to a banking app, to an AI chat tool, turns data into
-            what you see in a few steps. The data is the “what”: the raw facts the app works with, such as names, dates, images or
+            Most web applications, from a music player, to a banking app, to an AI chat tool, turn data into what you
+            see in a few steps. The data is the “what”: the raw facts the app works with, such as names, dates, images or
             messages. A UI design (the template) sets out how that data will be shown. The code tells the computer how
             to display it in the intended way. And finally, the UI is the screen you see.
           </p>
