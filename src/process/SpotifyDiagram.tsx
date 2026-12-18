@@ -7,6 +7,8 @@ import type { ReactNode } from 'react';
  */
 const ALBUM = {
   name: 'Abbey Road',
+  // Spotify's ID for Abbey Road (Remastered 2009), as in ViewStages.tsx
+  id: '0ETFjACtuP2ADo6LFhL6HN',
   artist: 'The Beatles',
   year: '1969',
   // Local copy (from Wikipedia), not Spotify's image URL: this page isn't a Spotify-attributed app view.
@@ -40,11 +42,14 @@ export function SpotifyDiagram() {
         {/* The exchange */}
         <div className="sdiag-wire">
           <div className="sdiag-leg">
-            <Step n={1}>
-              Sleeve asks Spotify for data from its catalogue through the Web API:
-              <br />
-              <em>“Give me data about Abbey Road by The Beatles.”</em>
-            </Step>
+            <Step n={1}>Sleeve asks Spotify for an album through the Web API, by its Spotify ID:</Step>
+            {/* The real request, its ID shortened like the image URL below */}
+            <pre className="sdiag-data sdiag-request">
+              <span className="sdiag-verb">GET</span>
+              {` /v1/albums/${ALBUM.id.slice(0, 10)}…
+`}
+              <span className="sdiag-comment">{'// Abbey Road, The Beatles'}</span>
+            </pre>
             <div className="sdiag-line sdiag-line-right" aria-hidden />
           </div>
           <div className="sdiag-leg">

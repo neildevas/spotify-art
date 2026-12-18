@@ -577,3 +577,8 @@ html.process-print { zoom: 0.78; }
   font-size: 13px; line-height: 1.5; color: var(--fg-dim);
 }
 .process-footnote a { color: #9fd6ff; text-decoration: none; margin-right: 2px; }
+
+/* Spotify diagram: step 1 shows the request itself */
+.sdiag-leg > .sdiag-request { margin-top: 10px; margin-bottom: 10px; }
+.sdiag-verb { color: #9fd6ff; font-weight: 600; }
+.sdiag-comment { color: var(--fg-dim); }
