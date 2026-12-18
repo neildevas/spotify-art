@@ -56,6 +56,13 @@ export function ProcessPage() {
         <h1 className="process-title">
           Sleeve: Exploring the layers and range of representations in a record collection app
         </h1>
+        {PRINT && (
+          <p className="process-live-note">
+            A live, interactive version of this piece is online at{' '}
+            <a href="https://sleeve-9oo8.onrender.com/process">sleeve-9oo8.onrender.com/process</a>. There, the
+            diagrams are built from the app’s real components, the animations run and the videos play.
+          </p>
+        )}
       </motion.section>
 
       {/* 2 · Introduction: how it started and where it went */}
