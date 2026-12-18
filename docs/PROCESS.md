@@ -39,3 +39,9 @@ code that read `{PRINT ? (…) : (…)}` show the first part in the PDF and the 
 Each section starts a new page. If an edit makes a section too long, it spills onto an extra page. Shorten
 the text, or make the figure smaller in `process.css` (each figure's print sizes are under
 "Every figure in the PDF as a framed graphic").
+
+## The contact email on the title page
+
+The PDF's title page ends with "If you'd like to use the live app, please email me at …". The address isn't in
+the code, because the repository is public: it comes from `VITE_CONTACT_EMAIL` in `.env.local` (which git
+ignores). Without it, that sentence is left out.
