@@ -325,9 +325,9 @@ export function ProcessPage() {
         <div className="pslide-text pslide-text-wide">
           <h2>Conclusion</h2>
           <p>
-            There’s still more I want to do with Sleeve. I’d love to explore the data structures and code behind the
-            music itself, the audio that plays through the app. I’d also love to let people share their collections
-            with each other.
+            There’s still more I want to do with Sleeve. I’d love to explore the data, code and UI behind the music
+            itself: the audio that plays through the app. I’d also love to add a social aspect, so people can share
+            their collections with each other.
           </p>
           <p>
             Making this app was a rewarding process, especially exposing its underlying workings. While building Sleeve,
