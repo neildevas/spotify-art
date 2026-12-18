@@ -527,9 +527,9 @@ html.process-print { zoom: 0.78; }
 .process-print .pulses-wave { filter: none; stroke-width: 2.5; }
 .process-print .pulses figcaption { font-size: 15px; color: var(--fg-dim); max-width: 900px; }
 /* The album card shares its page with the heading and intro: a little shorter */
-.process-print .hiw-album:not(.hiw-in-row) { --art-h: 180px; }
-.process-print .hiw-album:not(.hiw-in-row) { --art-h: 204px; }
+.process-print .hiw-album:not(.hiw-in-row) { --art-h: 186px; }
 .process-print .hiw-album:not(.hiw-in-row) .hiw-tile { width: 120px; }
+.process-print .hiw-album:not(.hiw-in-row) .hiw-tile .hiw-img, .process-print .hiw-album:not(.hiw-in-row) .hiw-tile .hiw-ph { width: 96px; }
 .process-print .hiw-album:not(.hiw-in-row) .hiw-code { font-size: 15px; line-height: 1.45; }
 /* How it works: the intro runs wider in the PDF, so the album card diagram fits under it */
 .process-print .pslide-joined .pslide-text-wide { max-width: 1000px; }

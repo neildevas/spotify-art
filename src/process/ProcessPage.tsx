@@ -227,10 +227,17 @@ export function ProcessPage() {
         {PRINT ? (
           // The PDF draws the steps as diagrams, not the app's live components
           <>
-            <HowItWorksDiagram kind="album" />
-            {(['artist', 'albumView', 'artistPage'] as const).map((k) => (
+            {/* Captions as on the website: the album card's for the album view, the artist card's for the artist page */}
+            <HowItWorksDiagram kind="album" captions={stepCaptions('album')} />
+            {(
+              [
+                ['artist', 'artist'],
+                ['albumView', 'album'],
+                ['artistPage', 'artist'],
+              ] as const
+            ).map(([k, of]) => (
               <div key={k} className="hiw-page">
-                <HowItWorksDiagram kind={k} />
+                <HowItWorksDiagram kind={k} captions={stepCaptions(of)} />
               </div>
             ))}
           </>
@@ -359,6 +366,11 @@ const RANGE_CAPTIONS = [
   'The album as code',
   'The album in its final, digital form',
 ];
+
+/** The website's captions for the four steps, for the PDF's diagrams */
+function stepCaptions(kind: 'album' | 'artist'): string[] {
+  return pipeline(kind).map((st) => st.caption);
+}
 
 function pipeline(kind: 'album' | 'artist', id: string = kind, captions?: string[]): Step[] {
   const album = kind === 'album';
