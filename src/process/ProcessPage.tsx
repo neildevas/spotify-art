@@ -178,7 +178,7 @@ export function ProcessPage() {
           <h2>Powered by data</h2>
           <p>
             While working on Sleeve, I realized that one of the parts I liked most was how it worked underneath:
-            turning raw data into something so visually compelling.
+            giving raw data a visual form that’s striking.
           </p>
           <p>
             I wanted the app itself to show this process: how its underlying data becomes a design, then code, and
