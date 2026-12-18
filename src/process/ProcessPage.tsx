@@ -275,7 +275,7 @@ export function ProcessPage() {
         <div className="pslide-text pslide-text-wide">
           <h2 className="process-part-title">Ranges of representation</h2>
           <p>
-            While building the app, I connected these views to the “range of representation,” an idea I learned about in a
+            While building the app, I connected these views to the “range of representations,” an idea I learned about in a
             graphic design course: one object or idea can be shown in many ways, from concrete to abstract. In Sleeve, a
             physical album in the real world can be represented as a digital record, a design mockup, code, or an
             underlying data structure.
