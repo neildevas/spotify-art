@@ -182,8 +182,8 @@ export function ProcessPage() {
           </p>
           <p>
             I wanted the app itself to show this process: how its underlying data becomes a design, then code, and
-            finally the screen you see. So I built a switch into Sleeve that shows its main screens four ways: UI, Code,
-            Wiring and Data.
+            finally the screen you see. So I built a switch into Sleeve that shows its main screens in four ways: UI,
+            Code, Wiring, and Data.
           </p>
           <ModeSwitch />
         </div>
