@@ -582,3 +582,12 @@ html.process-print { zoom: 0.78; }
 .sdiag-leg > .sdiag-request { margin-top: 10px; margin-bottom: 10px; }
 .sdiag-verb { color: #9fd6ff; font-weight: 600; }
 .sdiag-comment { color: var(--fg-dim); }
+/* Spotify's store: two of its entries, the asked-for one marked */
+.sdiag-entries { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 6px; }
+.sdiag-entries li { display: grid; gap: 2px; padding: 7px 9px; border: 1px dashed rgba(255,255,255,0.22); border-radius: 4px; }
+.sdiag-entries li.is-asked { border: 1px solid #9fd6ff; }
+.sdiag-entries code { font-family: ui-monospace, 'SF Mono', Menlo, monospace; font-size: 12px; color: var(--fg-dim); background: none; padding: 0; }
+.sdiag-entries li.is-asked code { color: #9fd6ff; }
+.sdiag-store .sdiag-entries span { color: var(--fg); font-size: 13px; }
+.sdiag-store .sdiag-entries .sdiag-entries-more { border: 0; padding: 0 9px; color: var(--fg-dim); font-size: 12px; }
+.sdiag-store .sdiag-entries .sdiag-entry-artist { color: var(--fg-dim); font-size: 12px; }

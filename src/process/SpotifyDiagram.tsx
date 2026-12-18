@@ -15,6 +15,12 @@ const ALBUM = {
   image: '/process-media/abbey-road.jpg',
 };
 
+/** Two of Spotify's album entries: Abbey Road, which Sleeve asks for, and another */
+const ENTRIES = [
+  { id: ALBUM.id, name: ALBUM.name, artist: ALBUM.artist, asked: true },
+  { id: '1bt6q2SruMsBtcerNVtpZB', name: 'Rumours', artist: 'Fleetwood Mac', asked: false },
+];
+
 export function SpotifyDiagram() {
   return (
     <figure
@@ -70,6 +76,17 @@ image:  "https://i.scdn.co/…"`}</pre>
             <div className="sdiag-store">
               <strong>Data about music</strong>
               <span>every album, artist and song: names, years, tracklists, cover images</span>
+              {/* Two of its entries: the one Sleeve asks for (same ID as the request), and another */}
+              <ul className="sdiag-entries">
+                {ENTRIES.map((e) => (
+                  <li key={e.id} className={e.asked ? 'is-asked' : ''}>
+                    <code>{`albums/${e.id.slice(0, 10)}…`}</code>
+                    <span>{e.name}</span>
+                    <span className="sdiag-entry-artist">{e.artist}</span>
+                  </li>
+                ))}
+                <li className="sdiag-entries-more">… millions more</li>
+              </ul>
             </div>
           </div>
         </div>
