@@ -177,8 +177,8 @@ export function ProcessPage() {
         <div className="pslide-text">
           <h2>Powered by data</h2>
           <p>
-            I realized while working on this that one of the parts I have loved most as a coder is coding the UI: taking
-            raw data and giving it a visual form, in ways that are useful and visually appealing.
+            While working on Sleeve, I realized that one of the parts I loved most about making the app was coding the
+            UI: taking raw data and giving it a visual form.
           </p>
           <p>
             I wanted the app itself to show this process: how its underlying data becomes a design, then code, and
