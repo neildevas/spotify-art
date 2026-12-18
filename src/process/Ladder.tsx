@@ -52,27 +52,27 @@ function toBinary(text: string) {
 const RUNGS: { name: string; note: string; arrow?: '←' | '→'; arrowAccent?: boolean; accent?: boolean; body: ReactNode }[] = [
   {
     name: 'Electrical pulses',
-    note: 'The album as electrical pulses.',
+    note: 'The album as electrical pulses',
     accent: true,
     body: <PulseWave />,
   },
   {
     name: 'Binary',
-    note: 'The album as binary code.',
+    note: 'The album as binary code',
     arrow: '←',
     arrowAccent: true,
     body: <p className="rung-binary">{toBinary(DATA)}</p>,
   },
   {
     name: 'Data',
-    note: 'The album as a data object.',
+    note: 'The album as a data object',
     arrow: '←',
     arrowAccent: true,
     body: <pre className="rung-code">{DATA}</pre>,
   },
   {
     name: 'Template',
-    note: 'The album as a UI design.',
+    note: 'The album as a UI design',
     arrow: '→',
     body: (
       <div className="rung-tile rung-wire">
@@ -84,7 +84,7 @@ const RUNGS: { name: string; note: string; arrow?: '←' | '→'; arrowAccent?: 
   },
   {
     name: 'Code',
-    note: 'The album as code.',
+    note: 'The album as code',
     arrow: '→',
     body: (
       <pre className="rung-code">
@@ -98,7 +98,7 @@ const RUNGS: { name: string; note: string; arrow?: '←' | '→'; arrowAccent?: 
   },
   {
     name: 'UI',
-    note: 'The album in its final, digital form.',
+    note: 'The album in its final, digital form',
     arrow: '→',
     body: (
       <div className="rung-tile">
@@ -112,7 +112,7 @@ const RUNGS: { name: string; note: string; arrow?: '←' | '→'; arrowAccent?: 
   },
   {
     name: 'Physical record',
-    note: 'The album as a physical record you can hold.',
+    note: 'The album as a physical record you can hold',
     arrow: '→',
     arrowAccent: true,
     accent: true,
