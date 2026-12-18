@@ -82,11 +82,9 @@ export function ProcessPage() {
         <div className="pslide-text pslide-text-wide">
           <h2>Introduction</h2>
           <p>
-            Sleeve started as a way to appreciate my favorite album covers. Album art is often beautifully designed and
-            unique, and it’s part of the story an artist tells with a record. But with streaming, where anyone can
-            release music at any time, not every cover exists as something you can buy and keep. So I wanted to build a
-            “digital record collection”: a place to keep my favorite albums and their artwork, the way people collect
-            vinyl.
+            Sleeve started because I wanted to build a music app centered on album cover art, one that recreated the
+            feeling of having a physical record collection. I wanted to “collect” my favorite records and display them
+            on a digital shelf.
           </p>
           <p>
             As I built it, the project became something else. As a software engineer, I realized I enjoyed building the
