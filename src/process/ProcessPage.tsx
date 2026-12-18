@@ -300,7 +300,7 @@ export function ProcessPage() {
             We can go further still, in both directions. Toward the concrete, the digital record in Sleeve stands in for
             a physical one: the vinyl record that many albums are pressed on, and that Sleeve’s collection is modelled
             after. Toward the abstract, the data behind that digital record can be written in binary code, as 1s and
-            0s. Inside a computer, those bits are electrical: tiny switches turning on and off.
+            0s. Inside a computer, those bits are electrical: tiny switches turning a current on and off.
           </p>
         </div>
         <Ladder />
