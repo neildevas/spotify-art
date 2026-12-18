@@ -60,18 +60,19 @@ export function ProcessPage() {
           Sleeve: Exploring the layers and range of representations in a record collection app
         </h1>
         {PRINT && (
-          <p className="process-live-note">
-            A live, interactive version of this piece is online at{' '}
-            <a href="https://sleeve-9oo8.onrender.com/process">sleeve-9oo8.onrender.com/process</a>. There, the
-            diagrams are built from the app’s real components, the animations run and the videos play.
+          <div className="process-live-note">
+            <p>
+              A live, interactive version of this piece is online at{' '}
+              <a href="https://sleeve-9oo8.onrender.com/process">sleeve-9oo8.onrender.com/process</a>. There, the
+              diagrams are built from the app’s live code, and the videos play automatically.
+            </p>
             {CONTACT_EMAIL && (
-              <>
-                {' '}
-                If you’d like to use the live app, please email me at{' '}
+              <p>
+                If you’d like to use the app, feel free to email me at{' '}
                 <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>.
-              </>
+              </p>
             )}
-          </p>
+          </div>
         )}
       </motion.section>
 

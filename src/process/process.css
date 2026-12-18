@@ -540,5 +540,6 @@ html.process-print { zoom: 0.78; }
 .process-print .pslide-grid .process-still { padding-top: 58% !important; background: var(--bg); }
 .process-print .pslide-grid .process-still img { object-fit: contain; }
 /* The PDF's title page points to the live page */
-.process .process-live-note { margin-top: 36px; max-width: 640px; font-size: 15px; line-height: 1.55; color: var(--fg-dim); }
+.process .process-live-note { margin-top: 36px; max-width: 640px; }
+.process .process-live-note p { margin: 0 0 10px; font-size: 15px; line-height: 1.55; color: var(--fg-dim); }
 .process .process-live-note a { color: #9fd6ff; text-underline-offset: 3px; }
