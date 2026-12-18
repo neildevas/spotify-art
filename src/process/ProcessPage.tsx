@@ -74,7 +74,7 @@ export function ProcessPage() {
           <h2>Introduction</h2>
           <p>
             Sleeve began as a music app centered around cover art. I wanted a way to recreate the feeling of having a
-            physical record collection, where I could “collect” and display my favorite records, the way people
+            physical record collection, where I could collect and display my favorite records, the way people
             collect vinyl today.
           </p>
           <p>
@@ -270,10 +270,10 @@ export function ProcessPage() {
         </div>
       </section>
 
-      {/* 9 · Ranges of representation */}
+      {/* 9 · Ranges of representations */}
       <section className="pslide pslide-part">
         <div className="pslide-text pslide-text-wide">
-          <h2 className="process-part-title">Ranges of representation</h2>
+          <h2 className="process-part-title">Ranges of representations</h2>
           <p>
             While building the app, I connected these views to the “range of representations,” an idea I learned about in a
             graphic design course: one object or idea can be shown in many ways, from concrete to abstract. In Sleeve, a
@@ -294,7 +294,7 @@ export function ProcessPage() {
       {/* 10 · The range extended at both ends: binary ← data → … → UI → physical record */}
       <section className="pslide">
         <div className="pslide-text pslide-text-wide">
-          <p className="process-part-of">Ranges of representation</p>
+          <p className="process-part-of">Ranges of representations</p>
           <h3 className="process-sub-title">Extending the range</h3>
           <p>
             We can go further still, in both directions. Toward the concrete, the digital record in Sleeve stands in for
@@ -309,7 +309,7 @@ export function ProcessPage() {
       {/* 11 · The data as binary and electrical pulses */}
       <section className="pslide">
         <div className="pslide-text pslide-text-wide">
-          <p className="process-part-of">Ranges of representation</p>
+          <p className="process-part-of">Ranges of representations</p>
           <h3 className="process-sub-title">The data as binary and electrical pulses</h3>
           <p>The same data object, written as 1s and 0s, and those 1s and 0s as pulses of electricity.</p>
         </div>
