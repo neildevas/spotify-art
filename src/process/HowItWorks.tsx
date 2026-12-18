@@ -13,7 +13,7 @@ const ABBEY = '/process-media/abbey-road.jpg';
 const BEATLES_PHOTO = 'https://i.scdn.co/image/ab6761610000e5eb357fdaf56c64a36a36741538';
 
 /** Code with {expressions} picked out (the data going in) and tags dimmed. */
-function Code({ children }: { children: string }) {
+export function Code({ children }: { children: string }) {
   const parts = children.split(/(\{[^{}]*\}|<\/?[A-Za-z][\w.]*|\/?>)/g);
   return (
     <pre className="hiw-code">

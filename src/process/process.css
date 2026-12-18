@@ -563,3 +563,8 @@ html.process-print { zoom: 0.78; }
 /* The switch's own sample: the Abbey Road card in the chosen mode */
 .mswitch { width: 100%; }
 .mswitch-stage { width: min(100%, 320px); margin: 4px 0 0; }
+/* PDF: the switch set to Code, with the card's code under it */
+.pfig-switch .mswitch-code { margin-top: 20px; border: 0; padding: 0; background: none; }
+.process-print .pfig-switch .mswitch-code .hiw-code { font-size: 15px; line-height: 1.5; padding: 14px 18px; margin: 0; }
+.process .mswitch-note { margin: 14px 0 0; font-size: 13px; line-height: 1.45; color: var(--fg-dim); }
+.mswitch-note strong { color: var(--fg); font-weight: 600; }

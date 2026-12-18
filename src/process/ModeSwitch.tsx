@@ -1,4 +1,5 @@
 import { type ReactNode, useState } from 'react';
+import { Code } from './HowItWorks';
 import { StageCode, StageData, StageTemplate, StageUI } from './AlbumStages';
 import { PRINT } from './print';
 
@@ -6,7 +7,7 @@ import { PRINT } from './print';
  * Sleeve's mode switch (UI · Code · Wiring · Data), as it looks in the app's header, for "Powered by data".
  * Its own state: clicking it here shows the Abbey Road card in that mode (the same stages as How it works),
  * and doesn't change the app's mode.
- * In the PDF: drawn as a framed figure, with each mode described.
+ * In the PDF: a framed figure with the switch set to Code and the Abbey Road card's code.
  */
 
 type Mode = 'ui' | 'code' | 'wiring' | 'data';
@@ -36,19 +37,23 @@ export function ModeSwitch() {
         <figcaption className="sdiag-title">The mode switch in Sleeve’s header</figcaption>
         <div className="xray-switch is-on mswitch-big" aria-hidden>
           {MODES.map((m) => (
-            <span key={m.id} className={`mswitch-seg${m.id === 'ui' ? ' is-active' : ''}`}>
+            <span key={m.id} className={`mswitch-seg${m.id === 'code' ? ' is-active' : ''}`}>
               {m.label}
             </span>
           ))}
         </div>
-        <dl className="mswitch-list">
-          {MODES.map((m) => (
-            <div key={m.id}>
-              <dt>{m.label}</dt>
-              <dd>{m.what}</dd>
-            </div>
-          ))}
-        </dl>
+        {/* The switch set to Code, with the Abbey Road card's code, as in How it works */}
+        <div className="hiw hiw-album mswitch-code">
+          <Code>{`<li className="tile">
+  <img src={album.image} />
+  <h3>{album.title}</h3>
+  <p>{album.artist}</p>
+  <p>{album.year}</p>
+</li>`}</Code>
+        </div>
+        <p className="mswitch-note">
+          <strong>Code:</strong> {MODES[1].what}
+        </p>
       </figure>
     );
   }
