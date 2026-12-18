@@ -83,8 +83,8 @@ export function ProcessPage() {
           <h2>Introduction</h2>
           <p>
             Sleeve started because I wanted to build a music app centered on album cover art, one that recreated the
-            feeling of having a physical record collection. I wanted to “collect” my favorite records and display them
-            on a digital shelf.
+            feeling of having a physical record collection, where I could “collect” my favorite records and display
+            them on a digital shelf.
           </p>
           <p>
             As I built it, the project became something else. As a software engineer, I realized I enjoyed building the
