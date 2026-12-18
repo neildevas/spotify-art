@@ -282,10 +282,15 @@ export function ProcessPage() {
           </p>
         </div>
         {PRINT ? (
-          <HowItWorksDiagram kind="album" row title="The current range of representations in Sleeve" />
+          <HowItWorksDiagram
+            kind="album"
+            row
+            title="The current range of representations in Sleeve"
+            captions={RANGE_CAPTIONS}
+          />
         ) : (
           <>
-            <Flow steps={pipeline('album', 'range')} />
+            <Flow steps={pipeline('album', 'range', RANGE_CAPTIONS)} />
             <p className="pflow-caption">The current range of representations in Sleeve</p>
           </>
         )}
@@ -347,9 +352,17 @@ export function ProcessPage() {
 
 type Step = { name: string; label: string; caption: string; live?: ReactNode };
 
-function pipeline(kind: 'album' | 'artist', id: string = kind): Step[] {
+/** The range of representations: the same four steps, captioned as forms of the album */
+const RANGE_CAPTIONS = [
+  'The album as a data object',
+  'The album as a UI design',
+  'The album as code',
+  'The album in its final, digital form',
+];
+
+function pipeline(kind: 'album' | 'artist', id: string = kind, captions?: string[]): Step[] {
   const album = kind === 'album';
-  return [
+  const steps: Step[] = [
     {
       name: `${kind}-data`,
       label: 'Data',
@@ -370,6 +383,7 @@ function pipeline(kind: 'album' | 'artist', id: string = kind): Step[] {
     },
     { name: `${kind}-ui`, label: 'UI', caption: 'Final UI gets output', live: album ? <StageUI id={id} /> : <ArtistStageUI id={id} /> },
   ];
+  return captions ? steps.map((st, i) => ({ ...st, caption: captions[i] ?? st.caption })) : steps;
 }
 
 const VIEW_STEPS: { mode: XrayMode; label: string }[] = [

@@ -350,7 +350,18 @@ const DIAGRAMS: Record<HowKind, { title: string; steps: [Step, Step, Step, Step]
 
 const LABELS = ['Data', 'Template', 'Code', 'UI'];
 
-export function HowItWorksDiagram({ kind, row, title }: { kind: HowKind; row?: boolean; title?: string }) {
+export function HowItWorksDiagram({
+  kind,
+  row,
+  title,
+  captions,
+}: {
+  kind: HowKind;
+  row?: boolean;
+  title?: string;
+  /** Captions in place of the steps' own, e.g. for the range of representations */
+  captions?: string[];
+}) {
   const d = DIAGRAMS[kind];
   const label = title ?? d.title;
   const node = (i: number) => {
@@ -362,7 +373,7 @@ export function HowItWorksDiagram({ kind, row, title }: { kind: HowKind; row?: b
           <div className="hiw-art">{s.art}</div>
           <div className="sdiag-step">
             <span className="sdiag-n">{i + 1}</span>
-            <p>{s.caption}</p>
+            <p>{captions?.[i] ?? s.caption}</p>
           </div>
         </div>
       </div>
