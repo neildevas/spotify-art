@@ -93,7 +93,13 @@ export function ProcessPage() {
           <h2>How Sleeve works with Spotify</h2>
           <p>
             Sleeve is an app that I designed and built on top of Spotify’s music data, with help from Claude, an AI assistant. Spotify keeps a huge store of data about music, and shares it
-            through its Web API: a set of rules that lets two pieces of software talk to each other and share data. The Spotify developer documentation explains it best:
+            through its Web API.
+            <sup className="process-fnref">
+              <a href="#fn-api" id="fnref-api" aria-label="Footnote 1">
+                1
+              </a>
+            </sup>{' '}
+            The Spotify developer documentation explains it best:
           </p>
           <blockquote className="process-quote">
             <p>
@@ -110,6 +116,13 @@ export function ProcessPage() {
           <p>
             Sleeve uses the Web API to request data about albums and artists from Spotify. Then it displays that data in
             its own way:
+          </p>
+          <p className="process-footnote" id="fn-api">
+            <a href="#fnref-api" aria-label="Back to the text">
+              1
+            </a>{' '}
+            API stands for application programming interface: a set of rules that lets two pieces of software talk to
+            each other and share data.
           </p>
         </div>
         {/* In the PDF the diagram gets a page of its own, drawn full size */}

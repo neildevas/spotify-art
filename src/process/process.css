@@ -568,3 +568,12 @@ html.process-print { zoom: 0.78; }
 .process-print .pfig-switch .mswitch-code .hiw-code { font-size: 15px; line-height: 1.5; padding: 14px 18px; margin: 0; }
 .process .mswitch-note { margin: 14px 0 0; font-size: 13px; line-height: 1.45; color: var(--fg-dim); }
 .mswitch-note strong { color: var(--fg); font-weight: 600; }
+
+/* Footnotes: a small numbered link in the text, the note under the section's text */
+.process-fnref { font-size: 0.65em; line-height: 0; margin-left: 1px; }
+.process-fnref a { color: #9fd6ff; text-decoration: none; }
+.process .process-footnote {
+  margin-top: 28px; padding-top: 12px; border-top: 1px solid var(--line); max-width: 560px;
+  font-size: 13px; line-height: 1.5; color: var(--fg-dim);
+}
+.process-footnote a { color: #9fd6ff; text-decoration: none; margin-right: 2px; }
