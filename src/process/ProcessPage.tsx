@@ -23,7 +23,7 @@ import type { XrayMode } from '../components/DataView';
 import './process.css';
 import { PRINT } from './print';
 
-/** The contact address under the title (website and PDF) */
+/** The contact address at the end of the Introduction (website and PDF) */
 const CONTACT_EMAIL = 'neildevas513@gmail.com';
 
 /**
@@ -60,22 +60,12 @@ export function ProcessPage() {
         <h1 className="process-title">
           Sleeve: Exploring the range of representations in a record collection app
         </h1>
-        {(PRINT || CONTACT_EMAIL) && (
+        {PRINT && (
           <div className="process-live-note">
             <p>
-              {PRINT && (
-                <>
-                  For the full experience, visit{' '}
-                  <a href="https://sleeve-9oo8.onrender.com/process">sleeve-9oo8.onrender.com/process</a>: a live,
-                  interactive version of this document, with diagrams built from the app’s own UI components.{' '}
-                </>
-              )}
-              {CONTACT_EMAIL && (
-                <>
-                  If you’d like to try the app itself, email me at{' '}
-                  <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>.
-                </>
-              )}
+              For the full experience, visit{' '}
+              <a href="https://sleeve-9oo8.onrender.com/process">sleeve-9oo8.onrender.com/process</a>: a live,
+              interactive version of this document, with diagrams built from the app’s own UI components.
             </p>
           </div>
         )}
@@ -96,6 +86,12 @@ export function ProcessPage() {
             a way to reveal the data, design and code behind its screens. That led me to think about all the forms one
             record can take, from a physical object down to the ones and zeros in a computer, which I explore at the end
             of this piece.
+          </p>
+          <p>
+            Spotify only lets a small number of approved people sign in to independent apps like Sleeve, so most
+            readers can't try it themselves. I wrote this piece as a companion to the app: it walks through how Sleeve
+            works and includes screen recordings of me using it. If you’d like to give it a try, email me at{' '}
+            <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>.
           </p>
         </div>
       </section>

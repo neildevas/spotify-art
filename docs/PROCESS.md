@@ -40,7 +40,7 @@ Each section starts a new page. If an edit makes a section too long, it spills o
 the text, or make the figure smaller in `process.css` (each figure's print sizes are under
 "Every figure in the PDF as a framed graphic").
 
-## The contact email under the title
+## The contact email
 
-The title ends with "If you'd like to try the app itself, email me at …", on the website and in the PDF. The
+The Introduction ends with a paragraph inviting readers to email for access, on the website and in the PDF. The
 address is `CONTACT_EMAIL` at the top of `src/process/ProcessPage.tsx`.
