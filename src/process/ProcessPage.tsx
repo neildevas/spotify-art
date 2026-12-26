@@ -23,11 +23,8 @@ import type { XrayMode } from '../components/DataView';
 import './process.css';
 import { PRINT } from './print';
 
-/**
- * The contact address under the title (website and PDF). Kept out of the repo, which is public:
- * VITE_CONTACT_EMAIL in .env.local for `npm run pdf`, and in Render's environment for the live site.
- */
-const CONTACT_EMAIL = import.meta.env.VITE_CONTACT_EMAIL as string | undefined;
+/** The contact address under the title (website and PDF) */
+const CONTACT_EMAIL = 'neildevas513@gmail.com';
 
 /**
  * The written portfolio piece about Sleeve, at /process.
