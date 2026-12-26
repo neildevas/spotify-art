@@ -23,6 +23,9 @@ import type { XrayMode } from '../components/DataView';
 import './process.css';
 import { PRINT } from './print';
 
+/** The contact address at the end of the Introduction (website and PDF) */
+const CONTACT_EMAIL = 'neildevas513@gmail.com';
+
 /**
  * The written portfolio piece about Sleeve, at /process.
  * Works without signing in, so it can be linked to directly.
@@ -83,6 +86,12 @@ export function ProcessPage() {
             a way to reveal the data, design and code behind its screens. That led me to think about all the forms one
             record can take, from a physical object down to the ones and zeros in a computer, which I explore at the end
             of this piece.
+          </p>
+          <p>
+            Spotify only lets a small number of approved people sign in to independent apps like Sleeve, so most
+            readers can't try it themselves. I wrote this piece as a companion to the app: it walks through how Sleeve
+            works and includes screen recordings of me using it. If you’d like to give it a try, email me at{' '}
+            <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>.
           </p>
         </div>
       </section>

@@ -39,3 +39,8 @@ code that read `{PRINT ? (…) : (…)}` show the first part in the PDF and the 
 Each section starts a new page. If an edit makes a section too long, it spills onto an extra page. Shorten
 the text, or make the figure smaller in `process.css` (each figure's print sizes are under
 "Every figure in the PDF as a framed graphic").
+
+## The contact email
+
+The Introduction ends with a paragraph inviting readers to email for access, on the website and in the PDF. The
+address is `CONTACT_EMAIL` at the top of `src/process/ProcessPage.tsx`.
