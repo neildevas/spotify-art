@@ -24,6 +24,12 @@ import './process.css';
 import { PRINT } from './print';
 
 /**
+ * The contact address under the title (website and PDF). Kept out of the repo, which is public:
+ * VITE_CONTACT_EMAIL in .env.local for `npm run pdf`, and in Render's environment for the live site.
+ */
+const CONTACT_EMAIL = import.meta.env.VITE_CONTACT_EMAIL as string | undefined;
+
+/**
  * The written portfolio piece about Sleeve, at /process.
  * Works without signing in, so it can be linked to directly.
  *
@@ -57,12 +63,22 @@ export function ProcessPage() {
         <h1 className="process-title">
           Sleeve: Exploring the range of representations in a record collection app
         </h1>
-        {PRINT && (
+        {(PRINT || CONTACT_EMAIL) && (
           <div className="process-live-note">
             <p>
-              For the full experience, visit{' '}
-              <a href="https://sleeve-9oo8.onrender.com/process">sleeve-9oo8.onrender.com/process</a>: a live,
-              interactive version of this document, with diagrams built from the app’s own UI components.
+              {PRINT && (
+                <>
+                  For the full experience, visit{' '}
+                  <a href="https://sleeve-9oo8.onrender.com/process">sleeve-9oo8.onrender.com/process</a>: a live,
+                  interactive version of this document, with diagrams built from the app’s own UI components.{' '}
+                </>
+              )}
+              {CONTACT_EMAIL && (
+                <>
+                  If you’d like to try the app itself, email me at{' '}
+                  <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>.
+                </>
+              )}
             </p>
           </div>
         )}

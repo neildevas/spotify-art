@@ -39,3 +39,10 @@ code that read `{PRINT ? (…) : (…)}` show the first part in the PDF and the 
 Each section starts a new page. If an edit makes a section too long, it spills onto an extra page. Shorten
 the text, or make the figure smaller in `process.css` (each figure's print sizes are under
 "Every figure in the PDF as a framed graphic").
+
+## The contact email under the title
+
+The title ends with "If you'd like to try the app itself, email me at …", on the website and in the PDF. The
+address isn't in the code, because the repository is public: it comes from `VITE_CONTACT_EMAIL`. Set it in
+`.env.local` (which git ignores) for `npm run pdf` and local previews, and in Render's environment settings for
+the live site (then redeploy). Without it, that sentence is left out.
