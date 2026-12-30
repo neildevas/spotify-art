@@ -40,7 +40,13 @@ Each section starts a new page. If an edit makes a section too long, it spills o
 the text, or make the figure smaller in `process.css` (each figure's print sizes are under
 "Every figure in the PDF as a framed graphic").
 
+## The website and the PDF differ
+
+They share most sections, but in different orders: the end of `ProcessPage` lists the sections of each. Only the
+website has the opening screenshot, the app showcase (`showcase`), the four modes side by side (`COMPARE`) and
+"How this was made" (`made`). The title and the last part of the Introduction also differ (`PRINT ? … : …`).
+
 ## The contact email
 
-The Introduction ends with a paragraph inviting readers to email for access, on the website and in the PDF. The
-address is `CONTACT_EMAIL` at the top of `src/process/ProcessPage.tsx`.
+The Introduction ends by inviting readers to email for access, on the website and in the PDF. The address is
+`CONTACT_EMAIL` at the top of `src/process/ProcessPage.tsx`.

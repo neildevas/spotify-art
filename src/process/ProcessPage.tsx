@@ -30,6 +30,8 @@ const CONTACT_EMAIL = 'neildevas513@gmail.com';
  * The written portfolio piece about Sleeve, at /process.
  * Works without signing in, so it can be linked to directly.
  *
+ * The website and the PDF (/process?print) share most sections, in different orders: see the end of ProcessPage.
+ *
  * Layout follows Neil's mockup ("spotify app writen piece.pdf"): one section per page of it.
  * Text marked <Note> is still a note-to-self from the mockup, not final copy.
  *
@@ -37,65 +39,52 @@ const CONTACT_EMAIL = 'neildevas513@gmail.com';
  * (e.g. public/process-media/app-collection.mp4). Until a file exists, its frame says what goes there.
  */
 export function ProcessPage() {
-  return (
-    <div className="process">
-      <header className="process-bar">
-        <a className="wordmark wordmark-sm process-home" {...linkProps('/')}>
-          Sleeve
-        </a>
-        <a className="process-go" {...linkProps('/')}>
-          Go to app <span aria-hidden>→</span>
-        </a>
-      </header>
-
-      {/* 1 · Title */}
-      <motion.section
-        className="pslide pslide-title"
-        // No fade in the PDF: Chrome would print the title mid-fade, greyed out
-        initial={PRINT ? false : { opacity: 0, y: 16 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
-      >
-        <p className="process-kicker">Process</p>
-        <h1 className="process-title">
-          Sleeve: Exploring the range of representations in a record collection app
-        </h1>
-        {PRINT && (
-          <div className="process-live-note">
-            <p>
-              For the full experience, visit{' '}
-              <a href="https://sleeve-9oo8.onrender.com/process">sleeve-9oo8.onrender.com/process</a>: a live,
-              interactive version of this document, with diagrams built from the app’s own UI components.
-            </p>
-          </div>
-        )}
-      </motion.section>
-
-      {/* 2 · Introduction: how it started and where it went */}
-      <section className="pslide">
-        <div className="pslide-text pslide-text-wide">
-          <h2>Introduction</h2>
-          <p>
-            Sleeve began as a music app centered around cover art. I wanted a way to recreate the feeling of having a
-            physical record collection, where I could collect and display my favorite records, the way people
-            collect vinyl today.
+  const showcase = (
+    <>
+      {/* The app, on the website: one feature at a time, with large recordings */}
+      <section className="process-show">
+        <div className="process-show-inner">
+          <h2 className="process-part-title">The app</h2>
+          <p className="process-show-lede">
+            The main features of Sleeve: building a collection, playing a record, and making an artist page your own.
           </p>
-          <p>
-            As I built it, the project became something else. As a software engineer, I realized I enjoyed building the
-            app as much as using it, especially taking raw information and giving it a visual form. So Sleeve grew into
-            a way to reveal the data, design and code behind its screens. That led me to think about all the forms one
-            record can take, from a physical object down to the ones and zeros in a computer, which I explore at the end
-            of this piece.
-          </p>
-          <p>
-            Spotify only lets a small number of approved people sign in to independent apps like Sleeve, so most
-            readers can't try it themselves. I wrote this piece as a companion to the app: it walks through how Sleeve
-            works and includes screen recordings of me using it. If you’d like to give it a try, email me at{' '}
-            <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>.
-          </p>
+          <Feature
+            title="Building a record collection"
+            text="Search Spotify for artists and albums and add them to a personal collection. The collection is organized around cover art, drawing on the experience of collecting physical records."
+          >
+            <Media name="app-search" kind="video" vimeo="1255927003" ratio={64.64} label="Video" caption="Searching, then collecting an artist and an album." />
+          </Feature>
+          <Feature
+            title="Exploring and playing a record"
+            text="Browse the collection, open a record to see its artwork and tracklist, and play music through Spotify."
+          >
+            <Media name="app-collection" kind="video" vimeo="1255919528" ratio={64.64} label="Video" caption="Exploring the collection, then opening an album and playing it." />
+            <Shot
+              name="shot-album"
+              size={[2400, 1431]}
+              alt="An open record in Sleeve: the Abbey Road cover beside its title, tracklist and play button, on a background colored by the cover"
+              caption="An open record: the background takes its colors from the cover."
+            />
+          </Feature>
+          <Feature
+            title="Making an artist page your own"
+            text="Personalize an artist page by adding notes, pinning records, and saving favorite tracks."
+          >
+            <Media name="app-artist" kind="video" vimeo="1255924850" ratio={64.64} label="Video" caption="Making an artist page your own: adding notes, pinning records and favoriting tracks." />
+            <Shot
+              name="shot-artist"
+              size={[2400, 1431]}
+              alt="Kendrick Lamar’s artist page in Sleeve: a black and white portrait beside the name and a list of favorite tracks"
+              caption="An artist page, with a list of favorite tracks."
+            />
+          </Feature>
         </div>
       </section>
+    </>
+  );
 
+  const spotify = (
+    <>
       {/* 3 · How it works with Spotify, for non-technical readers */}
       <section className="pslide">
         <div className="pslide-text pslide-text-wide">
@@ -143,7 +132,11 @@ export function ProcessPage() {
           not saved to Spotify.
         </p>
       </section>
+    </>
+  );
 
+  const printApp = (
+    <>
       {/* 4 · The app: three videos, staggered */}
       <section className="pslide">
         <div className="pslide-text">
@@ -180,7 +173,11 @@ export function ProcessPage() {
           />
         </div>
       </section>
+    </>
+  );
 
+  const data = (
+    <>
       {/* 5 · Powered by data: text left, data object right */}
       <section className="pslide pslide-split">
         <div className="pslide-text">
@@ -219,7 +216,11 @@ export function ProcessPage() {
           </figure>
         )}
       </section>
+    </>
+  );
 
+  const howItWorks = (
+    <>
       {/* 6 · Data → template → code → UI, for an album and an artist (the album view and artist page follow on
           the website, as part of the same section) */}
       <section className="pslide pslide-joined">
@@ -272,12 +273,37 @@ export function ProcessPage() {
           </section>
         </ViewsPlayer>
       )}
+    </>
+  );
 
+  const modes = (
+    <>
       {/* 8 · In the app: the modes, 2 × 2 */}
       <section className="pslide">
         <div className="pslide-text pslide-text-wide">
-          <h2>In the app</h2>
+          <h2>{PRINT ? 'In the app' : 'The four viewing modes in the app'}</h2>
+          {!PRINT && <p>Here is the same screen, my album collection, in each of the four modes:</p>}
         </div>
+        {!PRINT && (
+          <>
+            <div className="process-compare">
+              {COMPARE.map((c) => (
+                <Shot
+                  key={c.name}
+                  name={c.name}
+                  size={[2880, 1508]}
+                  alt={`The album collection in ${c.label} mode`}
+                  caption={
+                    <>
+                      <strong>{c.label}</strong> — {c.text}
+                    </>
+                  }
+                />
+              ))}
+            </div>
+            <p className="process-compare-next">And the app’s main screens, moving between the modes:</p>
+          </>
+        )}
         <div className="pslide-grid">
           <Media name="modes-collection" kind="video" vimeo="1256215648" ratio={64.52} label="Video" caption="The album collection in UI, Code, Wiring and Data" />
           <Media name="modes-album" kind="video" vimeo="1256222868" ratio={64.52} label="Video" caption="An open album in UI, Code, Wiring and Data" />
@@ -285,7 +311,11 @@ export function ProcessPage() {
           <Media name="modes-artist-page" kind="video" vimeo="1256229917" ratio={64.52} label="Video" caption="An artist page in UI, Code, Wiring and Data" />
         </div>
       </section>
+    </>
+  );
 
+  const ranges = (
+    <>
       {/* 9 · Ranges of representations */}
       <section className="pslide pslide-part">
         <div className="pslide-text pslide-text-wide">
@@ -340,7 +370,11 @@ export function ProcessPage() {
           <Pulses />
         </div>
       </section>
+    </>
+  );
 
+  const conclusion = (
+    <>
       {/* 12 · Conclusion */}
       <section className="pslide">
         <div className="pslide-text pslide-text-wide">
@@ -356,13 +390,209 @@ export function ProcessPage() {
             compelling as the app itself. I hope to explore this idea in future projects.
           </p>
         </div>
+      </section>
+    </>
+  );
+
+  const made = (
+    <>
+      {/* How this was made (website) */}
+      <section className="pslide">
+        <div className="pslide-text pslide-text-wide">
+          <h2>How this was made</h2>
+          <p>I made Sleeve and this companion piece with Claude, an AI assistant made by Anthropic.</p>
+        </div>
+        <div className="process-roles">
+          <div>
+            <h3>What I did</h3>
+            <p>I came up with the original idea for Sleeve and decided what the app should do.</p>
+            <p>I set its visual direction, and iterated on the main screens using Claude’s design canvas.</p>
+            <p>
+              I developed the idea of exposing the app’s underlying data, code and UI structure, and connected it to the
+              range of representations, a concept I learned about while studying graphic design.
+            </p>
+            <p>I designed this page in Affinity.</p>
+            <p>I reviewed the implementation, debugged issues by hand, and made adjustments to the UI.</p>
+            <p>I wrote and developed the ideas in this piece, with editorial help from Claude.</p>
+          </div>
+          <div>
+            <h3>What Claude did</h3>
+            <p>Claude generated design options, and iterated on them based on my feedback.</p>
+            <p>It wrote the code for the app, including the Spotify integration and the four viewing modes.</p>
+            <p>It implemented my Affinity designs for this page in code.</p>
+            <p>It helped with technical explanations, diagrams and copy editing.</p>
+          </div>
+        </div>
         <footer className="process-end">
           <a className="process-go process-go-lg" {...linkProps('/')}>
             Go to the app <span aria-hidden>→</span>
           </a>
         </footer>
       </section>
+    </>
+  );
+
+  return (
+    <div className="process">
+      <header className="process-bar">
+        <a className="wordmark wordmark-sm process-home" {...linkProps('/')}>
+          Sleeve
+        </a>
+        <a className="process-go" {...linkProps('/')}>
+          Go to app <span aria-hidden>→</span>
+        </a>
+      </header>
+
+      {/* 1 · Title */}
+      <motion.section
+        className={`pslide pslide-title ${PRINT ? '' : 'pslide-opening'}`}
+        // No fade in the PDF: Chrome would print the title mid-fade, greyed out
+        initial={PRINT ? false : { opacity: 0, y: 16 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
+      >
+        <p className="process-kicker">Process</p>
+        {PRINT ? (
+          <h1 className="process-title">
+            Sleeve: Exploring the range of representations in a record collection app
+          </h1>
+        ) : (
+          <>
+            <h1 className="process-title">Sleeve</h1>
+            <p className="process-subtitle">Exploring the range of representations in a record collection app</p>
+            <Shot
+              name="hero-collection"
+              size={[2880, 1590]}
+              alt="Sleeve’s album collection: a grid of album covers on a dark background, under the heading “Your collection”"
+              className="process-hero"
+              eager
+            />
+          </>
+        )}
+        {PRINT && (
+          <div className="process-live-note">
+            <p>
+              For the full experience, visit{' '}
+              <a href="https://sleeve-9oo8.onrender.com/process">sleeve-9oo8.onrender.com/process</a>: a live,
+              interactive version of this document, with diagrams built from the app’s own UI components.
+            </p>
+          </div>
+        )}
+      </motion.section>
+
+      {/* 2 · Introduction: how it started and where it went */}
+      <section className="pslide">
+        <div className="pslide-text pslide-text-wide">
+          <h2>Introduction</h2>
+          <p>
+            Sleeve began as a music app centered around cover art. I wanted a way to recreate the feeling of having a
+            physical record collection, where I could collect and display my favorite records, the way people
+            collect vinyl today.
+          </p>
+          <p>
+            As I built it, the project became something else. As a software engineer, I realized I enjoyed building the
+            app as much as using it, especially taking raw information and giving it a visual form. So Sleeve grew into
+            a way to reveal the data, design and code behind its screens. That led me to think about all the forms one
+            record can take, from a physical object down to the ones and zeros in a computer, which I explore at the end
+            of this piece.
+          </p>
+          {PRINT ? (
+            <p>
+              Spotify only lets a small number of approved people sign in to independent apps like Sleeve, so most
+              readers can't try it themselves. I wrote this piece as a companion to the app: it walks through how Sleeve
+              works and includes screen recordings of me using it. If you’d like to give it a try, email me at{' '}
+              <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>.
+            </p>
+          ) : (
+            <>
+              <p>
+                Because Sleeve uses Spotify’s Web API, access to the app is limited to a small number of approved
+                Spotify users. I created this companion piece so that anyone could explore the app, see how it works,
+                and understand the ideas behind it. The screen recordings and interactive diagrams on this page can be
+                viewed without a Spotify account.
+              </p>
+              <p className="process-invite">
+                If you’d like to try the app itself, email me at{' '}
+                <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>.
+              </p>
+            </>
+          )}
+        </div>
+      </section>
+
+      {/* The PDF keeps its own order and layout; the website shows the app first, then how it works */}
+      {PRINT ? (
+        <>
+          {spotify}
+          {printApp}
+          {data}
+          {howItWorks}
+          {modes}
+          {ranges}
+          {conclusion}
+        </>
+      ) : (
+        <>
+          {showcase}
+          {spotify}
+          {data}
+          {howItWorks}
+          {modes}
+          {ranges}
+          {conclusion}
+          {made}
+        </>
+      )}
     </div>
+  );
+}
+
+/** The same screen in the app's four modes (public/process-media/compare-*.jpg) */
+const COMPARE = [
+  { name: 'compare-ui', label: 'UI', text: 'The finished interface.' },
+  { name: 'compare-code', label: 'Code', text: 'The code behind the interface.' },
+  { name: 'compare-wiring', label: 'Wiring', text: 'The underlying structure and data bindings.' },
+  { name: 'compare-data', label: 'Data', text: 'The information that populates the interface.' },
+];
+
+/** One feature in the app showcase: heading and description, then its visuals at full width. */
+function Feature({ title, text, children }: { title: string; text: string; children: ReactNode }) {
+  return (
+    <div className="process-feature">
+      <div className="process-feature-text">
+        <h3>{title}</h3>
+        <p>{text}</p>
+      </div>
+      {children}
+    </div>
+  );
+}
+
+/** A screenshot of the app, public/process-media/<name>.jpg. Opens at full size when clicked. */
+function Shot({
+  name,
+  size,
+  alt,
+  caption,
+  className = '',
+  eager,
+}: {
+  name: string;
+  /** The file's width and height in pixels, so the page doesn't jump as it loads */
+  size: [number, number];
+  alt: string;
+  caption?: ReactNode;
+  className?: string;
+  eager?: boolean;
+}) {
+  const src = `/process-media/${name}.jpg`;
+  return (
+    <figure className={`process-media process-screenshot ${className}`}>
+      <a href={src} target="_blank" rel="noreferrer">
+        <img src={src} width={size[0]} height={size[1]} alt={alt} loading={eager ? 'eager' : 'lazy'} />
+      </a>
+      {caption && <figcaption>{caption}</figcaption>}
+    </figure>
   );
 }
 
