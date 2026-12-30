@@ -90,7 +90,10 @@ export function ProcessPage() {
         <div className="pslide-text pslide-text-wide">
           <h2>How Sleeve works with Spotify</h2>
           <p>
-            Sleeve is an app that I designed and built on top of Spotify’s music data, with help from Claude, an AI assistant. Spotify keeps a huge store of data about music, and shares it
+            {PRINT
+              ? 'Sleeve is an app that I designed and built on top of Spotify’s music data, with help from Claude, an AI assistant.'
+              : 'Sleeve is an app that I designed and made with Claude, an AI assistant, on top of Spotify’s music data.'}{' '}
+            Spotify keeps a huge store of data about music, and shares it
             through its Web API.
             <sup className="process-fnref">
               <a href="#fn-api" id="fnref-api" aria-label="Footnote 1">
@@ -409,9 +412,9 @@ export function ProcessPage() {
             <p>I set its visual direction, and iterated on the main screens using Claude’s design canvas.</p>
             <p>
               I developed the idea of exposing the app’s underlying data, code and UI structure, and connected it to the
-              range of representations, a concept I learned about while studying graphic design.
+              range of representations, a concept I learned in a graphic design course.
             </p>
-            <p>I designed this page in Affinity.</p>
+            <p>I came up with the original design for this page, as a rough layout in Affinity, and directed the changes to it.</p>
             <p>I reviewed the implementation, debugged issues by hand, and made adjustments to the UI.</p>
             <p>I wrote and developed the ideas in this piece, with editorial help from Claude.</p>
           </div>
@@ -419,7 +422,7 @@ export function ProcessPage() {
             <h3>What Claude did</h3>
             <p>Claude generated design options, and iterated on them based on my feedback.</p>
             <p>It wrote the code for the app, including the Spotify integration and the four viewing modes.</p>
-            <p>It implemented my Affinity designs for this page in code.</p>
+            <p>It developed my rough layout for this page into the finished version, and wrote the code for it.</p>
             <p>It helped with technical explanations, diagrams and copy editing.</p>
           </div>
         </div>
