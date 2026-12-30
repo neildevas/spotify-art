@@ -71,8 +71,8 @@ const RUNGS: { name: string; note: string; arrow?: '←' | '→'; arrowAccent?: 
     body: <pre className="rung-code">{DATA}</pre>,
   },
   {
-    name: 'Template',
-    note: 'The album as a UI design',
+    name: 'UI template',
+    note: 'The album as a UI template',
     arrow: '→',
     body: (
       <div className="rung-tile rung-wire">

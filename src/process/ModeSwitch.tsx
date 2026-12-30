@@ -15,7 +15,7 @@ type Mode = 'ui' | 'code' | 'wiring' | 'data';
 const MODES: { id: Mode; label: string; what: string }[] = [
   { id: 'ui', label: 'UI', what: 'The screen as designed' },
   { id: 'code', label: 'Code', what: 'The code behind each part of the UI' },
-  { id: 'wiring', label: 'Wiring', what: 'The template: each part of the UI labelled with the data it reads' },
+  { id: 'wiring', label: 'Wiring', what: 'The UI template, with each element labelled according to the data it uses.' },
   { id: 'data', label: 'Data', what: 'The raw data that gets displayed in the UI' },
 ];
 

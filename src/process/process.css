@@ -601,15 +601,24 @@ html.process-print { zoom: 0.78; }
 }
 .process-media.process-hero { margin-top: clamp(36px, 5vw, 64px); }
 .process-screenshot a { display: block; cursor: zoom-in; }
-.process-screenshot img { height: auto; }
+.process-screenshot img { height: auto; background-size: cover; }
 .process .process-invite { font-size: 14px; color: var(--fg-dim); }
 .process-invite a { color: inherit; text-underline-offset: 3px; }
 
 /* The app: a lighter, wider band than the sections that explain it */
 .process-show { background: #121214; border-bottom: 1px solid var(--line); }
-.process-show-inner { max-width: 1440px; margin: 0 auto; padding: clamp(72px, 9vw, 128px) clamp(20px, 4vw, 48px); }
+.process-show-inner { max-width: 1440px; margin: 0 auto; padding: clamp(64px, 7vw, 104px) clamp(20px, 4vw, 48px); }
 .process .process-show-lede { max-width: 640px; font-size: 19px; margin: 0; }
-.process-feature { margin-top: clamp(72px, 9vw, 128px); display: grid; gap: clamp(28px, 3vw, 44px); }
+.process-feature { margin-top: clamp(56px, 6.5vw, 96px); display: grid; gap: clamp(24px, 2.4vw, 36px); }
+/* The recording and the screenshot have the same shape, so they line up side by side */
+.process-feature-media { display: grid; gap: 28px; align-items: start; }
+@media (min-width: 1000px) {
+  .process-feature-media { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .process-feature .process-feature-text { column-gap: 28px; }
+  .process-feature-beside { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px; align-items: start; }
+  .process-feature-beside .process-feature-text, .process-feature-beside .process-feature-media { grid-template-columns: minmax(0, 1fr); }
+  .process-feature-beside .process-feature-text { max-width: 520px; }
+}
 .process-feature-text { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px clamp(32px, 6vw, 96px); align-items: start; }
 .process-feature h3 {
   font-family: var(--serif); font-weight: 400; font-size: clamp(30px, 3.6vw, 44px); line-height: 1.1;
@@ -618,16 +627,14 @@ html.process-print { zoom: 0.78; }
 .process .process-feature-text p { margin: 6px 0 0; }
 
 /* The same screen in four modes */
-.process-compare { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 36px 28px; }
-.process-compare figcaption strong { color: var(--fg); font-weight: 600; }
-.process .process-compare figcaption { font-size: 15px; }
-.process .process-compare-next { margin: 72px 0 28px; }
+.process .process-demo-next { margin: 72px 0 28px; }
+@media (min-width: 1000px) { .process-demo-recordings { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 28px; } }
 
 .process-roles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 40px clamp(32px, 6vw, 96px); }
 .process-roles h3 { font-family: var(--serif); font-weight: 400; font-size: 28px; margin: 0 0 16px; }
 
 @media (max-width: 820px) {
-  .process-feature-text, .process-compare, .process-roles { grid-template-columns: minmax(0, 1fr); }
+  .process-feature-text, .process-roles { grid-template-columns: minmax(0, 1fr); }
   /* minmax(0, …): long lines of code scroll in their box instead of widening the page */
   .pslide-split, .pslide-grid, .process-views { grid-template-columns: minmax(0, 1fr); }
   /* The four steps stack, with the arrows pointing down (the PDF keeps them in a row) */
@@ -635,6 +642,80 @@ html.process-print { zoom: 0.78; }
   html:not(.process-print) .pflow-arrow { margin: 0; padding: 0; justify-self: center; transform: rotate(90deg); }
 }
 @media (min-width: 1280px) {
-  /* The comparison needs the room: wider than the text's column */
-  .process-compare { margin-inline: calc((1200px - min(100vw - 24px, 1440px)) / 2); }
+  /* The demo needs the room: wider than the text's column */
+  .process-demo, .process-demo-recordings { width: auto; margin-inline: calc((1200px - min(100vw - 24px, 1440px)) / 2); }
 }
+
+/* Recordings (Recording.tsx): the still stays until the video plays */
+.process-recording { background-size: cover; }
+.process-recording img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; border: 0; border-radius: 0; background: none; }
+/* A hair larger than the frame, so the player's white page doesn't show at its edges (or in a fade: it appears at once) */
+.process-recording iframe { inset: -1px; width: calc(100% + 2px); height: calc(100% + 2px); color-scheme: light; opacity: 0; }
+.process-recording.is-shown iframe { opacity: 1; }
+.process-vimeo-link { margin-left: 6px; white-space: nowrap; text-decoration-color: rgba(255, 255, 255, 0.25); }
+.process-vimeo-link:hover { color: var(--fg) !important; }
+
+/* Short instructions by the things you can use */
+.process .process-hint { margin: 0 0 12px; font-size: 14px; line-height: 1.5; color: var(--fg-dim); }
+.process .process-hint-switch { margin: 28px 0 0; }
+.process-hint-switch + .mswitch { margin-top: 14px; }
+@media (hover: none) { .process-hint-hover { display: none; } }
+/* The seven forms fit without scrolling from here up */
+@media (min-width: 1187px) { .process-hint-ladder { display: none; } }
+
+/* Contents: beside the Introduction, or above it on small screens */
+.process [id] { scroll-margin-top: 64px; }
+.process .process-contents p {
+  margin: 0 0 14px; color: var(--fg-dim);
+  text-transform: uppercase; letter-spacing: 0.14em; font-size: 12px; font-weight: 500;
+}
+.process-contents ol { list-style: none; margin: 0; padding: 0; }
+.process-contents li { border-top: 1px solid var(--line); }
+.process-contents a {
+  display: block; padding: 9px 0; color: var(--fg-dim); text-decoration: none;
+  font-family: var(--serif); font-size: 20px; line-height: 1.25; transition: color 0.2s var(--ease);
+}
+.process-contents a:hover, .process-contents a:focus-visible { color: var(--fg); }
+.process-contents { margin-bottom: 56px; }
+@media (min-width: 1000px) {
+  .pslide-intro { display: grid; grid-template-columns: minmax(0, 720px) minmax(0, 260px); justify-content: space-between; align-items: start; }
+  .process-contents { grid-column: 2; grid-row: 1; margin: 14px 0 0; }
+  .pslide-intro .pslide-text { grid-column: 1; grid-row: 1; }
+}
+.mswitch .xray-switch.mswitch-big button.is-active { color: var(--bg); }
+
+/* The collection demo (CollectionDemo.tsx): the app's own screen in a frame */
+.process-demo { margin-top: 0; gap: 16px; }
+.process-demo-bar { width: 100%; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 24px; }
+.process .process-demo-bar .process-hint { margin: 0; }
+.process-demo-frame { width: 100%; min-width: 0; overflow: hidden; border: 1px solid var(--line); border-radius: var(--radius); background: var(--bg); }
+.process-demo-frame > div { padding: 32px 27px 27px; }
+.process-demo .grid { grid-template-columns: repeat(var(--demo-columns), minmax(0, 1fr)); }
+.process .process-demo figcaption { font-size: 15px; }
+/* Smaller frames: nothing wraps when Code and Wiring add their labels, so the records stay where they are */
+.process-demo-frame.is-narrow > div { padding: 22px 18px 18px; }
+.process-demo-frame.is-narrow .view-title { width: 100%; }
+.process-demo-frame.is-medium .toolbar, .process-demo-frame.is-medium .collection-tools { flex-wrap: nowrap; }
+.process-demo-frame.is-medium .state-note { white-space: nowrap; }
+.process-demo-frame:is(.is-narrow, .is-medium) .view-title { row-gap: 8px; }
+.process-demo-frame:is(.is-narrow, .is-medium) .count { width: 100%; height: 20px; font-size: 12px; line-height: 20px; white-space: nowrap; }
+.process-demo-frame.is-narrow .toolbar { gap: 14px; }
+.process-demo-frame.is-narrow .collection-tools { flex-direction: row-reverse; min-height: 36px; }
+.process-demo-frame.is-narrow .record-filter { display: none; }
+
+/* Code and Data cards: thin, quiet scrollbars that come forward when you point at or focus a card */
+html:not(.process-print) .process .xj-card { scrollbar-width: thin; scrollbar-color: rgba(255, 255, 255, 0.1) transparent; transition: scrollbar-color 0.2s; }
+html:not(.process-print) .process .xj-card:is(:hover, :focus-visible) { scrollbar-color: rgba(255, 255, 255, 0.32) transparent; }
+.process .xj-card:focus-visible { outline: 1px solid rgba(255, 255, 255, 0.55); outline-offset: -1px; }
+/* A soft fade at the bottom while there's more to read. Only where the browser can tell; elsewhere, just the scrollbar */
+@supports (animation-timeline: scroll()) {
+  html:not(.process-print) .process .xj-card::after {
+    content: ''; position: sticky; bottom: -9px; flex: none; height: 36px; margin: -27px -11px -9px; pointer-events: none;
+    background: linear-gradient(transparent, var(--bg-raised)); opacity: 0;
+    animation: process-more linear both; animation-timeline: scroll(nearest);
+  }
+}
+@keyframes process-more { 0%, 85% { opacity: 1; } 100% { opacity: 0; } }
+/* The demo's records don't open or move */
+.process-demo .tile, .process-demo .xj-card { cursor: default !important; }
+.process-demo .xj-card.is-playable:not(:focus-visible):hover { box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.14); }

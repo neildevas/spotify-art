@@ -1,4 +1,4 @@
-import { createContext, Fragment, useContext, useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
+import { createContext, Fragment, useContext, useEffect, useRef, useState, useSyncExternalStore, type KeyboardEvent, type ReactNode } from 'react';
 import { pickImageSet } from '../spotify/api';
 import type { Artist, ArtItem, TrackEntry } from '../spotify/types';
 import { collection, savedArtists, useCollection, type SavedArtist } from '../collection/store';
@@ -18,8 +18,30 @@ export function setXrayMode(mode: XrayMode) {
   listeners.forEach((l) => l());
 }
 
-/** The app-wide mode: 'ui', 'wiring' or 'data'. */
+/** A part of the page with a mode of its own (the demo on the process page), separate from the app's. */
+const ScopeCtx = createContext<[XrayMode, (m: XrayMode) => void] | null>(null);
+export function XrayScope({ mode, onMode, children }: { mode: XrayMode; onMode: (m: XrayMode) => void; children: ReactNode }) {
+  return <ScopeCtx.Provider value={[mode, onMode]}>{children}</ScopeCtx.Provider>;
+}
+
+/**
+ * How a Code or Data card behaves: in the app, a button that opens its record; inside an XrayScope (the demo),
+ * nothing to open, just a panel you can scroll, by keyboard too.
+ */
+export function useCardProps(onClick: (() => void) | undefined, label?: string) {
+  if (useContext(ScopeCtx)) return { role: 'region', tabIndex: 0, 'aria-label': label };
+  if (!onClick) return {};
+  return {
+    onClick,
+    role: 'button',
+    tabIndex: 0,
+    onKeyDown: (e: KeyboardEvent) => (e.key === 'Enter' || e.key === ' ') && (e.preventDefault(), onClick()),
+  };
+}
+
+/** The mode here: the app-wide one, unless inside an XrayScope. */
 export function useXrayMode(): [XrayMode, (m: XrayMode) => void] {
+  const scope = useContext(ScopeCtx);
   const mode = useSyncExternalStore(
     (l) => {
       listeners.add(l);
@@ -27,7 +49,7 @@ export function useXrayMode(): [XrayMode, (m: XrayMode) => void] {
     },
     () => current,
   );
-  return [mode, setXrayMode];
+  return scope ?? [mode, setXrayMode];
 }
 
 const MODES: { id: XrayMode; label: string; title: string }[] = [
@@ -757,8 +779,11 @@ export function JsonCard({
   onClick,
   className = '',
   actions,
+  label,
 }: {
   value: unknown;
+  /** What the card holds, for screen readers (only where it's a panel, see useCardProps) */
+  label?: string;
   onClick?: () => void;
   className?: string;
   /** Links pinned to the bottom of the block (the tile's own buttons). */
@@ -767,10 +792,7 @@ export function JsonCard({
   return (
     <div
       className={`xj-card ${onClick ? 'is-playable' : ''} ${className}`}
-      onClick={onClick}
-      role={onClick ? 'button' : undefined}
-      tabIndex={onClick ? 0 : undefined}
-      onKeyDown={onClick ? (e) => (e.key === 'Enter' || e.key === ' ') && (e.preventDefault(), onClick()) : undefined}
+      {...useCardProps(onClick, label)}
     >
       <Json value={value} />
       {actions && (
@@ -796,7 +818,7 @@ export function RecordCard({
   withInCollection?: boolean;
 }) {
   const records = useCollection();
-  const at = it.record ? records.find((r) => r.id === it.record!.id)?.addedAt : undefined;
+  const at = it.addedAt ?? (it.record ? records.find((r) => r.id === it.record!.id)?.addedAt : undefined);
   const value = {
     title: it.title,
     artist: it.subtitle,
@@ -812,7 +834,7 @@ export function RecordCard({
     withInCollection && it.record ? (
       <button onClick={() => collection.toggle(it.record!)}>{at !== undefined ? 'remove record' : 'add record'}</button>
     ) : undefined;
-  return <JsonCard value={value} onClick={() => onSelect(it)} className="xj-card-square" actions={actions} />;
+  return <JsonCard value={value} onClick={() => onSelect(it)} className="xj-card-square" actions={actions} label={`Data for ${it.title}`} />;
 }
 
 /** An artist folder as data: its name and the records inside (the folder shows their thumbs). */
