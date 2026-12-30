@@ -702,3 +702,20 @@ html.process-print { zoom: 0.78; }
 .process-demo-frame.is-narrow .toolbar { gap: 14px; }
 .process-demo-frame.is-narrow .collection-tools { flex-direction: row-reverse; min-height: 36px; }
 .process-demo-frame.is-narrow .record-filter { display: none; }
+
+/* Code and Data cards: thin, quiet scrollbars that come forward when you point at or focus a card */
+html:not(.process-print) .process .xj-card { scrollbar-width: thin; scrollbar-color: rgba(255, 255, 255, 0.1) transparent; transition: scrollbar-color 0.2s; }
+html:not(.process-print) .process .xj-card:is(:hover, :focus-visible) { scrollbar-color: rgba(255, 255, 255, 0.32) transparent; }
+.process .xj-card:focus-visible { outline: 1px solid rgba(255, 255, 255, 0.55); outline-offset: -1px; }
+/* A soft fade at the bottom while there's more to read. Only where the browser can tell; elsewhere, just the scrollbar */
+@supports (animation-timeline: scroll()) {
+  html:not(.process-print) .process .xj-card::after {
+    content: ''; position: sticky; bottom: -9px; flex: none; height: 36px; margin: -27px -11px -9px; pointer-events: none;
+    background: linear-gradient(transparent, var(--bg-raised)); opacity: 0;
+    animation: process-more linear both; animation-timeline: scroll(nearest);
+  }
+}
+@keyframes process-more { 0%, 85% { opacity: 1; } 100% { opacity: 0; } }
+/* The demo's records don't open or move */
+.process-demo .tile, .process-demo .xj-card { cursor: default !important; }
+.process-demo .xj-card.is-playable:not(:focus-visible):hover { box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.14); }

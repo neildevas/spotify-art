@@ -9,13 +9,14 @@ import { ViewsPlayer } from './ViewStages';
 /**
  * "The four viewing modes in the app": the app's own collection screen and mode switch, with a fixed
  * example collection. Nothing here signs in, calls Spotify or touches the reader's collection: the covers are
- * local files, the switch only changes this demo (XrayScope), and everything but the switch is inert.
+ * local files, the switch only changes this demo (XrayScope), and nothing else works except scrolling inside
+ * the Code and Data cards.
  */
 
 const DESCRIPTIONS: Record<XrayMode, [label: string, text: string]> = {
   ui: ['UI', 'The finished interface.'],
   code: ['Code', 'The code used to render the interface.'],
-  wiring: ['Wiring', 'The structure of the interface, labelled with the data it uses.'],
+  wiring: ['Wiring', 'The UI template, with each element labelled according to the data it uses.'],
   data: ['Data', 'The underlying information that populates the interface.'],
 };
 
@@ -81,6 +82,18 @@ export function CollectionDemo() {
     return () => ro.disconnect();
   }, []);
 
+  // The screen's own controls and covers can't be clicked or focused. After every render, as switching remounts them.
+  useLayoutEffect(() => {
+    box.current?.querySelectorAll<HTMLElement>('.toolbar, .collection-shelves, .tile-btn').forEach((el) => (el.inert = true));
+  });
+  // Nor can records be dragged: stopped here, before the tiles' own listeners
+  useLayoutEffect(() => {
+    const el = box.current;
+    const stop = (e: Event) => (e.preventDefault(), e.stopPropagation());
+    el?.addEventListener('dragstart', stop, true);
+    return () => el?.removeEventListener('dragstart', stop, true);
+  }, []);
+
   const { width, columns, count } = layoutFor(frame);
   const records = RECORDS.slice(0, count);
   const [label, text] = DESCRIPTIONS[mode];
@@ -90,16 +103,15 @@ export function CollectionDemo() {
       <figure className="mswitch process-demo">
         <div className="process-demo-bar">
           <XraySwitch className="mswitch-big" />
-          <p className="process-hint">Interactive demonstration. Only the mode switch works here.</p>
+          <p className="process-hint">Interactive preview of the collection. Use the mode switch to explore its four representations.</p>
         </div>
         <div
           ref={box}
           className={`process-demo-frame${columns === 2 ? ' is-narrow' : columns === 3 ? ' is-medium' : ''}`}
-          role="img"
+          role="group"
           aria-label={`Sleeve’s record collection in ${label} mode`}
         >
-          {/* inert: nothing inside can be clicked, focused or dragged (spread, as React 18 has no type for it) */}
-          <div {...{ inert: '' }} style={{ width, zoom: frame / width, '--demo-columns': columns } as React.CSSProperties}>
+          <div style={{ width, zoom: frame / width, '--demo-columns': columns } as React.CSSProperties}>
             {/* Its own group, so its tiles and pills never animate to or from the app's */}
             <LayoutGroup id="process-demo">
               <ViewsPlayer>

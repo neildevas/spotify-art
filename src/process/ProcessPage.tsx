@@ -249,7 +249,7 @@ export function ProcessPage() {
           <p>
             Most applications, from music players, to banking apps, to AI chat tools, turn data into what you see in
             a few steps. The data is the “what”: the raw facts the app works with, such as names, dates, images or
-            messages. A UI design (the template) sets out how that data will be shown. The code tells the computer how
+            messages. A UI template sets out how that data will be shown: in Sleeve, it’s what Wiring mode shows. The code tells the computer how
             to display it in the intended way. And finally, the UI is the screen you see.
           </p>
           <p>Here’s how that process looks in Sleeve, where the data about albums, artists and tracks comes from Spotify:</p>
@@ -657,7 +657,7 @@ type Step = { name: string; label: string; caption: string; live?: ReactNode };
 /** The range of representations: the same four steps, captioned as forms of the album */
 const RANGE_CAPTIONS = [
   'The album as a data object',
-  'The album as a UI design',
+  'The album as a UI template',
   'The album as code',
   'The album in its final, digital form',
 ];
@@ -679,7 +679,7 @@ function pipeline(kind: 'album' | 'artist', id: string = kind, captions?: string
     {
       name: `${kind}-template`,
       label: 'Template',
-      caption: 'UI template / design that shows how we want to display this data',
+      caption: 'UI template that shows how we want to display this data',
       live: album ? <StageTemplate id={id} /> : <ArtistStageTemplate id={id} />,
     },
     {
@@ -695,7 +695,7 @@ function pipeline(kind: 'album' | 'artist', id: string = kind, captions?: string
 
 const VIEW_STEPS: { mode: XrayMode; label: string }[] = [
   { mode: 'data', label: 'Data' },
-  { mode: 'wiring', label: 'Template' },
+  { mode: 'wiring', label: 'UI template (Wiring mode)' },
   { mode: 'code', label: 'Code' },
   { mode: 'ui', label: 'UI' },
 ];

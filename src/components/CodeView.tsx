@@ -1,4 +1,5 @@
 import { Fragment, type ReactNode } from 'react';
+import { useCardProps } from './DataView';
 
 /*
  * Code mode: a component shown as the JSX it renders, with the live values filled in.
@@ -145,14 +146,11 @@ export function Code({ node, className = '' }: { node: JNode; className?: string
 }
 
 /** A component's code in a block the size of the component it stands in for. */
-export function CodeCard({ node, onClick, className = '' }: { node: JNode; onClick?: () => void; className?: string; children?: ReactNode }) {
+export function CodeCard({ node, onClick, className = '', label }: { node: JNode; onClick?: () => void; className?: string; label?: string; children?: ReactNode }) {
   return (
     <div
       className={`xj-card xc-card ${onClick ? 'is-playable' : ''} ${className}`}
-      onClick={onClick}
-      role={onClick ? 'button' : undefined}
-      tabIndex={onClick ? 0 : undefined}
-      onKeyDown={onClick ? (e) => (e.key === 'Enter' || e.key === ' ') && (e.preventDefault(), onClick()) : undefined}
+      {...useCardProps(onClick, label)}
     >
       <div className="xc">
         <Lines n={node} d={0} />
