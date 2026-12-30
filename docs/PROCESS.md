@@ -46,6 +46,14 @@ They share most sections, but in different orders: the end of `ProcessPage` list
 website has the opening screenshot, the app showcase (`showcase`), the four modes side by side (`COMPARE`) and
 "How this was made" (`made`). The title and the last part of the Introduction also differ (`PRINT ? … : …`).
 
+## Recordings, screenshots and placeholders (website)
+
+- `src/process/Recording.tsx` plays the Vimeo videos: muted, only while on screen, and with a still
+  (`public/process-media/poster-<name>.jpg`) in their place until they start. If a video changes, replace its poster.
+- `src/process/placeholders.ts` holds a tiny blurred copy of each image, shown while the real file loads. If an image
+  changes a lot, scale it to 20px wide, base64 it and replace its line.
+- The contents list beside the Introduction is `CONTENTS` in `ProcessPage.tsx`; each entry is the `id` of a section.
+
 ## The contact email
 
 The Introduction ends by inviting readers to email for access, on the website and in the PDF. The address is

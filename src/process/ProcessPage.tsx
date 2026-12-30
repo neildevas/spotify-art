@@ -1,5 +1,5 @@
 import { motion } from 'framer-motion';
-import { Fragment, type ReactNode, useState } from 'react';
+import { Fragment, type ReactNode, useEffect, useState } from 'react';
 import { linkProps } from '../nav';
 import { Ladder } from './Ladder';
 import { Pulses } from './Pulses';
@@ -22,6 +22,8 @@ import { AlbumView, ArtistView, ViewsPlayer } from './ViewStages';
 import type { XrayMode } from '../components/DataView';
 import './process.css';
 import { PRINT } from './print';
+import { PLACEHOLDERS } from './placeholders';
+import { Recording } from './Recording';
 
 /** The contact address at the end of the Introduction (website and PDF) */
 const CONTACT_EMAIL = 'neildevas513@gmail.com';
@@ -39,16 +41,22 @@ const CONTACT_EMAIL = 'neildevas513@gmail.com';
  * (e.g. public/process-media/app-collection.mp4). Until a file exists, its frame says what goes there.
  */
 export function ProcessPage() {
+  // A link straight to a section (/process#the-app): the browser looks for it before the page is drawn
+  useEffect(() => {
+    if (window.location.hash) document.getElementById(window.location.hash.slice(1))?.scrollIntoView();
+  }, []);
+
   const showcase = (
     <>
-      {/* The app, on the website: one feature at a time, with large recordings */}
-      <section className="process-show">
+      {/* The app, on the website: one feature at a time: a recording for how it works, and a closer screenshot for its design */}
+      <section className="process-show" id="the-app">
         <div className="process-show-inner">
           <h2 className="process-part-title">The app</h2>
           <p className="process-show-lede">
             The main features of Sleeve: building a collection, playing a record, and making an artist page your own.
           </p>
           <Feature
+            beside
             title="Building a record collection"
             text="Search Spotify for artists and albums and add them to a personal collection. The collection is organized around cover art, drawing on the experience of collecting physical records."
           >
@@ -60,8 +68,9 @@ export function ProcessPage() {
           >
             <Media name="app-collection" kind="video" vimeo="1255919528" ratio={64.64} label="Video" caption="Exploring the collection, then opening an album and playing it." />
             <Shot
-              name="shot-album"
-              size={[2400, 1431]}
+              name="shot-album-close"
+              full="shot-album"
+              size={[1360, 879]}
               alt="An open record in Sleeve: the Abbey Road cover beside its title, tracklist and play button, on a background colored by the cover"
               caption="An open record: the background takes its colors from the cover."
             />
@@ -72,8 +81,9 @@ export function ProcessPage() {
           >
             <Media name="app-artist" kind="video" vimeo="1255924850" ratio={64.64} label="Video" caption="Making an artist page your own: adding notes, pinning records and favoriting tracks." />
             <Shot
-              name="shot-artist"
-              size={[2400, 1431]}
+              name="shot-artist-close"
+              full="shot-artist"
+              size={[1360, 879]}
               alt="Kendrick Lamar’s artist page in Sleeve: a black and white portrait beside the name and a list of favorite tracks"
               caption="An artist page, with a list of favorite tracks."
             />
@@ -86,7 +96,7 @@ export function ProcessPage() {
   const spotify = (
     <>
       {/* 3 · How it works with Spotify, for non-technical readers */}
-      <section className="pslide">
+      <section className="pslide" id="behind-the-interface">
         <div className="pslide-text pslide-text-wide">
           <h2>How Sleeve works with Spotify</h2>
           <p>
@@ -194,6 +204,11 @@ export function ProcessPage() {
             finally the screen you see. So I built a switch into Sleeve that shows its main screens in four ways: UI,
             Code, Wiring, and Data.
           </p>
+          {!PRINT && (
+            <p className="process-hint process-hint-switch">
+              Use the switch below to explore four representations of the same album card.
+            </p>
+          )}
           <ModeSwitch />
         </div>
         {PRINT ? (
@@ -209,6 +224,7 @@ export function ProcessPage() {
           </figure>
         ) : (
           <figure className="process-media">
+            <p className="process-hint">Scroll inside the panel to see the whole object.</p>
             <pre className="process-code">{SPOTIFY_ALBUM_OBJECT}</pre>
             <figcaption>
               Spotify album data object, from the{' '}
@@ -236,6 +252,12 @@ export function ProcessPage() {
             to display it in the intended way. And finally, the UI is the screen you see.
           </p>
           <p>Here’s how that process looks in Sleeve, where the data about albums, artists and tracks comes from Spotify:</p>
+          {!PRINT && (
+            <p className="process-hint">
+              Scroll inside the data and code panels to read more.
+              <span className="process-hint-hover"> Hover over the finished album card to see its title.</span>
+            </p>
+          )}
         </div>
         {PRINT ? (
           // The PDF draws the steps as diagrams, not the app's live components
@@ -326,7 +348,7 @@ export function ProcessPage() {
   const ranges = (
     <>
       {/* 9 · Ranges of representations */}
-      <section className="pslide pslide-part">
+      <section className="pslide pslide-part" id="ranges-of-representations">
         <div className="pslide-text pslide-text-wide">
           <h2 className="process-part-title">Ranges of representations</h2>
           <p>
@@ -363,6 +385,7 @@ export function ProcessPage() {
             0s. Inside a computer, those bits are electrical: tiny switches turning a current on and off.
           </p>
         </div>
+        {!PRINT && <p className="process-hint process-hint-ladder">Scroll sideways to see all seven forms.</p>}
         <Ladder />
       </section>
 
@@ -406,7 +429,7 @@ export function ProcessPage() {
   const made = (
     <>
       {/* How this was made (website) */}
-      <section className="pslide">
+      <section className="pslide" id="how-this-was-made">
         <div className="pslide-text pslide-text-wide">
           <h2>How this was made</h2>
           <p>I made Sleeve and this companion piece with Claude, an AI assistant made by Anthropic.</p>
@@ -471,6 +494,7 @@ export function ProcessPage() {
             <p className="process-subtitle">Exploring the range of representations in a record collection app</p>
             <Shot
               name="hero-collection"
+              small="hero-collection-1440"
               size={[2880, 1590]}
               alt="Sleeve’s album collection: a grid of album covers on a dark background, under the heading “Your collection”"
               className="process-hero"
@@ -490,7 +514,8 @@ export function ProcessPage() {
       </motion.section>
 
       {/* 2 · Introduction: how it started and where it went */}
-      <section className="pslide">
+      <section className={`pslide ${PRINT ? '' : 'pslide-intro'}`} id="introduction">
+        {!PRINT && <Contents />}
         <div className="pslide-text pslide-text-wide">
           <h2>Introduction</h2>
           <p>
@@ -545,14 +570,38 @@ export function ProcessPage() {
           {showcase}
           {spotify}
           {data}
-          {howItWorks}
           {modes}
+          {howItWorks}
           {ranges}
           {conclusion}
           {made}
         </>
       )}
     </div>
+  );
+}
+
+/** The website's table of contents, beside the Introduction. "Behind the interface" runs up to the ranges. */
+const CONTENTS = [
+  ['introduction', 'Introduction'],
+  ['the-app', 'The app'],
+  ['behind-the-interface', 'Behind the interface'],
+  ['ranges-of-representations', 'Ranges of representations'],
+  ['how-this-was-made', 'How this was made'],
+];
+
+function Contents() {
+  return (
+    <nav className="process-contents" aria-label="Contents">
+      <p>Contents</p>
+      <ol>
+        {CONTENTS.map(([id, label]) => (
+          <li key={id}>
+            <a href={`#${id}`}>{label}</a>
+          </li>
+        ))}
+      </ol>
+    </nav>
   );
 }
 
@@ -564,15 +613,18 @@ const COMPARE = [
   { name: 'compare-data', label: 'Data', text: 'The information that populates the interface.' },
 ];
 
-/** One feature in the app showcase: heading and description, then its visuals at full width. */
-function Feature({ title, text, children }: { title: string; text: string; children: ReactNode }) {
+/**
+ * One feature in the app showcase: heading and description, with its recording and screenshot side by side
+ * under them. `beside`: a recording alone, in the right-hand column next to its text.
+ */
+function Feature({ title, text, beside, children }: { title: string; text: string; beside?: boolean; children: ReactNode }) {
   return (
-    <div className="process-feature">
+    <div className={`process-feature${beside ? ' process-feature-beside' : ''}`}>
       <div className="process-feature-text">
         <h3>{title}</h3>
         <p>{text}</p>
       </div>
-      {children}
+      <div className="process-feature-media">{children}</div>
     </div>
   );
 }
@@ -581,6 +633,7 @@ function Feature({ title, text, children }: { title: string; text: string; child
 function Shot({
   name,
   full = name,
+  small,
   size,
   alt,
   caption,
@@ -590,6 +643,8 @@ function Shot({
   name: string;
   /** The image that opens when it's clicked, if it isn't this one */
   full?: string;
+  /** A 1440px-wide copy, for screens that don't need the large one */
+  small?: string;
   /** The file's width and height in pixels, so the page doesn't jump as it loads */
   size: [number, number];
   alt: string;
@@ -601,7 +656,16 @@ function Shot({
   return (
     <figure className={`process-media process-screenshot ${className}`}>
       <a href={`/process-media/${full}.jpg`} target="_blank" rel="noreferrer">
-        <img src={src} width={size[0]} height={size[1]} alt={alt} loading={eager ? 'eager' : 'lazy'} />
+        <img
+          src={src}
+          srcSet={small && `/process-media/${small}.jpg 1440w, ${src} ${size[0]}w`}
+          sizes={small && '(min-width: 1440px) 1344px, 94vw'}
+          width={size[0]}
+          height={size[1]}
+          alt={alt}
+          loading={eager ? 'eager' : 'lazy'}
+          style={{ backgroundImage: `url(${PLACEHOLDERS[name]})` }}
+        />
       </a>
       {caption && <figcaption>{caption}</figcaption>}
     </figure>
@@ -731,14 +795,7 @@ export function Media({
       {vimeo && PRINT ? (
         <VideoStill name={name} ratio={ratio} />
       ) : vimeo ? (
-        <div className="process-vimeo" style={{ paddingTop: `${ratio}%` }}>
-          <iframe
-            src={`https://player.vimeo.com/video/${vimeo}?autoplay=1&muted=1&loop=1&autopause=0&byline=0&title=0&portrait=0`}
-            allow="autoplay; fullscreen; picture-in-picture"
-            referrerPolicy="strict-origin-when-cross-origin"
-            title={caption ?? label}
-          />
-        </div>
+        <Recording name={name} vimeo={vimeo} title={caption ?? label} ratio={ratio} />
       ) : missing ? (
         <div className="process-slot">
           <span>{label}</span>
@@ -757,6 +814,14 @@ export function Media({
               {' '}
               <a className="process-video-link" href={`https://vimeo.com/${vimeo}`}>
                 Watch: vimeo.com/{vimeo}
+              </a>
+            </>
+          )}
+          {vimeo && !PRINT && (
+            <>
+              {' '}
+              <a className="process-vimeo-link" href={`https://vimeo.com/${vimeo}`} target="_blank" rel="noreferrer">
+                Watch on Vimeo <span aria-hidden>↗</span>
               </a>
             </>
           )}

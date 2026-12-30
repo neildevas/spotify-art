@@ -15,6 +15,10 @@ Screenshots on the website (.jpg, no browser chrome; if one's size changes, upda
                           to replace them, take all four in one window, at one size, without scrolling
   compare-*-close         the close-ups shown on the page: the same area cropped from each frame, heading and first two records
 
+  hero-collection-1440, shot-album-close, shot-artist-close
+                          a smaller copy, and the closer crops shown on the page (selecting one opens the whole screen)
+  poster-*                a still for each Vimeo recording, shown until it plays (same framing as the video)
+
 Videos (.mp4):
   app-collection          exploring the collection, opening and playing an album
   app-artist              artist page: notes, pinned records, favourite tracks
