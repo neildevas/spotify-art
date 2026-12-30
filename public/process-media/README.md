@@ -6,6 +6,15 @@ Images (.png):
   album-template, album-code, album-ui
   artist-data, artist-template, artist-code, artist-ui
 
+Screenshots on the website (.jpg, no browser chrome; if one's size changes, update `size` in ProcessPage.tsx):
+  hero-collection         the album collection, under the title (from "screenshot browsing albums.png")
+  shot-album              an open record (frame from "screen recording browing album.mov")
+  shot-artist             an artist page (frame from "screen recording artist page.mov")
+  compare-ui, compare-code, compare-wiring, compare-data
+                          the same collection screen in the four modes (frames from "x ray mode album collection.mov");
+                          to replace them, take all four in one window, at one size, without scrolling
+  compare-*-close         the close-ups shown on the page: the same area cropped from each frame, heading and first two records
+
 Videos (.mp4):
   app-collection          exploring the collection, opening and playing an album
   app-artist              artist page: notes, pinned records, favourite tracks
