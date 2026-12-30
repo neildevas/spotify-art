@@ -13,6 +13,7 @@ Screenshots on the website (.jpg, no browser chrome; if one's size changes, upda
   compare-ui, compare-code, compare-wiring, compare-data
                           the same collection screen in the four modes (frames from "x ray mode album collection.mov");
                           to replace them, take all four in one window, at one size, without scrolling
+  compare-*-close         the close-ups shown on the page: the same area cropped from each frame, heading and first two records
 
 Videos (.mp4):
   app-collection          exploring the collection, opening and playing an album

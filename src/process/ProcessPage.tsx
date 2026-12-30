@@ -285,7 +285,12 @@ export function ProcessPage() {
       <section className="pslide">
         <div className="pslide-text pslide-text-wide">
           <h2>{PRINT ? 'In the app' : 'The four viewing modes in the app'}</h2>
-          {!PRINT && <p>Here is the same screen, my album collection, in each of the four modes:</p>}
+          {!PRINT && (
+            <p>
+              Here is a close-up of the same screen, my album collection, in each of the four modes. Select an image to
+              see the whole screen.
+            </p>
+          )}
         </div>
         {!PRINT && (
           <>
@@ -293,9 +298,10 @@ export function ProcessPage() {
               {COMPARE.map((c) => (
                 <Shot
                   key={c.name}
-                  name={c.name}
-                  size={[2880, 1508]}
-                  alt={`The album collection in ${c.label} mode`}
+                  name={`${c.name}-close`}
+                  full={c.name}
+                  size={[1360, 1000]}
+                  alt={`Close-up of the album collection in ${c.label} mode: the heading and the first two records`}
                   caption={
                     <>
                       <strong>{c.label}</strong> — {c.text}
@@ -550,7 +556,7 @@ export function ProcessPage() {
   );
 }
 
-/** The same screen in the app's four modes (public/process-media/compare-*.jpg) */
+/** The same screen in the app's four modes: a close-up (compare-*-close.jpg) that opens the whole screen (compare-*.jpg) */
 const COMPARE = [
   { name: 'compare-ui', label: 'UI', text: 'The finished interface.' },
   { name: 'compare-code', label: 'Code', text: 'The code behind the interface.' },
@@ -574,6 +580,7 @@ function Feature({ title, text, children }: { title: string; text: string; child
 /** A screenshot of the app, public/process-media/<name>.jpg. Opens at full size when clicked. */
 function Shot({
   name,
+  full = name,
   size,
   alt,
   caption,
@@ -581,6 +588,8 @@ function Shot({
   eager,
 }: {
   name: string;
+  /** The image that opens when it's clicked, if it isn't this one */
+  full?: string;
   /** The file's width and height in pixels, so the page doesn't jump as it loads */
   size: [number, number];
   alt: string;
@@ -591,7 +600,7 @@ function Shot({
   const src = `/process-media/${name}.jpg`;
   return (
     <figure className={`process-media process-screenshot ${className}`}>
-      <a href={src} target="_blank" rel="noreferrer">
+      <a href={`/process-media/${full}.jpg`} target="_blank" rel="noreferrer">
         <img src={src} width={size[0]} height={size[1]} alt={alt} loading={eager ? 'eager' : 'lazy'} />
       </a>
       {caption && <figcaption>{caption}</figcaption>}
