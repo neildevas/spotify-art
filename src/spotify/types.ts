@@ -75,6 +75,8 @@ export type ArtItem = {
   record?: RecordInfo;
   /** From your likes: the songs on this record you've liked on Spotify (shown as a ♥ count and in the tracklist). */
   likedTrackIds?: string[];
+  /** Example records on the process page: when it was added (the app looks this up in your collection). */
+  addedAt?: number;
 };
 
 /** Everything needed to show a record without asking Spotify again. */

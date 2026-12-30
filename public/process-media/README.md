@@ -10,11 +10,8 @@ Screenshots on the website (.jpg, no browser chrome; if one's size changes, upda
   hero-collection         the album collection, under the title (from "screenshot browsing albums.png")
   shot-album              an open record (frame from "screen recording browing album.mov")
   shot-artist             an artist page (frame from "screen recording artist page.mov")
-  compare-ui, compare-code, compare-wiring, compare-data
-                          the same collection screen in the four modes (frames from "x ray mode album collection.mov");
-                          to replace them, take all four in one window, at one size, without scrolling
-  compare-*-close         the close-ups shown on the page: the same area cropped from each frame, heading and first two records
-
+  covers/*                the covers in the live demo of the four modes (CollectionDemo.tsx), cropped from a
+                          screenshot of the album collection
   hero-collection-1440, shot-album-close, shot-artist-close
                           a smaller copy, and the closer crops shown on the page (selecting one opens the whole screen)
   poster-*                a still for each Vimeo recording, shown until it plays (same framing as the video)

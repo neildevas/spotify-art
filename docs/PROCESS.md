@@ -43,7 +43,7 @@ the text, or make the figure smaller in `process.css` (each figure's print sizes
 ## The website and the PDF differ
 
 They share most sections, but in different orders: the end of `ProcessPage` lists the sections of each. Only the
-website has the opening screenshot, the app showcase (`showcase`), the four modes side by side (`COMPARE`) and
+website has the opening screenshot, the app showcase (`showcase`), the live demo of the four modes (`CollectionDemo`) and
 "How this was made" (`made`). The title and the last part of the Introduction also differ (`PRINT ? … : …`).
 
 ## Recordings, screenshots and placeholders (website)
@@ -53,6 +53,14 @@ website has the opening screenshot, the app showcase (`showcase`), the four mode
 - `src/process/placeholders.ts` holds a tiny blurred copy of each image, shown while the real file loads. If an image
   changes a lot, scale it to 20px wide, base64 it and replace its line.
 - The contents list beside the Introduction is `CONTENTS` in `ProcessPage.tsx`; each entry is the `id` of a section.
+
+## The four viewing modes demo (website)
+
+`src/process/CollectionDemo.tsx` shows the app's real collection screen with ten fixed records (`ROWS`) and covers from
+`public/process-media/covers/`. It never signs in or calls Spotify, and only its mode switch works. The descriptions
+under it are `DESCRIPTIONS`. Changes to the app's collection screen show up here too.
+
+If a new cover stays blank while `npm run dev` is running, restart it.
 
 ## The contact email
 

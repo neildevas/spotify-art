@@ -627,16 +627,14 @@ html.process-print { zoom: 0.78; }
 .process .process-feature-text p { margin: 6px 0 0; }
 
 /* The same screen in four modes */
-.process-compare { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 36px 28px; }
-.process-compare figcaption strong { color: var(--fg); font-weight: 600; }
-.process .process-compare figcaption { font-size: 15px; }
-.process .process-compare-next { margin: 72px 0 28px; }
+.process .process-demo-next { margin: 72px 0 28px; }
+@media (min-width: 1000px) { .process-demo-recordings { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 28px; } }
 
 .process-roles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 40px clamp(32px, 6vw, 96px); }
 .process-roles h3 { font-family: var(--serif); font-weight: 400; font-size: 28px; margin: 0 0 16px; }
 
 @media (max-width: 820px) {
-  .process-feature-text, .process-compare, .process-roles { grid-template-columns: minmax(0, 1fr); }
+  .process-feature-text, .process-roles { grid-template-columns: minmax(0, 1fr); }
   /* minmax(0, …): long lines of code scroll in their box instead of widening the page */
   .pslide-split, .pslide-grid, .process-views { grid-template-columns: minmax(0, 1fr); }
   /* The four steps stack, with the arrows pointing down (the PDF keeps them in a row) */
@@ -644,8 +642,8 @@ html.process-print { zoom: 0.78; }
   html:not(.process-print) .pflow-arrow { margin: 0; padding: 0; justify-self: center; transform: rotate(90deg); }
 }
 @media (min-width: 1280px) {
-  /* The comparison needs the room: wider than the text's column */
-  .process-compare { margin-inline: calc((1200px - min(100vw - 24px, 1440px)) / 2); }
+  /* The demo needs the room: wider than the text's column */
+  .process-demo, .process-demo-recordings { width: auto; margin-inline: calc((1200px - min(100vw - 24px, 1440px)) / 2); }
 }
 
 /* Recordings (Recording.tsx): the still stays until the video plays */
@@ -685,3 +683,22 @@ html.process-print { zoom: 0.78; }
   .pslide-intro .pslide-text { grid-column: 1; grid-row: 1; }
 }
 .mswitch .xray-switch.mswitch-big button.is-active { color: var(--bg); }
+
+/* The collection demo (CollectionDemo.tsx): the app's own screen in a frame */
+.process-demo { margin-top: 0; gap: 16px; }
+.process-demo-bar { width: 100%; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 24px; }
+.process .process-demo-bar .process-hint { margin: 0; }
+.process-demo-frame { width: 100%; min-width: 0; overflow: hidden; border: 1px solid var(--line); border-radius: var(--radius); background: var(--bg); }
+.process-demo-frame > div { padding: 32px 27px 27px; }
+.process-demo .grid { grid-template-columns: repeat(var(--demo-columns), minmax(0, 1fr)); }
+.process .process-demo figcaption { font-size: 15px; }
+/* Smaller frames: nothing wraps when Code and Wiring add their labels, so the records stay where they are */
+.process-demo-frame.is-narrow > div { padding: 22px 18px 18px; }
+.process-demo-frame.is-narrow .view-title { width: 100%; }
+.process-demo-frame.is-medium .toolbar, .process-demo-frame.is-medium .collection-tools { flex-wrap: nowrap; }
+.process-demo-frame.is-medium .state-note { white-space: nowrap; }
+.process-demo-frame:is(.is-narrow, .is-medium) .view-title { row-gap: 8px; }
+.process-demo-frame:is(.is-narrow, .is-medium) .count { width: 100%; height: 20px; font-size: 12px; line-height: 20px; white-space: nowrap; }
+.process-demo-frame.is-narrow .toolbar { gap: 14px; }
+.process-demo-frame.is-narrow .collection-tools { flex-direction: row-reverse; min-height: 36px; }
+.process-demo-frame.is-narrow .record-filter { display: none; }

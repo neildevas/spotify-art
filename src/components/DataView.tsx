@@ -18,8 +18,15 @@ export function setXrayMode(mode: XrayMode) {
   listeners.forEach((l) => l());
 }
 
-/** The app-wide mode: 'ui', 'wiring' or 'data'. */
+/** A part of the page with a mode of its own (the demo on the process page), separate from the app's. */
+const ScopeCtx = createContext<[XrayMode, (m: XrayMode) => void] | null>(null);
+export function XrayScope({ mode, onMode, children }: { mode: XrayMode; onMode: (m: XrayMode) => void; children: ReactNode }) {
+  return <ScopeCtx.Provider value={[mode, onMode]}>{children}</ScopeCtx.Provider>;
+}
+
+/** The mode here: the app-wide one, unless inside an XrayScope. */
 export function useXrayMode(): [XrayMode, (m: XrayMode) => void] {
+  const scope = useContext(ScopeCtx);
   const mode = useSyncExternalStore(
     (l) => {
       listeners.add(l);
@@ -27,7 +34,7 @@ export function useXrayMode(): [XrayMode, (m: XrayMode) => void] {
     },
     () => current,
   );
-  return [mode, setXrayMode];
+  return scope ?? [mode, setXrayMode];
 }
 
 const MODES: { id: XrayMode; label: string; title: string }[] = [
@@ -796,7 +803,7 @@ export function RecordCard({
   withInCollection?: boolean;
 }) {
   const records = useCollection();
-  const at = it.record ? records.find((r) => r.id === it.record!.id)?.addedAt : undefined;
+  const at = it.addedAt ?? (it.record ? records.find((r) => r.id === it.record!.id)?.addedAt : undefined);
   const value = {
     title: it.title,
     artist: it.subtitle,

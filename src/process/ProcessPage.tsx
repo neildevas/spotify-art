@@ -24,6 +24,7 @@ import './process.css';
 import { PRINT } from './print';
 import { PLACEHOLDERS } from './placeholders';
 import { Recording } from './Recording';
+import { CollectionDemo } from './CollectionDemo';
 
 /** The contact address at the end of the Introduction (website and PDF) */
 const CONTACT_EMAIL = 'neildevas513@gmail.com';
@@ -303,40 +304,27 @@ export function ProcessPage() {
 
   const modes = (
     <>
-      {/* 8 · In the app: the modes, 2 × 2 */}
+      {/* 8 · In the app: the modes. Website: a live demo, then recordings. PDF: stills, 2 × 2 */}
       <section className="pslide">
         <div className="pslide-text pslide-text-wide">
           <h2>{PRINT ? 'In the app' : 'The four viewing modes in the app'}</h2>
           {!PRINT && (
             <p>
-              Here is a close-up of the same screen, my album collection, in each of the four modes. Select an image to
-              see the whole screen.
+              The four viewing modes in Sleeve apply to entire screens, not just individual components. Use the switch
+              below to explore the same record collection in each of its four representations.
             </p>
           )}
         </div>
         {!PRINT && (
           <>
-            <div className="process-compare">
-              {COMPARE.map((c) => (
-                <Shot
-                  key={c.name}
-                  name={`${c.name}-close`}
-                  full={c.name}
-                  size={[1360, 1000]}
-                  alt={`Close-up of the album collection in ${c.label} mode: the heading and the first two records`}
-                  caption={
-                    <>
-                      <strong>{c.label}</strong> — {c.text}
-                    </>
-                  }
-                />
-              ))}
-            </div>
-            <p className="process-compare-next">And the app’s main screens, moving between the modes:</p>
+            <CollectionDemo />
+            <p className="process-demo-next">The same modes on Sleeve’s other screens:</p>
           </>
         )}
-        <div className="pslide-grid">
-          <Media name="modes-collection" kind="video" vimeo="1256215648" ratio={64.52} label="Video" caption="The album collection in UI, Code, Wiring and Data" />
+        <div className={`pslide-grid${PRINT ? '' : ' process-demo-recordings'}`}>
+          {PRINT && (
+            <Media name="modes-collection" kind="video" vimeo="1256215648" ratio={64.52} label="Video" caption="The album collection in UI, Code, Wiring and Data" />
+          )}
           <Media name="modes-album" kind="video" vimeo="1256222868" ratio={64.52} label="Video" caption="An open album in UI, Code, Wiring and Data" />
           <Media name="modes-artists" kind="video" vimeo="1256225526" ratio={64.52} label="Video" caption="The artist collection in UI, Code, Wiring and Data" />
           <Media name="modes-artist-page" kind="video" vimeo="1256229917" ratio={64.52} label="Video" caption="An artist page in UI, Code, Wiring and Data" />
@@ -604,14 +592,6 @@ function Contents() {
     </nav>
   );
 }
-
-/** The same screen in the app's four modes: a close-up (compare-*-close.jpg) that opens the whole screen (compare-*.jpg) */
-const COMPARE = [
-  { name: 'compare-ui', label: 'UI', text: 'The finished interface.' },
-  { name: 'compare-code', label: 'Code', text: 'The code behind the interface.' },
-  { name: 'compare-wiring', label: 'Wiring', text: 'The underlying structure and data bindings.' },
-  { name: 'compare-data', label: 'Data', text: 'The information that populates the interface.' },
-];
 
 /**
  * One feature in the app showcase: heading and description, with its recording and screenshot side by side
