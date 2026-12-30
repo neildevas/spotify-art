@@ -52,20 +52,20 @@ function toBinary(text: string) {
 const RUNGS: { name: string; note: string; arrow?: '←' | '→'; arrowAccent?: boolean; accent?: boolean; body: ReactNode }[] = [
   {
     name: 'Electrical pulses',
-    note: 'The album as electrical pulses',
+    note: 'The album’s data represented as electrical signals',
     accent: true,
     body: <PulseWave />,
   },
   {
     name: 'Binary',
-    note: 'The album as binary code',
+    note: 'The album’s data encoded in binary',
     arrow: '←',
     arrowAccent: true,
     body: <p className="rung-binary">{toBinary(DATA)}</p>,
   },
   {
     name: 'Data',
-    note: 'The album as a data object',
+    note: 'A structured representation of the album',
     arrow: '←',
     arrowAccent: true,
     body: <pre className="rung-code">{DATA}</pre>,

@@ -60,11 +60,14 @@ export function SpotifyDiagram() {
           </div>
           <div className="sdiag-leg">
             <div className="sdiag-line sdiag-line-left" aria-hidden />
-            <Step n={2}>Spotify answers with plain data. No fonts, no colours, no layout:</Step>
+            <Step n={2}>Spotify answers with plain data. No fonts, no colors, no layout:</Step>
             <pre className="sdiag-data">{`name:   "${ALBUM.name}"
 artist: "${ALBUM.artist}"
 year:   "${ALBUM.year}"
-image:  "https://i.scdn.co/…"`}</pre>
+image:  "https://i.scdn.co/…"
+`}
+              <span className="sdiag-comment">{'// simplified example'}</span>
+            </pre>
           </div>
         </div>
 
